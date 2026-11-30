@@ -17,9 +17,12 @@ jobs:
       with:
         flutter-version: '3.22.x'
         channel: 'stable'
+    - run: flutter --version
+    - run: flutter clean
     - run: flutter pub get
-    - run: flutter build apk --release --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+    - run: flutter build apk --release --verbose --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
     - uses: actions/upload-artifact@v4
+      if: success()
       with:
         name: Release-APK
         path: build/app/outputs/flutter-apk/app-release.apk
