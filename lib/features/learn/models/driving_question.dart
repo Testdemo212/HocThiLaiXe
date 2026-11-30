@@ -8,7 +8,7 @@ class DrivingQuestion {
     required this.chapterNumber,
     required this.prompt,
     required this.options,
-    required this.correctOption,
+    this.correctOption,
     required this.isCritical,
     this.imageUrl,
     this.explanation,
@@ -21,7 +21,7 @@ class DrivingQuestion {
   final int chapterNumber;
   final String prompt;
   final List<String> options;
-  final int correctOption;
+  final int? correctOption;
   final bool isCritical;
   final String? imageUrl;
   final String? explanation;
@@ -31,8 +31,9 @@ class DrivingQuestion {
   bool get hasValidAnswer =>
       options.length >= 2 &&
       options.length <= 6 &&
-      correctOption >= 0 &&
-      correctOption < options.length;
+      correctOption != null &&
+      correctOption! >= 0 &&
+      correctOption! < options.length;
 
   factory DrivingQuestion.fromMap(Map<String, dynamic> map) {
     final rawOptions = map['options'];
@@ -66,7 +67,7 @@ class DrivingQuestion {
         chapter is! num ||
         prompt is! String ||
         prompt.trim().isEmpty ||
-        correct is! num ||
+        (correct != null && correct is! num) ||
         (critical != null && critical is! bool)) {
       throw const FormatException('Bản ghi câu hỏi không đúng cấu trúc Supabase.');
     }
@@ -77,7 +78,7 @@ class DrivingQuestion {
       chapterNumber: chapter.toInt(),
       prompt: prompt,
       options: List.unmodifiable(options),
-      correctOption: correct.toInt(),
+      correctOption: (correct as num?)?.toInt(),
       isCritical: critical == true,
       imageUrl: map['image_url']?.toString(),
       explanation: map['explanation']?.toString(),
