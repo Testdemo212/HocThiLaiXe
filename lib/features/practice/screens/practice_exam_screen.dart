@@ -130,7 +130,7 @@ class _PracticeExamScreenState extends State<PracticeExamScreen>
           },
         ),
       );
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
       setState(() {
         _submitting = false;
