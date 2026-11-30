@@ -329,7 +329,7 @@ class _LessonQuestionCardState extends State<_LessonQuestionCard> {
           ],
           const SizedBox(height: 10),
           ...List.generate(question.options.length, (index) {
-            final isCorrect = index == question.correctOption;
+            final isCorrect = question.correctOption != null && index == question.correctOption;
             final isSelected = _selected == index;
             final color = _showAnswer && isCorrect
                 ? GlassColors.success.withValues(alpha: 0.16)
@@ -352,19 +352,28 @@ class _LessonQuestionCardState extends State<_LessonQuestionCard> {
               ),
             );
           }),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: _showAnswer || _selected == null
-                  ? null
-                  : () => setState(() => _showAnswer = true),
-              child: const Text('KIỂM TRA ĐÁP ÁN'),
+          if (question.correctOption != null)
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: _showAnswer || _selected == null
+                    ? null
+                    : () => setState(() => _showAnswer = true),
+                child: const Text('KIỂM TRA ĐÁP ÁN'),
+              ),
+            )
+          else
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text(
+                'Bạn có thể xem câu hỏi miễn phí. Đăng nhập để kiểm tra đáp án và sử dụng các chức năng cá nhân.',
+                style: TextStyle(color: GlassColors.neutral, fontSize: 12),
+              ),
             ),
-          ),
-          if (_showAnswer) ...[
+          if (_showAnswer && question.correctOption != null) ...[
             const SizedBox(height: 8),
             Text(
-              'Đáp án đúng: ${String.fromCharCode(65 + question.correctOption)}',
+              'Đáp án đúng: ${String.fromCharCode(65 + question.correctOption!)}',
               style: const TextStyle(
                 color: GlassColors.success,
                 fontWeight: FontWeight.bold,
