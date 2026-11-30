@@ -168,12 +168,14 @@ class QuestionRepository {
       );
     }
 
+    final canReadAnswer = client.auth.currentSession != null;
+    final lessonColumns = canReadAnswer
+        ? 'id,question_number,chapter_number,prompt,options,correct_option,is_critical,image_url,explanation,tip,law_reference_note'
+        : 'id,question_number,chapter_number,prompt,options,is_critical,image_url,explanation,tip,law_reference_note';
+
     var query = client
         .from('questions')
-        .select(
-          'id,question_number,chapter_number,prompt,options,correct_option,'
-          'is_critical,image_url,explanation,tip,law_reference_note',
-        )
+        .select(lessonColumns)
         .eq('dataset_version_id', version['id']);
 
     if (chapterNumber != null) {
@@ -186,7 +188,6 @@ class QuestionRepository {
 
     return rows
         .map((row) => DrivingQuestion.fromMap(row))
-        .where((question) => question.hasValidAnswer)
         .toList(growable: false);
   }
 
