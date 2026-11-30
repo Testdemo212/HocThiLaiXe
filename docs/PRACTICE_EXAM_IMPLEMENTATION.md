@@ -3,7 +3,7 @@
 ## Implemented on feature/practice-exam-engine
 
 - Formal practice exam screen with question navigation, answer selection, progress, and deadline-based countdown.
-- Countdown is recalculated from an absolute local deadline when the app resumes; it is not based on decrementing a counter alone.
+- Countdown uses elapsed monotonic time and is recalculated when the app resumes; changing the device wall clock does not extend the exam. It is still a client countdown, not a server-authoritative deadline.
 - Submission is guarded against duplicate calls and asks for confirmation when unanswered questions remain.
 - Result dialog displays raw score, critical-question failure state, timeout state, and the mandatory legal disclaimer.
 - Question model validates its shape and deliberately does not contain the correct answer.
