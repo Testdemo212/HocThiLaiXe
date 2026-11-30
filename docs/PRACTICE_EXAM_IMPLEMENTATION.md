@@ -2,14 +2,23 @@
 
 ## Implemented on feature/practice-exam-engine
 
-- Formal practice exam screen with question navigation, answer selection, progress, and deadline-based countdown.
-- Countdown uses elapsed monotonic time and is recalculated when the app resumes; changing the device wall clock does not extend the exam. It is still a client countdown, not a server-authoritative deadline.
-- Submission is guarded against duplicate calls and asks for confirmation when unanswered questions remain.
-- Result dialog displays raw score, critical-question failure state, timeout state, and the mandatory legal disclaimer.
-- Question model validates its shape and deliberately does not contain the correct answer.
-- Exam grading is defined as an injected server-side `ExamSubmitter` contract. The answer key must not be sent to the mobile client.
+- Practice exam configuration model for B, C1, C, D1, D2, and D.
+- Exam question model with question identity, prompt, ordered options, critical flag, and optional image URL.
+- Exam question model deliberately excludes `correct_option`.
+- Timed exam screen with question navigation, answer selection, progress, monotonic countdown, lifecycle resume handling, guarded submission, timeout state, and result dialog.
+- Submission is represented by an injected `ExamSubmitter` contract. The answer key must not be sent to the mobile client.
 
-## Exam configurations currently documented in docs/LEGAL_COMPLIANCE.md
+## Current product status
+
+- The Practice tab currently displays the configuration cards and an explicit locked state.
+- The Practice tab does not fetch an exam question set and does not navigate into `PracticeExamScreen`.
+- The repository contains the `ExamSubmitter` function type, but no concrete production adapter is wired to the screen.
+- The exact owner-provided SQL function contract must be mapped before exam start is enabled. Do not infer that `verify_admin_key` is a grading RPC.
+- No local answer-key grading is implemented or permitted.
+
+## Exam configuration in repository
+
+The current `docs/LEGAL_COMPLIANCE.md` lists the following product configuration:
 
 | License | Questions | Duration | Pass score |
 |---|---:|---:|---:|
@@ -18,19 +27,28 @@
 | C | 70 | 47 minutes | 63 |
 | D1, D2, D | 80 | 53 minutes | 72 |
 
-These values are sourced from the repository's current legal-compliance document and the latest project changelog. They are not represented as live server configuration.
+These are repository configuration values. Their legal applicability must be supported by the owner's approved legal source before public claims are made.
 
-### Source conflict noted
-The uploaded file `Bảng Điều Khiển Phân Tích & Rà Soát Dự Án GPLX600.html` contains older values (B: 30/20/27, C1: 35/22/32, C: 40/24/36, D1/D2/D: 45/26/41) and describes a simulation-test module. Those entries conflict with the current repository legal-compliance document and the latest changelog. They were not used to configure this implementation; the obsolete dashboard values and simulation flow must not silently overwrite the current 2026 scope.
+## Data and security constraints
 
-## Explicit integration blocker
+- The official 600-question bank and answer key are immutable.
+- Learning mode may reveal the answer for the question being studied, subject to the intended Supabase RLS policy.
+- Exam mode must not select the correct-answer column into the client model.
+- The server must validate question membership, submitted answers, timeout, critical-question status, pass threshold, and history persistence.
+- The mobile client must not calculate or authoritatively submit a final score.
+- No SQL schema, RLS policy, function, or database row was changed by this PR.
 
-The current `QuestionRepository` only selects `question_number,chapter_number,is_critical` to count rows. The repository does not currently expose a verified schema for question prompt, options, image, dataset-to-license mapping, or a server-side grading RPC.
+## CI verification
 
-For that reason the Practice tab intentionally does not start an exam yet. Do not fabricate question rows, infer a database schema, expose the answer key through Supabase anon reads, or claim grading is secure until the server-side contract is implemented and verified.
+Workflow run #39 (ID `46423533981`) completed successfully for commit `d517b8b5f508bf41d70f964dfa237e5b54f5ea8a`. Flutter analysis, automated tests, Release APK build, and artifact upload all completed successfully.
 
-## Verification
+The artifact is a Release-variant APK signed with the Android Debug certificate. See `docs/RELEASE_SIGNING_CHECKLIST.md`; production signing and device UAT remain outstanding.
 
-- Unit tests cover the documented exam configurations and question-shape validation.
-- Workflow is configured for main/feature-branch pushes, pull requests, and manual dispatch.
-- No Actions run is currently associated with this PR; build and test status remain unverified.
+## Next integration gates
+
+1. Validate and import the owner-provided 600-question dataset.
+2. Reconcile the exact grading RPC signature and security behavior against the canonical SQL.
+3. Implement the concrete `ExamSubmitter` adapter.
+4. Connect Practice tab selection, question loading, and screen navigation.
+5. Test every configured license, timeout, unanswered questions, critical-question failure, and persisted history.
+6. Keep the Practice tab locked until all gates pass.
