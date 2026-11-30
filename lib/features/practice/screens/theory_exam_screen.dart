@@ -168,7 +168,7 @@ class _TheoryExamScreenState extends State<TheoryExamScreen> {
     final passed = correctCount >= widget.configuration.passScore &&
         !failedCritical;
     final timeSpent = (DateTime.now().difference(_startedAt).inSeconds)
-        .clamp(0, _initialSeconds);
+        .clamp(0, _initialSeconds).toInt();
 
     var historySaved = true;
     try {
@@ -219,7 +219,6 @@ class _TheoryExamScreenState extends State<TheoryExamScreen> {
                       ? GlassColors.warning
                       : GlassColors.primary,
                   fontWeight: FontWeight.bold,
-                  fontFeatures: const [],
                 ),
               ),
             ),
