@@ -31,6 +31,7 @@ class _PracticeExamScreenState extends State<PracticeExamScreen>
   int _index = 0;
   bool _submitting = false;
   bool _submitted = false;
+  bool _pendingTimeOut = false;
   String? _error;
 
   @override
@@ -90,6 +91,7 @@ class _PracticeExamScreenState extends State<PracticeExamScreen>
   Future<void> _submit({required bool isTimeOut}) async {
     if (_submitting || _submitted || !mounted) return;
     _ticker?.cancel();
+    _pendingTimeOut = isTimeOut;
     setState(() {
       _submitting = true;
       _error = null;
@@ -319,6 +321,12 @@ class _PracticeExamScreenState extends State<PracticeExamScreen>
                     if (_error != null) ...[
                       const SizedBox(height: 8),
                       Text(_error!, style: const TextStyle(color: GlassColors.danger)),
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: _submitting ? null : () => _submit(isTimeOut: _pendingTimeOut),
+                        icon: const Icon(Icons.sync),
+                        label: const Text('THỬ GỬI KẾT QUẢ LẠI'),
+                      ),
                     ],
                   ],
                 ),
