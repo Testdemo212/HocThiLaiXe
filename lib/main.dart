@@ -1,14 +1,21 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter_windowmanager/flutter_windowmanager.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'core/theme/glass_theme.dart';
+import 'features/learn/screens/learn_screen.dart';
+import 'features/practice/screens/practice_screen.dart';
+import 'features/study_rooms/screens/study_rooms_screen.dart';
+import 'features/profile/screens/profile_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
-
   if (supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty) {
     await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
   }
+  await FlutterWindowManager.addFlags(FlutterWindowManager.FLAG_SECURE);
   runApp(const MyApp());
 }
 
@@ -16,12 +23,43 @@ class MyApp extends StatelessWidget {
   const MyApp({super.key});
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'HocThiLaiXe.app',
-      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue)),
-      home: const Scaffold(
-        body: Center(
-          child: Text('Build APK Full Cloud Thành Công!', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+    return MaterialApp(title: 'HocThiLaiXe.app', debugShowCheckedModeBanner: false, theme: GlassTheme.darkTheme, home: const MainShell());
+  }
+}
+
+class MainShell extends StatefulWidget {
+  const MainShell({super.key});
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  int _index = 0;
+  final _screens = const [LearnScreen(), PracticeScreen(), StudyRoomsScreen(), ProfileScreen()];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(gradient: GlassColors.bgGradient),
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: _screens[_index],
+        bottomNavigationBar: ClipRRect(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: NavigationBar(
+              backgroundColor: Colors.black.withValues(alpha: 0.3),
+              indicatorColor: GlassColors.primary.withValues(alpha: 0.3),
+              selectedIndex: _index,
+              onDestinationSelected: (i) => setState(() => _index = i),
+              destinations: const [
+                NavigationDestination(icon: Icon(Icons.menu_book), label: 'Bài học'),
+                NavigationDestination(icon: Icon(Icons.edit_note), label: 'Ôn luyện'),
+                NavigationDestination(icon: Icon(Icons.emoji_events), label: 'Thi đua'),
+                NavigationDestination(icon: Icon(Icons.person), label: 'Cá nhân'),
+              ],
+            ),
+          ),
         ),
       ),
     );
