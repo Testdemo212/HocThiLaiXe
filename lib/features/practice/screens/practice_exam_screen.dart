@@ -26,7 +26,8 @@ class _PracticeExamScreenState extends State<PracticeExamScreen>
     with WidgetsBindingObserver {
   final Map<String, String> _answers = {};
   Timer? _ticker;
-  late DateTime _deadline;
+  late final Stopwatch _stopwatch;
+  late final Duration _examDuration;
   int _secondsRemaining = 0;
   int _index = 0;
   bool _submitting = false;
@@ -38,9 +39,13 @@ class _PracticeExamScreenState extends State<PracticeExamScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _deadline = DateTime.now().add(Duration(minutes: widget.config.durationMinutes));
-    _updateClock();
-    _ticker = Timer.periodic(const Duration(milliseconds: 250), (_) => _updateClock());
+    _examDuration = Duration(minutes: widget.config.durationMinutes);
+    _stopwatch = Stopwatch();
+    if (_hasValidQuestionSet) {
+      _stopwatch.start();
+      _updateClock();
+      _ticker = Timer.periodic(const Duration(milliseconds: 250), (_) => _updateClock());
+    }
   }
 
   @override
@@ -50,7 +55,7 @@ class _PracticeExamScreenState extends State<PracticeExamScreen>
 
   void _updateClock() {
     if (!mounted || _submitted || _submitting) return;
-    final remaining = _deadline.difference(DateTime.now()).inSeconds;
+    final remaining = (_examDuration - _stopwatch.elapsed).inSeconds;
     final next = remaining > 0 ? remaining : 0;
     if (next != _secondsRemaining) {
       setState(() => _secondsRemaining = next);
@@ -132,8 +137,8 @@ class _PracticeExamScreenState extends State<PracticeExamScreen>
         _error = 'Không thể chấm và lưu kết quả. Vui lòng thử lại khi có kết nối.';
       });
       if (!isTimeOut) {
-        _deadline = DateTime.now().add(Duration(seconds: _secondsRemaining));
         _ticker = Timer.periodic(const Duration(milliseconds: 250), (_) => _updateClock());
+        _updateClock();
       }
     }
   }
@@ -145,11 +150,13 @@ class _PracticeExamScreenState extends State<PracticeExamScreen>
     super.dispose();
   }
 
+  bool get _hasValidQuestionSet => widget.questions.isNotEmpty &&
+      widget.questions.length == widget.config.questionCount &&
+      widget.questions.map((q) => q.id).toSet().length == widget.questions.length;
+
   @override
   Widget build(BuildContext context) {
-    if (widget.questions.isEmpty ||
-        widget.questions.length != widget.config.questionCount ||
-        widget.questions.map((q) => q.id).toSet().length != widget.questions.length) {
+    if (!_hasValidQuestionSet) {
       return Scaffold(
         appBar: AppBar(title: const Text('Ôn luyện')),
         body: const Center(
