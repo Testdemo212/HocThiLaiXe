@@ -2,14 +2,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-// Compatibility for Flutter versions before Color.withValues was added.
-extension ColorWithValuesCompatibility on Color {
-  Color withValues({double? alpha}) {
-    if (alpha == null) return this;
-    return withOpacity(alpha);
-  }
-}
-
 class GlassColors {
   static const bgGradient = LinearGradient(
     begin: Alignment.topLeft,
