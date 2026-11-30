@@ -20,6 +20,7 @@ class GlassColors {
   static const success = Color(0xFF34D399);
   static const danger = Color(0xFFF87171);
   static const warning = Color(0xFFFBBF24);
+  static const neutral = Color(0xFF94A3B8);
   static const glassBorder = Colors.white24;
 }
 
