@@ -29,4 +29,5 @@ For that reason the Practice tab intentionally does not start an exam yet. Do no
 ## Verification
 
 - Unit tests cover the documented exam configurations and question-shape validation.
-- Android release build runs for pull requests and manual dispatch.
+- Workflow is configured for main/feature-branch pushes, pull requests, and manual dispatch.
+- No Actions run is currently associated with this PR; build and test status remain unverified.
