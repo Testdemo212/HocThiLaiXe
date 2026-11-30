@@ -26,23 +26,43 @@ class Question {
     final chapter = map['chapter_number'];
     final prompt = map['prompt'];
     final rawOptions = map['options'];
-    if (id is! String || id.isEmpty ||
-        number is! int || chapter is! int ||
-        prompt is! String || prompt.trim().isEmpty ||
-        rawOptions is! Map) {
-      throw const FormatException('Dữ liệu câu hỏi không đúng cấu trúc yêu cầu.');
+
+    if (id == null ||
+        number is! num ||
+        chapter is! num ||
+        prompt is! String ||
+        prompt.trim().isEmpty ||
+        (rawOptions is! Map && rawOptions is! List)) {
+      throw const FormatException(
+        'Dữ liệu câu hỏi không đúng cấu trúc yêu cầu.',
+      );
     }
 
     final options = <String, String>{};
-    for (final entry in rawOptions.entries) {
-      if (entry.key is! String || entry.value is! String ||
-          (entry.value as String).trim().isEmpty) {
-        throw const FormatException('Phương án trả lời không hợp lệ.');
+    if (rawOptions is Map) {
+      for (final entry in rawOptions.entries) {
+        if (entry.value is! String ||
+            (entry.value as String).trim().isEmpty) {
+          throw const FormatException('Phương án trả lời không hợp lệ.');
+        }
+        options[entry.key.toString()] = entry.value as String;
       }
-      options[entry.key as String] = entry.value as String;
+    } else if (rawOptions is List) {
+      for (var index = 0; index < rawOptions.length; index++) {
+        final value = rawOptions[index];
+        if (value is! String || value.trim().isEmpty) {
+          throw const FormatException('Phương án trả lời không hợp lệ.');
+        }
+        options[String.fromCharCode(65 + index)] = value;
+      }
     }
-    if (options.length < 2 || options.keys.any((key) => !RegExp(r'^[A-F]$').hasMatch(key))) {
-      throw const FormatException('Danh sách phương án trả lời không hợp lệ.');
+
+    if (options.length < 2 ||
+        options.length > 6 ||
+        options.keys.any((key) => !RegExp(r'^[A-F]$').hasMatch(key))) {
+      throw const FormatException(
+        'Danh sách phương án trả lời không hợp lệ.',
+      );
     }
 
     final critical = map['is_critical'];
@@ -55,12 +75,12 @@ class Question {
     }
 
     return Question(
-      id: id,
-      number: number,
-      chapterNumber: chapter,
+      id: id.toString(),
+      number: number.toInt(),
+      chapterNumber: chapter.toInt(),
       prompt: prompt,
       options: Map.unmodifiable(options),
-      isCritical: critical as bool? ?? false,
+      isCritical: critical == true,
       imageUrl: image as String?,
     );
   }
