@@ -108,3 +108,34 @@ Known table names from the reviewed schema snapshot:
 - No SQL execution, Supabase writes, full data import, or production deployment without explicit owner approval.
 - No merge to `main` without explicit approval.
 - A successful CI build is not proof of backend functionality or device UAT.
+
+## Live Supabase audit — 2026-12-01
+
+Read-only inspection was performed against Supabase project `pyincc-hocthilaixe` (project ref `baohtubxbxfkkixfnhss`).
+
+- Project status: `ACTIVE_HEALTHY`; PostgreSQL engine 17, version `17.12.0.002`.
+- `public.dataset_versions`: 0 rows at audit time.
+- `public.questions`: 0 rows at audit time.
+- `dataset_versions.id` is UUID; `questions.dataset_version_id` is UUID and has a foreign key to `dataset_versions.id`.
+- `dataset_versions.version_code` is unique; `is_active` is boolean.
+- The questions table contains `prompt`, JSONB `options`, `correct_option`, chapter/question numbers, critical flag, license array, and optional learning-support fields.
+- RLS is enabled on both tables. SELECT policies currently target `authenticated` with predicate `true`; there is no SELECT policy for `anon`. Admin management policies also target `authenticated` and call `is_admin()`.
+- Table grants exist for `anon` and `authenticated`, but grants do not bypass RLS. An unauthenticated client using only the anon role cannot read these two tables under the observed policies.
+- `lib/main.dart` initializes Supabase from compile-time `SUPABASE_URL` and `SUPABASE_ANON_KEY`. The checked Dart source search did not find a sign-in method; an authenticated user session therefore remains unverified.
+- The GitHub Actions workflow already passes both secrets as `--dart-define` values to the Release APK build.
+- The current Flutter repository correctly resolves `2025_v1` to its UUID and filters `questions.dataset_version_id`. The old `dataset_version` string-column query is incompatible with the live schema.
+- No database rows, RLS policies, grants, tables, functions, or migrations were changed during this audit.
+
+### Live integration blockers
+
+1. There is no `2025_v1` dataset row and no question data to display.
+2. The app's actual authenticated-session flow has not been demonstrated, while the read policies require role `authenticated`.
+3. The official 600-question source still needs exact extraction and validation before import. Do not use fabricated sample questions or edit official answers.
+4. Do not add an `anon` SELECT policy simply to make the app query succeed; preserve the intended RLS model and implement/verify the intended user authentication flow.
+
+### Next safe actions
+
+1. Confirm and implement the intended sign-in/session flow, then verify SELECT as an authenticated test user.
+2. Extract the official source PDF and generate the validated 600-record import package.
+3. Obtain explicit approval for the import batch and execute it only after schema, answer-index convention, and RLS have been validated.
+4. Rebuild the APK and perform real-device UAT after data is available.
