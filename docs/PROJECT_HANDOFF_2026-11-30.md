@@ -139,3 +139,34 @@ Read-only inspection was performed against Supabase project `pyincc-hocthilaixe`
 2. Extract the official source PDF and generate the validated 600-record import package.
 3. Obtain explicit approval for the import batch and execute it only after schema, answer-index convention, and RLS have been validated.
 4. Rebuild the APK and perform real-device UAT after data is available.
+
+
+## Email/password authentication and public learning read — 2026-12-01
+
+Owner decision: use Supabase Email/Password authentication. The Bài học tab remains accessible without a session; the Lớp Thi Đua and Cá nhân tabs require a signed-in session.
+
+### Implemented on PR #1
+
+- Added `lib/features/auth/screens/login_screen.dart` with email validation, password minimum-length validation, sign-in, sign-up, loading/error states, and handling for email-confirmation-required signups.
+- Updated `lib/main.dart`: the app opens on MainShell without forcing login; selecting Lớp Thi Đua or Cá nhân opens LoginScreen if there is no current Supabase session.
+- Updated `ProfileScreen` to display the real authenticated email and support sign-out. Removed the former hardcoded learner identity and fake Admin-success interaction.
+- Updated `QuestionRepository` and `DrivingQuestion`: anonymous reads request question text/options without `correct_option`; authenticated learning reads may include the answer field.
+- Updated the lesson card: anonymous users can read question text and options, while answer review is available only when the answer field is returned to an authenticated session.
+- Existing exam query continues to omit `correct_option`.
+
+### Supabase migration applied
+
+Two migrations were applied to project `pyincc-hocthilaixe`:
+
+1. `public_read_official_question_bank`: added SELECT RLS policies for `anon` and `authenticated` on `dataset_versions` and `questions`; revoked anonymous write privileges on those two tables.
+2. `limit_anonymous_question_columns`: revoked table-wide SELECT from `anon` on `questions` and granted column-level SELECT only for question content/metadata fields. The `correct_option` column is intentionally excluded from anonymous access. Authenticated table-level SELECT remains governed by the existing authenticated policy.
+
+This is intentionally safer than granting anonymous SELECT on every column, which would expose the full answer key to unauthenticated clients. Public users can browse questions/options; authenticated users can retrieve the learning answer. No question rows were inserted and no sample questions were fabricated.
+
+### Remaining blockers / verification
+
+- `dataset_versions` and `questions` were empty at the last row-count audit. No `2025_v1` dataset or official question rows have been inserted, so there is no live lesson content to display yet.
+- Email/password code is committed, but successful signup/sign-in and session persistence have not yet been tested on a physical device.
+- The app still does not implement saved lesson writes, quota consumption, study-room create/join, or Admin RPC verification. These must use the existing canonical SQL/RPC contract and remain unavailable until wired.
+- GitHub Actions run #54 (ID `46481041888`) was observed in progress for head commit `2197ecde66aaf1d434ac787ad011af3589cbe1ae`; do not report CI success until a completed successful conclusion is fetched.
+- PR #1 remains open and unmerged. No production deployment or release was performed.
