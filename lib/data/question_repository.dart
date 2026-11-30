@@ -58,7 +58,7 @@ class QuestionRepository {
           state: QuestionDataState.datasetVersionMissing,
           questionCount: 0,
           chapterCounts: {},
-          message: 'Chưa tìm thấy phiên bản dữ liệu 2025_v1 đang hoạt động trong dataset_versions.',
+          message: 'Không tìm thấy bản ghi 2025_v1 đang hoạt động hoặc tài khoản anon chưa được policy RLS cho phép đọc dataset_versions.',
         );
       }
 
@@ -82,11 +82,11 @@ class QuestionRepository {
         questionCount: rows.length,
         chapterCounts: counts,
         message: rows.isEmpty
-            ? 'Đã kết nối Supabase. Bảng questions hiện chưa có câu hỏi thuộc 2025_v1.'
+            ? 'Đã gọi được Supabase nhưng không đọc thấy câu hỏi 2025_v1. Bảng có thể đang trống hoặc policy RLS chưa cho phép SELECT.'
             : 'Đã kết nối Supabase và đọc được dữ liệu câu hỏi.',
       );
     } on PostgrestException catch (error) {
-      final detail = error.code == '42P01'
+      final detail = (error.code == '42P01' || error.code == 'PGRST205')
           ? 'Không tìm thấy bảng dữ liệu. Cần tạo schema trước khi nhập câu hỏi.'
           : error.code == '42501'
               ? 'Supabase từ chối quyền đọc. Cần kiểm tra Row Level Security (RLS) và policy SELECT.'
