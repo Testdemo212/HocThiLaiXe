@@ -18,7 +18,10 @@
 | C | 70 | 47 minutes | 63 |
 | D1, D2, D | 80 | 53 minutes | 72 |
 
-These values are sourced from the repository's current legal-compliance document. They are not represented as live server configuration.
+These values are sourced from the repository's current legal-compliance document and the latest project changelog. They are not represented as live server configuration.
+
+### Source conflict noted
+The uploaded file `Bảng Điều Khiển Phân Tích & Rà Soát Dự Án GPLX600.html` contains older values (B: 30/20/27, C1: 35/22/32, C: 40/24/36, D1/D2/D: 45/26/41) and describes a simulation-test module. Those entries conflict with the current repository legal-compliance document and the latest changelog. They were not used to configure this implementation; the obsolete dashboard values and simulation flow must not silently overwrite the current 2026 scope.
 
 ## Explicit integration blocker
 
