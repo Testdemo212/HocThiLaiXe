@@ -1,4 +1,8 @@
-# Practice Exam Implementation Status
+# HocThiLaiXe.app — Practice Exam Implementation Status (lịch sử)
+
+> **Đã được thay thế (2026-12-02).** Ghi chú này mô tả nhánh `feature/practice-exam-engine` khi Ôn luyện còn bị khóa
+> và chấm điểm phía server. Từ PR #6, Ôn luyện cá nhân chấm điểm tại máy và chạy offline; chỉ Lớp Thi Đua (nhiều người)
+> còn phải chấm phía server. Xem [`OFFLINE_PRACTICE.md`](OFFLINE_PRACTICE.md). Nội dung bên dưới giữ lại để truy vết.
 
 ## Implemented on feature/practice-exam-engine
 

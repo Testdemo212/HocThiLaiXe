@@ -1,4 +1,4 @@
-# GPLX600 — Supabase Integration Contract
+# HocThiLaiXe.app — Supabase Integration Contract
 
 ## Existing owner-confirmed SQL capabilities
 

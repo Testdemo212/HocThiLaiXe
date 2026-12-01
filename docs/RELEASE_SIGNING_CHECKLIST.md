@@ -1,4 +1,4 @@
-# GPLX600 — Android Release and Signing Checklist
+# HocThiLaiXe.app — Android Release and Signing Checklist
 
 ## Latest CI evidence
 
@@ -32,7 +32,7 @@ Therefore, this is a Release-variant APK signed with the Android debug certifica
 2. Store the keystore and passwords only in protected GitHub Actions secrets or a dedicated secure signing service.
 3. Add a release signing configuration that fails closed when required secrets are absent.
 4. Ensure the workflow never falls back to debug signing for a production release.
-5. Verify package/application ID, versionCode, versionName, min/target SDK, permissions, and release manifest.
+5. Đổi `applicationId`/`namespace` hiện là `com.example.hocthilaixe_app` (tiền tố `com.example` không dùng được khi đăng Google Play) sang ID chính thức của chủ dự án trước lần upload đầu tiên, vì ID không đổi được sau khi đã đăng. Verify package/application ID, versionCode, versionName, min/target SDK, permissions, and release manifest.
 6. Build the signed release APK/AAB in CI.
 7. Verify APK signature and certificate fingerprint from the artifact.
 8. Archive the artifact checksum, signing fingerprint, workflow run, and commit SHA.
