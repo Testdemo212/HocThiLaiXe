@@ -76,7 +76,28 @@ void main() {
   });
 
   group('DrivingQuestion.fromMap', () {
-    test('preserves the correct option index for lesson review', () {
+    test('maps Supabase answer letter to the displayed option index', () {
+      final question = DrivingQuestion.fromMap({
+        'id': 'lesson-letter',
+        'question_number': 1,
+        'chapter_number': 1,
+        'prompt': 'Nội dung câu hỏi gốc',
+        'options': {
+          'A': 'Phương án A',
+          'B': 'Phương án B',
+          'C': 'Phương án C',
+          'D': 'Phương án D',
+        },
+        'correct_option': 'C',
+        'is_critical': false,
+      });
+
+      expect(question.options[2], 'Phương án C');
+      expect(question.correctOption, 2);
+      expect(question.hasValidAnswer, isTrue);
+    });
+
+    test('preserves legacy numeric answer indexes', () {
       final question = DrivingQuestion.fromMap({
         'id': 'lesson-1',
         'question_number': 181,
@@ -96,17 +117,18 @@ void main() {
     });
 
     test('rejects an invalid correct option index', () {
-      final question = DrivingQuestion.fromMap({
-        'id': 'lesson-invalid',
-        'question_number': 10,
-        'chapter_number': 1,
-        'prompt': 'Câu kiểm tra',
-        'options': ['A', 'B'],
-        'correct_option': 2,
-        'is_critical': false,
-      });
-
-      expect(question.hasValidAnswer, isFalse);
+      expect(
+        () => DrivingQuestion.fromMap({
+          'id': 'lesson-invalid',
+          'question_number': 10,
+          'chapter_number': 1,
+          'prompt': 'Câu kiểm tra',
+          'options': ['A', 'B'],
+          'correct_option': 2,
+          'is_critical': false,
+        }),
+        throwsFormatException,
+      );
     });
   });
 }
