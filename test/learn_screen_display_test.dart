@@ -38,8 +38,8 @@ void main() {
         find.textContaining('khả năng hiển thị tiếng Việt'),
         findsOneWidget,
       );
-      expect(find.text('Phương án minh họa A'), findsOneWidget);
-      expect(find.text('Phương án minh họa D'), findsOneWidget);
+      expect(find.text('Phương án minh họa 1'), findsOneWidget);
+      expect(find.text('Phương án minh họa 4'), findsOneWidget);
     },
   );
 }
