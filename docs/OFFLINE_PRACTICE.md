@@ -14,9 +14,9 @@
   `tools/extract_questions_from_pdf.py`). Không viết lại câu hỏi/phương án; đáp án là phương án được gạch chân trong PDF.
 - Nhãn phương án hiển thị A–D theo thứ tự trong PDF; `a` là chỉ số bắt đầu từ 0.
 - Hình minh họa: `assets/questions/index.json` (số câu → file WebP).
-- `assets/questions/critical.json` đang **rỗng**: PDF không đánh dấu câu điểm liệt. Khi chủ dự án cung cấp danh sách
-  chính thức, chỉ cần điền số câu vào file này (ví dụ `[12, 45, ...]`). Lúc đó đề thi tự có ít nhất 1 câu điểm liệt,
-  sai/bỏ trống câu điểm liệt thì KHÔNG ĐẠT, và chế độ "Câu điểm liệt" được mở.
+- `assets/questions/critical.json` chứa 60 số câu điểm liệt theo Phụ lục III của Công văn 2262/CSGT-P5 ngày 07/05/2025
+  (Cục CSGT): 47 câu ở Chương I, 2 câu ở Chương II, 11 câu ở Chương III. Mỗi đề thi có ít nhất 1 câu điểm liệt;
+  sai hoặc bỏ trống câu điểm liệt thì KHÔNG ĐẠT, và chế độ "Câu điểm liệt" được mở.
 
 ## Chức năng (tab Ôn luyện)
 Thanh tiến độ Đúng / Sai / Đang làm / Chưa làm và 8 chế độ:
