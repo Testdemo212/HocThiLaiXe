@@ -2,108 +2,64 @@
 
 ## Purpose
 
-Define the safe conversion path from the owner-provided 600-question source PDF in Notion to a validated JSON import package and the existing Supabase `questions` table.
+Map the official 600-question source to the existing Supabase schema and Flutter learning screen. The source PDF is authoritative for wording, option order, answer marking, chapter, critical-question status, and media.
 
-This document defines validation and mapping only. It does not contain generated or paraphrased questions. The source PDF remains authoritative for question text, option order, and answer key.
+## Actual Supabase schema
 
-## Immutable fields
+Verified against project `baohtubxbxfkkixfnhss`:
 
-For every source record, preserve exactly:
-- question number;
-- chapter number;
-- prompt text;
-- every answer option and its order;
-- correct answer as represented by the source;
-- critical-question flag;
-- applicable license classes;
-- image/media reference;
-- explanation, tip, and law reference note when present in the source.
-
-Do not correct spelling, punctuation, legal references, or answer choices during import. Report discrepancies separately for owner review.
-
-## Supabase mapping
-
-The reviewed schema snapshot identifies these columns in `public.questions`:
-
-| Supabase column | Import responsibility |
+| Column | Actual representation |
 |---|---|
-| `dataset_version_id` | Foreign key to the approved `dataset_versions` row |
-| `question_number` | Original source question number |
-| `chapter_number` | Original source chapter |
-| `prompt` | Exact source question text |
-| `options` | JSON array in original option order |
-| `correct_option` | Numeric answer index; preserve source convention |
-| `is_critical` | Source critical-question flag |
-| `applicable_licenses` | Source license applicability |
-| `image_url` | Verified uploaded media URL, if present |
-| `explanation` | Source explanation, if present |
-| `tip` | Source tip, if present |
-| `law_reference_note` | Source legal note, if present |
+| `dataset_version_id` | UUID foreign key to `dataset_versions.id` |
+| `question_number` | Integer 1–600 |
+| `chapter_number` | Integer 1–6 |
+| `prompt` | Original question text |
+| `options` | JSONB object; keys `A`, `B`, `C`, `D` as applicable |
+| `correct_option` | Text enum `A`, `B`, `C`, or `D` |
+| `is_critical` | Boolean |
+| `applicable_licenses` | Text array |
+| `image_url` | Nullable text URL |
+| `explanation`, `tip`, `law_reference_note` | Text |
 
-The repository's current learning model treats `correct_option` as a zero-based array index and validates it against the option count. Before import, confirm that the source PDF and canonical SQL use the same convention. Never add or subtract one automatically.
+The database constraint requires `jsonb_typeof(options) = 'object'` and `correct_option` to be one of A/B/C/D. Do not import options as a JSON array.
 
-Use a JSON array for `options` to preserve source order. The current Dart parser also accepts keyed objects, but object-key sorting/iteration can introduce ordering ambiguity. Do not use object form for the canonical import unless its key order is proven and tested.
+## Flutter mapping
 
-The dataset version lookup in the current Dart repository uses `dataset_versions.version_code = 2025_v1` and requires `is_active = true`. Resolve the actual database UUID for `dataset_version_id` at import time; do not invent it.
+The learning model displays options in alphabetical key order and converts the database answer letter to a zero-based UI index:
 
-## JSON record shape (schema illustration only)
+- A → 0
+- B → 1
+- C → 2
+- D → 3
 
-This is a field-shape illustration, not an importable question and not a substitute for source extraction:
+The parser accepts the database's letter format and legacy numeric values. New imports must use the database's letter format. The exam query must continue excluding `correct_option`.
 
-```json
-{
-  "dataset_version_id": "<UUID from the approved dataset_versions row>",
-  "question_number": "<exact source number>",
-  "chapter_number": "<exact source chapter>",
-  "prompt": "<copy verbatim from the official PDF>",
-  "options": [
-    "<source option A>",
-    "<source option B>"
-  ],
-  "correct_option": "<source index using the verified convention>",
-  "is_critical": "<source boolean>",
-  "applicable_licenses": ["<source license codes>"],
-  "image_url": null,
-  "explanation": null,
-  "tip": null,
-  "law_reference_note": null
-}
-```
+## Dataset version and display
 
-Replace every placeholder only with source-backed values. Never upload the illustration as data.
+The current repository looks up `dataset_versions.version_code = '2025_v1'` and requires `is_active = true`. Resolve the actual UUID from the database; never assume a fixed UUID. The app's Learn screen groups questions by chapter and expects chapter totals of 180, 25, 58, 37, 185, and 115.
 
-## Required validation before import
+## Source-preservation rules
 
-1. Exactly 600 distinct source question numbers are accounted for.
-2. No missing or duplicate question numbers.
-3. Every question has a non-empty prompt.
-4. Every question has the expected number of non-empty options.
-5. Every `correct_option` is within the verified index range.
-6. The answer text selected by that index matches the official source answer.
-7. Every chapter assignment matches the source.
-8. Every critical-question flag matches the source.
-9. Every applicable license code matches the source.
-10. Every image URL resolves to the intended source image; no image is substituted.
-11. Optional explanation/tip/legal note fields are copied only when present in the source.
-12. Re-import is idempotent and cannot silently duplicate or overwrite approved rows.
+- Preserve original question number, chapter, wording, punctuation, option text, and option order.
+- Mark the correct option from the source's underlined answer; never infer an answer.
+- Preserve the 60 critical-question flags from the official source.
+- Preserve source license applicability and question images.
+- Do not mix the separate knowledge handbook into this question bank.
+- Do not silently correct source wording or legal references.
 
-## Import sequence
+## Import acceptance
 
-1. Extract source data into a staging JSON file outside production tables.
-2. Generate a machine-readable validation report with counts, duplicates, missing numbers, invalid indexes, and per-chapter totals.
-3. Manually compare the source PDF and extracted records, including all answer keys.
-4. Resolve the dataset version UUID and confirm the canonical SQL constraints.
-5. Obtain owner approval for the validation report and import batch.
-6. Import a small approved sample into the designated Supabase environment.
-7. Verify SELECT behavior under the actual app role and RLS policies.
-8. Confirm the sample records render correctly in the Flutter learning flow.
-9. Only then import the complete 600-record dataset.
-10. Record imported row count, dataset version, import timestamp, source checksum, and validation report checksum.
+Before importing, confirm:
 
-## Explicit non-goals
+1. All question numbers 1–600 exist exactly once.
+2. Chapter totals are 180, 25, 58, 37, 185, and 115.
+3. Every prompt and option is non-empty.
+4. Every question has 2–4 source options represented by ordered keys A–D.
+5. Every correct answer is an A–D letter matching the underlined source answer.
+6. Exactly 60 questions are marked critical, with their numbers matching the official source.
+7. License applicability and images are source-backed.
+8. The Flutter parser maps A–D correctly and displays the exact option order.
+9. Anonymous SELECT returns question content and options without exposing `correct_option`.
+10. The final Supabase count is exactly 600 for `2025_v1`, and the app displays all six chapter totals.
 
-- Do not generate questions from general knowledge.
-- Do not infer missing answers.
-- Do not combine the knowledge handbook with the official question bank.
-- Do not modify existing SQL tables or RLS policies as part of a data import.
-- Do not run production imports until the owner approves the validation evidence.
+Do not create sample/placeholder questions in the official dataset. Do not delete existing datasets. Import only after the source data has been extracted and checked; keep the current dataset untouched until the new version is verified.
