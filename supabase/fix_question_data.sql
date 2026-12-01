@@ -120,5 +120,25 @@ end $$;
 
 commit;
 
--- Luu y: cot is_critical (60 cau diem liet) van la false o ca 600 cau. PDF khong danh dau
--- cau diem liet, can danh sach 60 so cau chinh thuc tu chu du an roi moi cap nhat.
+-- Cau diem liet: 60 cau theo Phu luc III, Cong van 2262/CSGT-P5 (07/05/2025).
+-- Chay sau khi da chay phan tren (dataset_version 2025_v1).
+begin;
+with ds as (select id from public.dataset_versions where version_code = '2025_v1')
+update public.questions q
+   set is_critical = (q.question_number in (
+        19,20,21,22,23,24,25,26,27,28,30,32,34,35,47,48,52,53,55,58,
+        63,64,65,66,67,68,70,71,72,73,74,85,86,87,88,89,90,91,92,93,
+        97,98,102,117,163,165,167,197,198,206,215,226,234,245,246,252,
+        253,254,255,260))
+  from ds
+ where q.dataset_version_id = ds.id;
+
+do $$
+declare n int;
+begin
+  select count(*) into n from public.questions where is_critical;
+  if n <> 60 then
+    raise exception 'Kiem tra diem liet that bai: co % cau, can 60', n;
+  end if;
+end $$;
+commit;

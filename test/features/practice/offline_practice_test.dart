@@ -125,6 +125,20 @@ void main() {
       expect(nums(3), isNot(nums(4)));
     });
 
+    test('bundled critical list is the official 60 questions (CV 2262, PL III)', () {
+      final nums = (jsonDecode(File('assets/questions/critical.json').readAsStringSync()) as List)
+          .cast<int>();
+      expect(nums.length, 60);
+      expect(nums.toSet().length, 60);
+      final bank = realBank(critical: nums.toSet());
+      final byChapter = <int, int>{};
+      for (final q in bank.criticalQuestions) {
+        byChapter[q.chapter] = (byChapter[q.chapter] ?? 0) + 1;
+      }
+      expect(bank.criticalQuestions.length, 60);
+      expect(byChapter, {1: 47, 2: 2, 3: 11});
+    });
+
     test('includes a critical question when an official list is bundled', () {
       final bank = realBank(critical: {10, 20, 30});
       for (var i = 0; i < 25; i++) {
