@@ -23,6 +23,30 @@ class PracticeExamConfig {
     PracticeExamConfig(licenseCode: 'D', questionCount: 80, durationMinutes: 53, passScore: 72),
   ];
 
+  /// Structure in force until the day before [newRulesFrom] (before
+  /// Thông tư 108/2026/TT-BCA applies to the theory test).
+  static const legacy = <PracticeExamConfig>[
+    PracticeExamConfig(licenseCode: 'B', questionCount: 30, durationMinutes: 20, passScore: 27),
+    PracticeExamConfig(licenseCode: 'C1', questionCount: 35, durationMinutes: 22, passScore: 32),
+    PracticeExamConfig(licenseCode: 'C', questionCount: 40, durationMinutes: 24, passScore: 36),
+    PracticeExamConfig(licenseCode: 'D1', questionCount: 45, durationMinutes: 26, passScore: 41),
+    PracticeExamConfig(licenseCode: 'D2', questionCount: 45, durationMinutes: 26, passScore: 41),
+    PracticeExamConfig(licenseCode: 'D', questionCount: 45, durationMinutes: 26, passScore: 41),
+  ];
+
+  /// First day the new theory-test structure ([supported]) applies.
+  static final newRulesFrom = DateTime(2027, 3, 1);
+
+  /// The structure that applies on [now]: [legacy] before [newRulesFrom],
+  /// [supported] from that day on.
+  static PracticeExamConfig? forLicenseOn(String code, DateTime now) {
+    final table = now.isBefore(newRulesFrom) ? legacy : supported;
+    for (final config in table) {
+      if (config.licenseCode == code) return config;
+    }
+    return null;
+  }
+
   static PracticeExamConfig? forLicense(String code) {
     for (final config in supported) {
       if (config.licenseCode == code) return config;

@@ -1,0 +1,374 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Per-question practice statistics kept on the device.
+@immutable
+class QuestionStat {
+  const QuestionStat({
+    this.right = 0,
+    this.wrong = 0,
+    this.lastCorrect,
+    this.bookmarked = false,
+  });
+
+  final int right;
+  final int wrong;
+
+  /// Result of the most recent attempt; null if never answered.
+  final bool? lastCorrect;
+  final bool bookmarked;
+
+  QuestionStat copyWith({int? right, int? wrong, bool? lastCorrect, bool? bookmarked}) =>
+      QuestionStat(
+        right: right ?? this.right,
+        wrong: wrong ?? this.wrong,
+        lastCorrect: lastCorrect ?? this.lastCorrect,
+        bookmarked: bookmarked ?? this.bookmarked,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'r': right,
+        'w': wrong,
+        if (lastCorrect != null) 'l': lastCorrect,
+        if (bookmarked) 'b': true,
+      };
+
+  factory QuestionStat.fromJson(Map<String, dynamic> json) => QuestionStat(
+        right: (json['r'] as num?)?.toInt() ?? 0,
+        wrong: (json['w'] as num?)?.toInt() ?? 0,
+        lastCorrect: json['l'] as bool?,
+        bookmarked: json['b'] == true,
+      );
+}
+
+/// A finished mock exam.
+@immutable
+class ExamRecord {
+  const ExamRecord({
+    required this.at,
+    required this.license,
+    required this.label,
+    required this.total,
+    required this.correct,
+    required this.passScore,
+    required this.failedCritical,
+    required this.timedOut,
+    required this.seconds,
+    required this.wrongNumbers,
+    this.setNumber,
+  });
+
+  final DateTime at;
+  final String license;
+
+  /// Human label, e.g. "Đề ngẫu nhiên" or "Bộ đề 3".
+  final String label;
+  final int total;
+  final int correct;
+  final int passScore;
+  final bool failedCritical;
+  final bool timedOut;
+  final int seconds;
+  final List<int> wrongNumbers;
+
+  /// Number of the fixed set when the exam was taken from "Thi theo bộ đề".
+  final int? setNumber;
+
+  bool get passed => correct >= passScore && !failedCritical;
+
+  Map<String, dynamic> toJson() => {
+        't': at.millisecondsSinceEpoch,
+        'lic': license,
+        'lb': label,
+        'n': total,
+        'c': correct,
+        'p': passScore,
+        'fc': failedCritical,
+        'to': timedOut,
+        's': seconds,
+        'wr': wrongNumbers,
+        if (setNumber != null) 'set': setNumber,
+      };
+
+  factory ExamRecord.fromJson(Map<String, dynamic> json) => ExamRecord(
+        at: DateTime.fromMillisecondsSinceEpoch((json['t'] as num).toInt()),
+        license: json['lic'] as String,
+        label: json['lb'] as String,
+        total: (json['n'] as num).toInt(),
+        correct: (json['c'] as num).toInt(),
+        passScore: (json['p'] as num).toInt(),
+        failedCritical: json['fc'] == true,
+        timedOut: json['to'] == true,
+        seconds: (json['s'] as num?)?.toInt() ?? 0,
+        wrongNumbers: [for (final n in (json['wr'] as List? ?? const [])) (n as num).toInt()],
+        setNumber: (json['set'] as num?)?.toInt(),
+      );
+}
+
+/// A practice session the learner can resume ("Đang làm").
+@immutable
+class SavedSession {
+  const SavedSession({
+    required this.title,
+    required this.numbers,
+    required this.index,
+    required this.answers,
+  });
+
+  final String title;
+  final List<int> numbers;
+  final int index;
+
+  /// question number -> chosen option index
+  final Map<int, int> answers;
+
+  int get remaining => numbers.where((n) => !answers.containsKey(n)).length;
+  bool get finished => remaining == 0;
+
+  Map<String, dynamic> toJson() => {
+        'title': title,
+        'nums': numbers,
+        'i': index,
+        'ans': {for (final e in answers.entries) '${e.key}': e.value},
+      };
+
+  factory SavedSession.fromJson(Map<String, dynamic> json) => SavedSession(
+        title: json['title'] as String,
+        numbers: [for (final n in json['nums'] as List) (n as num).toInt()],
+        index: (json['i'] as num?)?.toInt() ?? 0,
+        answers: {
+          for (final e in ((json['ans'] as Map?) ?? const {}).entries)
+            int.parse('${e.key}'): (e.value as num).toInt(),
+        },
+      );
+}
+
+@immutable
+class ProgressSummary {
+  const ProgressSummary({
+    required this.total,
+    required this.correct,
+    required this.wrong,
+    required this.doing,
+  });
+
+  final int total;
+
+  /// Questions whose latest attempt was right.
+  final int correct;
+
+  /// Questions whose latest attempt was wrong.
+  final int wrong;
+
+  /// Questions left in an unfinished, saved session.
+  final int doing;
+
+  int get answered => correct + wrong;
+  int get unseen => total - answered;
+  double get percentDone => total == 0 ? 0 : answered / total;
+}
+
+/// Everything the learner has done, persisted locally with shared_preferences.
+/// Nothing here leaves the device.
+class StudyStore extends ChangeNotifier {
+  StudyStore._(this._prefs);
+
+  static const _key = 'study_store_v1';
+  static const maxHistory = 100;
+
+  /// Shared instance, set by [open].
+  static StudyStore? instance;
+
+  final SharedPreferences _prefs;
+  final Map<int, QuestionStat> _stats = {};
+  final List<ExamRecord> _history = [];
+  SavedSession? _session;
+  String _license = 'B';
+
+  static Future<StudyStore> open() async {
+    final store = StudyStore._(await SharedPreferences.getInstance());
+    store._load();
+    return instance = store;
+  }
+
+  /// For tests: build from an already prepared [SharedPreferences].
+  @visibleForTesting
+  static StudyStore forTest(SharedPreferences prefs) {
+    final store = StudyStore._(prefs);
+    store._load();
+    return store;
+  }
+
+  void _load() {
+    final raw = _prefs.getString(_key);
+    if (raw == null) return;
+    try {
+      final data = jsonDecode(raw) as Map<String, dynamic>;
+      _license = data['license'] as String? ?? 'B';
+      for (final e in ((data['stats'] as Map?) ?? const {}).entries) {
+        _stats[int.parse('${e.key}')] =
+            QuestionStat.fromJson(Map<String, dynamic>.from(e.value as Map));
+      }
+      for (final h in (data['history'] as List? ?? const [])) {
+        _history.add(ExamRecord.fromJson(Map<String, dynamic>.from(h as Map)));
+      }
+      final s = data['session'];
+      if (s is Map) {
+        _session = SavedSession.fromJson(Map<String, dynamic>.from(s));
+      }
+    } catch (_) {
+      // Corrupt data must never block the app: start from a clean slate.
+      _stats.clear();
+      _history.clear();
+      _session = null;
+    }
+  }
+
+  Future<void> _save() async {
+    final data = {
+      'license': _license,
+      'stats': {for (final e in _stats.entries) '${e.key}': e.value.toJson()},
+      'history': [for (final h in _history) h.toJson()],
+      if (_session != null) 'session': _session!.toJson(),
+    };
+    await _prefs.setString(_key, jsonEncode(data));
+  }
+
+  void _changed() {
+    notifyListeners();
+    _save();
+  }
+
+  String get license => _license;
+  set license(String value) {
+    if (value == _license) return;
+    _license = value;
+    _changed();
+  }
+
+  QuestionStat statOf(int number) => _stats[number] ?? const QuestionStat();
+  bool isBookmarked(int number) => statOf(number).bookmarked;
+  List<ExamRecord> get history => List.unmodifiable(_history);
+  SavedSession? get session => _session;
+
+  /// Records an answer to a question outside an exam or inside one.
+  void record(int number, {required bool correct}) {
+    final s = statOf(number);
+    _stats[number] = s.copyWith(
+      right: s.right + (correct ? 1 : 0),
+      wrong: s.wrong + (correct ? 0 : 1),
+      lastCorrect: correct,
+    );
+    _changed();
+  }
+
+  /// Records many answers at once (exam submission) with a single save.
+  void recordAll(Map<int, bool> results) {
+    for (final e in results.entries) {
+      final s = statOf(e.key);
+      _stats[e.key] = s.copyWith(
+        right: s.right + (e.value ? 1 : 0),
+        wrong: s.wrong + (e.value ? 0 : 1),
+        lastCorrect: e.value,
+      );
+    }
+    _changed();
+  }
+
+  void toggleBookmark(int number) {
+    final s = statOf(number);
+    _stats[number] = s.copyWith(bookmarked: !s.bookmarked);
+    _changed();
+  }
+
+  void addExam(ExamRecord record) {
+    _history.insert(0, record);
+    if (_history.length > maxHistory) {
+      _history.removeRange(maxHistory, _history.length);
+    }
+    _changed();
+  }
+
+  void clearHistory() {
+    _history.clear();
+    _changed();
+  }
+
+  void saveSession(SavedSession? session) {
+    _session = session;
+    _changed();
+  }
+
+  /// Wipes statistics, history and the saved session. Keeps the licence.
+  void resetAll() {
+    _stats.clear();
+    _history.clear();
+    _session = null;
+    _changed();
+  }
+
+  /// Question numbers whose latest attempt was wrong, most-missed first.
+  List<int> wrongNow() {
+    final list = [
+      for (final e in _stats.entries)
+        if (e.value.lastCorrect == false) e.key,
+    ];
+    list.sort((a, b) {
+      final byWrong = _stats[b]!.wrong.compareTo(_stats[a]!.wrong);
+      return byWrong != 0 ? byWrong : a.compareTo(b);
+    });
+    return list;
+  }
+
+  /// The [limit] questions missed most often over time (even if later right).
+  List<int> mostMissed({int limit = 50}) {
+    final list = [
+      for (final e in _stats.entries)
+        if (e.value.wrong > 0) e.key,
+    ];
+    list.sort((a, b) {
+      final byWrong = _stats[b]!.wrong.compareTo(_stats[a]!.wrong);
+      return byWrong != 0 ? byWrong : a.compareTo(b);
+    });
+    return list.take(limit).toList();
+  }
+
+  List<int> bookmarks() {
+    final list = [
+      for (final e in _stats.entries)
+        if (e.value.bookmarked) e.key,
+    ]..sort();
+    return list;
+  }
+
+  ProgressSummary summary(int totalQuestions) {
+    var correct = 0;
+    var wrong = 0;
+    for (final s in _stats.values) {
+      if (s.lastCorrect == true) correct++;
+      if (s.lastCorrect == false) wrong++;
+    }
+    return ProgressSummary(
+      total: totalQuestions,
+      correct: correct,
+      wrong: wrong,
+      doing: _session?.remaining ?? 0,
+    );
+  }
+
+  /// Progress of one chapter: (correct, wrong, total) by latest attempt.
+  ({int correct, int wrong, int total}) chapterProgress(Iterable<int> numbers) {
+    var correct = 0;
+    var wrong = 0;
+    var total = 0;
+    for (final n in numbers) {
+      total++;
+      final last = statOf(n).lastCorrect;
+      if (last == true) correct++;
+      if (last == false) wrong++;
+    }
+    return (correct: correct, wrong: wrong, total: total);
+  }
+}
