@@ -44,7 +44,10 @@ class DrivingQuestion {
     } else if (rawOptions is Map) {
       final entries = rawOptions.entries.toList()
         ..sort((a, b) => a.key.toString().compareTo(b.key.toString()));
-      options = entries.map((entry) => entry.value.toString()).toList();
+      options = entries
+          .map((entry) => entry.value.toString())
+          .where((value) => value.trim().isNotEmpty)
+          .toList();
     } else {
       throw const FormatException('Trường options phải là mảng hoặc object JSON.');
     }

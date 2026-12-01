@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/theme/glass_theme.dart';
+import '../../auth/screens/login_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -12,12 +13,37 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   bool _isSigningOut = false;
+  bool _isOpeningLogin = false;
+
+  SupabaseClient? get _client {
+    try {
+      return Supabase.instance.client;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _openLogin() async {
+    if (_isOpeningLogin) return;
+    _isOpeningLogin = true;
+    try {
+      await Navigator.of(context).push<bool>(
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+      );
+    } finally {
+      _isOpeningLogin = false;
+      if (mounted) setState(() {});
+    }
+  }
 
   Future<void> _signOut() async {
+    final client = _client;
+    if (client == null) return;
     setState(() => _isSigningOut = true);
     try {
-      await Supabase.instance.client.auth.signOut();
+      await client.auth.signOut();
       if (!mounted) return;
+      setState(() {});
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Đã đăng xuất tài khoản.')),
       );
@@ -40,7 +66,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = Supabase.instance.client.auth.currentUser;
+    final user = _client?.auth.currentUser;
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(20),
@@ -55,9 +81,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 backgroundColor: Colors.blueGrey,
                 child: Icon(Icons.person, color: Colors.white),
               ),
-              title: const Text('Tài khoản học viên',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: Text(user?.email ?? 'Chưa có email tài khoản'),
+              title: Text(
+                user == null ? 'Khách' : 'Tài khoản học viên',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Text(user?.email ?? 'Chưa đăng nhập'),
             ),
           ),
           const SizedBox(height: 16),
@@ -69,7 +97,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Lịch sử thi, bộ nhớ bài học, quota và quyền Admin sẽ hiển thị tại đây sau khi các API bảo mật tương ứng được nối với SQL chính thức.',
+                    'Lịch sử học, đồng bộ tiến độ và các chức năng tài khoản sẽ hiển thị khi dịch vụ tương ứng được hoàn thiện.',
                     style: TextStyle(color: GlassColors.neutral, height: 1.45),
                   ),
                 ),
@@ -79,17 +107,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 20),
           SizedBox(
             height: 48,
-            child: OutlinedButton.icon(
-              onPressed: _isSigningOut ? null : _signOut,
-              icon: _isSigningOut
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.logout),
-              label: const Text('ĐĂNG XUẤT'),
-            ),
+            child: user == null
+                ? FilledButton.icon(
+                    onPressed: _isOpeningLogin ? null : _openLogin,
+                    icon: const Icon(Icons.login),
+                    label: const Text('ĐĂNG NHẬP'),
+                  )
+                : OutlinedButton.icon(
+                    onPressed: _isSigningOut ? null : _signOut,
+                    icon: _isSigningOut
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.logout),
+                    label: const Text('ĐĂNG XUẤT'),
+                  ),
           ),
         ],
       ),

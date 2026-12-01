@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/glass_theme.dart';
 import '../../../data/question_repository.dart';
 import '../models/driving_question.dart';
+import '../../practice/widgets/question_image_viewer.dart';
 
 class LearnScreen extends StatefulWidget {
   const LearnScreen({super.key});
@@ -315,17 +316,9 @@ class _LessonQuestionCardState extends State<_LessonQuestionCard> {
             question.prompt,
             style: const TextStyle(fontWeight: FontWeight.w600, height: 1.4),
           ),
-          if (question.imageUrl != null &&
-              question.imageUrl!.startsWith('https://')) ...[
+          if ((question.imageUrl ?? '').trim().isNotEmpty) ...[
             const SizedBox(height: 10),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: Image.network(
-                question.imageUrl!,
-                fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-              ),
-            ),
+            QuestionImageViewer(imageUrl: question.imageUrl),
           ],
           const SizedBox(height: 10),
           ...List.generate(question.options.length, (index) {

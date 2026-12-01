@@ -41,18 +41,20 @@ class Question {
     final options = <String, String>{};
     if (rawOptions is Map) {
       for (final entry in rawOptions.entries) {
-        if (entry.value is! String ||
-            (entry.value as String).trim().isEmpty) {
-          throw const FormatException('Phương án trả lời không hợp lệ.');
+        if (entry.value is! String) {
+          throw const FormatException('Phương án trả lời phải là chuỗi.');
         }
+        final value = (entry.value as String).trim();
+        if (value.isEmpty) continue;
         options[entry.key.toString()] = entry.value as String;
       }
     } else if (rawOptions is List) {
       for (var index = 0; index < rawOptions.length; index++) {
         final value = rawOptions[index];
-        if (value is! String || value.trim().isEmpty) {
-          throw const FormatException('Phương án trả lời không hợp lệ.');
+        if (value is! String) {
+          throw const FormatException('Phương án trả lời phải là chuỗi.');
         }
+        if (value.trim().isEmpty) continue;
         options[String.fromCharCode(65 + index)] = value;
       }
     }
