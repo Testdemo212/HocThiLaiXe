@@ -47,6 +47,18 @@ void main() {
       expect(question.isCritical, isFalse);
     });
 
+    test('ignores empty trailing option slots from the provisional import', () {
+      final question = Question.fromMap({
+        'id': 'q-empty-slots',
+        'question_number': 352,
+        'chapter_number': 5,
+        'prompt': 'Câu có ba phương án',
+        'options': {'A': 'Biển 1', 'B': 'Biển 2', 'C': 'Cả hai biển.', 'D': ''},
+      });
+
+      expect(question.options, {'A': 'Biển 1', 'B': 'Biển 2', 'C': 'Cả hai biển.'});
+    });
+
     test('preserves the order of source options stored as an array', () {
       final question = Question.fromMap({
         'id': 'q-array',
