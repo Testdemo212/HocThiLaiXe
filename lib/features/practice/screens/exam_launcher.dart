@@ -4,6 +4,7 @@ import '../../../data/offline_bank.dart';
 import '../data/study_store.dart';
 import '../models/practice_exam_config.dart';
 import 'exam_room_screen.dart';
+import 'study_session_screen.dart';
 
 /// Shows the structure of the exam that applies today and, if the learner
 /// agrees, opens the exam room.
@@ -55,6 +56,37 @@ Future<void> launchExam(
         questions: questions,
         label: label,
         setNumber: setNumber,
+      ),
+    ),
+  );
+}
+
+/// Opens a study session over [numbers], or tells the learner why it is empty.
+void openStudySession(
+  BuildContext context, {
+  required OfflineBank bank,
+  required StudyStore store,
+  required String title,
+  required List<int> numbers,
+  String emptyMessage = 'Chưa có câu hỏi nào trong mục này.',
+  int startIndex = 0,
+  Map<int, int> answers = const {},
+}) {
+  if (numbers.isEmpty) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(emptyMessage)));
+    return;
+  }
+  Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) => StudySessionScreen(
+        title: title,
+        bank: bank,
+        store: store,
+        numbers: numbers,
+        startIndex: startIndex,
+        initialAnswers: answers,
       ),
     ),
   );
