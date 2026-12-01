@@ -1,17 +1,99 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/glass_theme.dart';
-import 'room_lobby_screen.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-class StudyRoomsScreen extends StatelessWidget {
+import '../../../core/theme/glass_theme.dart';
+import '../../auth/screens/login_screen.dart';
+
+class StudyRoomsScreen extends StatefulWidget {
   const StudyRoomsScreen({super.key});
+
+  @override
+  State<StudyRoomsScreen> createState() => _StudyRoomsScreenState();
+}
+
+class _StudyRoomsScreenState extends State<StudyRoomsScreen> {
+  bool _isOpeningLogin = false;
+
+  bool get _isAuthenticated {
+    try {
+      return Supabase.instance.client.auth.currentSession != null;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _openLogin() async {
+    if (_isOpeningLogin) return;
+    _isOpeningLogin = true;
+    try {
+      await Navigator.of(context).push<bool>(
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+      );
+      if (mounted) setState(() {});
+    } finally {
+      _isOpeningLogin = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return SafeArea(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('Lớp Thi Đua', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 24),
-      GlassCard(opacity: 0.15, child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Row(children: const [Icon(Icons.confirmation_number, color: GlassColors.warning, size: 32), SizedBox(width: 12), Text('Lượt mở phòng', style: TextStyle(fontWeight: FontWeight.bold))]), const Text('5/5', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: GlassColors.success))])),
-      const SizedBox(height: 24),
-      SizedBox(width: double.infinity, height: 55, child: ElevatedButton.icon(style: ElevatedButton.styleFrom(backgroundColor: GlassColors.primary.withValues(alpha: 0.8), foregroundColor: Colors.black, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RoomLobbyScreen(roomName: 'Phòng của Hùng', joinCode: 'ABC123', isHost: true))), icon: const Icon(Icons.add), label: const Text('TẠO PHÒNG MỚI', style: TextStyle(fontWeight: FontWeight.bold)))),
-    ])));
+    final authenticated = _isAuthenticated;
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const Text('Lớp Thi Đua',
+              style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          const Text(
+            'Không gian học nhóm và thi thử cùng bạn bè.',
+            style: TextStyle(color: GlassColors.neutral),
+          ),
+          const SizedBox(height: 22),
+          GlassCard(
+            opacity: 0.14,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      authenticated ? Icons.groups : Icons.lock_outline,
+                      color: GlassColors.primary,
+                      size: 30,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        authenticated ? 'Phòng học nhóm' : 'Đăng nhập để sử dụng phòng học',
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  authenticated
+                      ? 'Chức năng tạo phòng, tham gia phòng và đồng bộ thành viên chưa được kết nối với dịch vụ phòng học. Hiện chưa có phòng hoạt động thực tế.'
+                      : 'Bạn vẫn có thể sử dụng Bài học và Ôn luyện mà không cần đăng nhập. Đăng nhập chỉ cần thiết khi sử dụng tính năng phòng học nhóm.',
+                  style: const TextStyle(color: GlassColors.neutral, height: 1.45),
+                ),
+                if (!authenticated) ...[
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: _isOpeningLogin ? null : _openLogin,
+                      icon: const Icon(Icons.login),
+                      label: const Text('ĐĂNG NHẬP'),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
