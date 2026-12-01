@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/theme/glass_theme.dart';
 import '../../auth/screens/login_screen.dart';
+import 'faq_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -102,6 +103,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          GlassCard(
+            child: ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.help_outline, color: GlassColors.primary),
+              title: const Text('Câu hỏi thường gặp & Trách nhiệm'),
+              trailing: const Icon(Icons.chevron_right, color: Colors.white54),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const FaqAndTermsScreen()),
+              ),
             ),
           ),
           const SizedBox(height: 20),
