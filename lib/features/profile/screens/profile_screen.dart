@@ -30,9 +30,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await Navigator.of(context).push<bool>(
         MaterialPageRoute(builder: (_) => const LoginScreen()),
       );
-      if (mounted) setState(() {});
     } finally {
       _isOpeningLogin = false;
+      if (mounted) setState(() {});
     }
   }
 
