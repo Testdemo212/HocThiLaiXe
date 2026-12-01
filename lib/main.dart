@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/theme/glass_theme.dart';
-import 'features/auth/screens/login_screen.dart';
 import 'features/learn/screens/learn_screen.dart';
 import 'features/practice/screens/practice_screen.dart';
 import 'features/study_rooms/screens/study_rooms_screen.dart';
@@ -47,29 +46,16 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _index = 0;
 
-  final _screens = const [
+  static const _screens = <Widget>[
     LearnScreen(),
     PracticeScreen(),
     StudyRoomsScreen(),
     ProfileScreen(),
   ];
 
-  bool get _isAuthenticated {
-    try {
-      return Supabase.instance.client.auth.currentSession != null;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  Future<void> _selectDestination(int index) async {
-    if ((index == 2 || index == 3) && !_isAuthenticated) {
-      final authenticated = await Navigator.of(context).push<bool>(
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-      );
-      if (!mounted || authenticated != true || !_isAuthenticated) return;
-    }
-    if (mounted) setState(() => _index = index);
+  void _selectDestination(int index) {
+    if (index < 0 || index >= _screens.length || index == _index) return;
+    setState(() => _index = index);
   }
 
   @override
@@ -78,7 +64,7 @@ class _MainShellState extends State<MainShell> {
       decoration: const BoxDecoration(gradient: GlassColors.bgGradient),
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: _screens[_index],
+        body: IndexedStack(index: _index, children: _screens),
         bottomNavigationBar: ClipRRect(
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
