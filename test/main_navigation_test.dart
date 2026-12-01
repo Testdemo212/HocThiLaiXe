@@ -7,9 +7,9 @@ void main() {
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
 
-    // Tab 1 is the home page.
+    // Tab 1 is the home page (its content is covered by home_screen_test.dart,
+    // which injects the question bank; the bundled one loads asynchronously).
     expect(find.text('Trang chủ'), findsOneWidget);
-    expect(find.text('Thi thử ngay'), findsOneWidget);
     // No Supabase "cloud" status is advertised anywhere.
     expect(find.textContaining('Supabase'), findsNothing);
 
