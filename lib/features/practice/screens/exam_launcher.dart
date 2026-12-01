@@ -1,0 +1,61 @@
+import 'package:flutter/material.dart';
+
+import '../../../data/offline_bank.dart';
+import '../data/study_store.dart';
+import '../models/practice_exam_config.dart';
+import 'exam_room_screen.dart';
+
+/// Shows the structure of the exam that applies today and, if the learner
+/// agrees, opens the exam room.
+Future<void> launchExam(
+  BuildContext context, {
+  required OfflineBank bank,
+  required StudyStore store,
+  required List<BankQuestion> questions,
+  required PracticeExamConfig config,
+  required String label,
+  int? setNumber,
+}) async {
+  final start = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(label),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Hạng ${config.licenseCode}: ${config.questionCount} câu, '
+              '${config.durationMinutes} phút, đạt từ ${config.passScore} câu.'),
+          const SizedBox(height: 8),
+          const Text('Sai câu điểm liệt hoặc hết giờ chưa nộp sẽ không đạt. '
+              'Đáp án chỉ hiện sau khi nộp bài.'),
+          const SizedBox(height: 8),
+          const Text(examDisclaimer, style: TextStyle(fontSize: 12)),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Để sau'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Bắt đầu'),
+        ),
+      ],
+    ),
+  );
+  if (start != true || !context.mounted) return;
+  await Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) => ExamRoomScreen(
+        bank: bank,
+        store: store,
+        config: config,
+        questions: questions,
+        label: label,
+        setNumber: setNumber,
+      ),
+    ),
+  );
+}

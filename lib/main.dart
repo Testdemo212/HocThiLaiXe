@@ -5,7 +5,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/theme/glass_theme.dart';
 import 'features/learn/screens/learn_screen.dart';
-import 'features/practice/screens/practice_screen.dart';
+import 'features/practice/data/study_store.dart';
+import 'features/practice/screens/practice_hub_screen.dart';
 import 'features/study_rooms/screens/study_rooms_screen.dart';
 import 'features/profile/screens/profile_screen.dart';
 
@@ -18,6 +19,8 @@ void main() async {
   if (supabaseUrl.isNotEmpty && supabaseKey.isNotEmpty) {
     await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseKey);
   }
+
+  await StudyStore.open();
 
   runApp(const MyApp());
 }
@@ -48,7 +51,7 @@ class _MainShellState extends State<MainShell> {
 
   static const _screens = <Widget>[
     LearnScreen(),
-    PracticeScreen(),
+    PracticeHubScreen(),
     StudyRoomsScreen(),
     ProfileScreen(),
   ];

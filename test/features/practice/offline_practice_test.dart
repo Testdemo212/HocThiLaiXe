@@ -1,0 +1,361 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hocthilaixe_app/data/offline_bank.dart';
+import 'package:hocthilaixe_app/features/practice/data/study_store.dart';
+import 'package:hocthilaixe_app/features/practice/logic/exam_builder.dart';
+import 'package:hocthilaixe_app/features/practice/models/practice_exam_config.dart';
+import 'package:hocthilaixe_app/features/practice/screens/exam_room_screen.dart';
+import 'package:hocthilaixe_app/features/practice/screens/practice_hub_screen.dart';
+import 'package:hocthilaixe_app/features/practice/screens/study_session_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+OfflineBank realBank({Set<int> critical = const {}}) => OfflineBank.parse(
+      File('assets/questions/bank.json').readAsStringSync(),
+      criticalJson: jsonEncode(critical.toList()),
+    );
+
+OfflineBank tinyBank({Set<int> critical = const {}}) => OfflineBank(
+      [
+        for (var n = 1; n <= 6; n++)
+          BankQuestion(
+            number: n,
+            chapter: n <= 3 ? 1 : 5,
+            prompt: 'Câu thử $n',
+            options: const ['Một', 'Hai', 'Ba'],
+            answer: 1,
+          ),
+      ],
+      critical: critical,
+    );
+
+Future<StudyStore> freshStore([Map<String, Object> initial = const {}]) async {
+  SharedPreferences.setMockInitialValues(initial);
+  return StudyStore.forTest(await SharedPreferences.getInstance());
+}
+
+void main() {
+  group('bundled question bank', () {
+    test('has all 600 questions with exactly one valid answer each', () {
+      final bank = realBank();
+      expect(bank.questions.length, 600);
+      expect([for (final q in bank.questions) q.number], List.generate(600, (i) => i + 1));
+      for (final q in bank.questions) {
+        expect(q.options.length, inInclusiveRange(2, 4), reason: 'câu ${q.number}');
+        expect(q.answer, inInclusiveRange(0, q.options.length - 1), reason: 'câu ${q.number}');
+        expect(q.options.any((o) => o.contains('CHƯƠNG')), isFalse, reason: 'câu ${q.number}');
+      }
+    });
+
+    test('chapter sizes match the official PDF preface', () {
+      final bank = realBank();
+      expect(
+        [for (var c = 1; c <= 6; c++) bank.inChapter(c).length],
+        [180, 25, 58, 37, 185, 115],
+      );
+    });
+
+    test('keeps source wording and the underlined answers of spot-checked questions', () {
+      final bank = realBank();
+      final q1 = bank.byNumber(1)!;
+      expect(q1.prompt, startsWith('Phần của đường bộ'));
+      expect(q1.options[q1.answer], 'Phần đường xe chạy.');
+      final q301 = bank.byNumber(301)!;
+      expect(q301.options, ['Biển 1.', 'Biển 2.', 'Biển 1 và biển 3.', 'Cả ba biển.']);
+      expect(q301.answerLabel, 'A');
+    });
+
+    test('every question of chapter V has a bundled illustration', () {
+      final index = jsonDecode(File('assets/questions/index.json').readAsStringSync()) as Map;
+      for (final q in realBank().inChapter(5)) {
+        expect(index.containsKey('${q.number}'), isTrue, reason: 'câu ${q.number}');
+      }
+    });
+
+    test('rejects a record whose answer is outside its options', () {
+      expect(
+        () => BankQuestion.fromJson({'n': 1, 'c': 1, 'p': 'x', 'o': ['a', 'b'], 'a': 2}),
+        throwsFormatException,
+      );
+    });
+  });
+
+  group('exam structure by date', () {
+    test('uses the current structure until the day before 01/03/2027', () {
+      final day = DateTime(2027, 2, 28);
+      expect(PracticeExamConfig.forLicenseOn('B', day)!.questionCount, 30);
+      expect(PracticeExamConfig.forLicenseOn('B', day)!.durationMinutes, 20);
+      expect(PracticeExamConfig.forLicenseOn('B', day)!.passScore, 27);
+      expect(PracticeExamConfig.forLicenseOn('C1', day)!.passScore, 32);
+      expect(PracticeExamConfig.forLicenseOn('C', day)!.questionCount, 40);
+      for (final code in ['D1', 'D2', 'D']) {
+        final c = PracticeExamConfig.forLicenseOn(code, day)!;
+        expect([c.questionCount, c.durationMinutes, c.passScore], [45, 26, 41]);
+      }
+    });
+
+    test('switches to the new structure from 01/03/2027', () {
+      final day = DateTime(2027, 3, 1);
+      final b = PracticeExamConfig.forLicenseOn('B', day)!;
+      expect([b.questionCount, b.durationMinutes, b.passScore], [50, 33, 45]);
+      final d = PracticeExamConfig.forLicenseOn('D', day)!;
+      expect([d.questionCount, d.durationMinutes, d.passScore], [80, 53, 72]);
+    });
+
+    test('unknown licence has no structure', () {
+      expect(PracticeExamConfig.forLicenseOn('A', DateTime(2026, 12, 2)), isNull);
+    });
+  });
+
+  group('ExamBuilder', () {
+    final config = PracticeExamConfig.forLicenseOn('B', DateTime(2026, 12, 2))!;
+
+    test('random exam has the configured size and no duplicates', () {
+      final picked = ExamBuilder.random(realBank(), config);
+      expect(picked.length, 30);
+      expect({for (final q in picked) q.number}.length, 30);
+    });
+
+    test('a fixed set is repeatable and sets differ from each other', () {
+      final bank = realBank();
+      List<int> nums(int set) => [for (final q in ExamBuilder.fixedSet(bank, config, set)) q.number];
+      expect(nums(3), nums(3));
+      expect(nums(3), isNot(nums(4)));
+    });
+
+    test('includes a critical question when an official list is bundled', () {
+      final bank = realBank(critical: {10, 20, 30});
+      for (var i = 0; i < 25; i++) {
+        final picked = ExamBuilder.random(bank, config);
+        expect(picked.any((q) => bank.isCritical(q.number)), isTrue);
+      }
+    });
+
+    test('passes at the threshold and fails below it', () {
+      final bank = tinyBank();
+      const cfg = PracticeExamConfig(licenseCode: 'B', questionCount: 6, durationMinutes: 5, passScore: 5);
+      final qs = bank.questions;
+      final five = ExamBuilder.grade(bank, cfg, qs, {for (final q in qs.take(5)) q.number: 1, 6: 0});
+      expect(five.correct, 5);
+      expect(five.passed, isTrue);
+      final four = ExamBuilder.grade(bank, cfg, qs, {for (final q in qs.take(4)) q.number: 1});
+      expect(four.passed, isFalse);
+      expect(four.unanswered, [5, 6]);
+    });
+
+    test('a wrong or blank critical question fails even with a full score', () {
+      final bank = tinyBank(critical: {2});
+      const cfg = PracticeExamConfig(licenseCode: 'B', questionCount: 6, durationMinutes: 5, passScore: 4);
+      final qs = bank.questions;
+      final wrongCritical = ExamBuilder.grade(bank, cfg, qs, {
+        for (final q in qs) q.number: q.number == 2 ? 0 : 1,
+      });
+      expect(wrongCritical.correct, 5);
+      expect(wrongCritical.failedCritical, isTrue);
+      expect(wrongCritical.passed, isFalse);
+      final blankCritical = ExamBuilder.grade(bank, cfg, qs, {
+        for (final q in qs) if (q.number != 2) q.number: 1,
+      });
+      expect(blankCritical.failedCritical, isTrue);
+    });
+  });
+
+  group('StudyStore', () {
+    test('keeps stats, bookmarks, history and session across a restart', () async {
+      final store = await freshStore();
+      store.record(5, correct: false);
+      store.record(5, correct: false);
+      store.record(7, correct: true);
+      store.toggleBookmark(7);
+      store.license = 'C1';
+      store.addExam(ExamRecord(
+        at: DateTime(2026, 12, 2, 9, 30),
+        license: 'B',
+        label: 'Bộ đề 2',
+        total: 30,
+        correct: 28,
+        passScore: 27,
+        failedCritical: false,
+        timedOut: false,
+        seconds: 600,
+        wrongNumbers: const [5, 9],
+        setNumber: 2,
+      ));
+      store.saveSession(const SavedSession(
+        title: 'Ôn theo chương',
+        numbers: [1, 2, 3],
+        index: 1,
+        answers: {1: 0},
+      ));
+
+      final reopened = StudyStore.forTest(await SharedPreferences.getInstance());
+      expect(reopened.statOf(5).wrong, 2);
+      expect(reopened.statOf(5).lastCorrect, isFalse);
+      expect(reopened.isBookmarked(7), isTrue);
+      expect(reopened.license, 'C1');
+      expect(reopened.history.single.passed, isTrue);
+      expect(reopened.history.single.setNumber, 2);
+      expect(reopened.session!.remaining, 2);
+      expect(reopened.summary(600).doing, 2);
+    });
+
+    test('summary counts the latest attempt of each question', () async {
+      final store = await freshStore();
+      store.record(1, correct: true);
+      store.record(2, correct: false);
+      store.record(2, correct: true); // fixed later
+      store.record(3, correct: false);
+      final s = store.summary(10);
+      expect([s.correct, s.wrong, s.unseen], [2, 1, 7]);
+      expect(store.wrongNow(), [3]);
+      expect(store.mostMissed(), [2, 3]);
+    });
+
+    test('most missed is capped and ordered by misses', () async {
+      final store = await freshStore();
+      for (var n = 1; n <= 60; n++) {
+        store.record(n, correct: false);
+      }
+      store.record(42, correct: false);
+      final top = store.mostMissed();
+      expect(top.length, 50);
+      expect(top.first, 42);
+    });
+
+    test('reset clears progress but keeps the licence', () async {
+      final store = await freshStore();
+      store.license = 'D';
+      store.record(1, correct: false);
+      store.resetAll();
+      expect(store.summary(600).answered, 0);
+      expect(store.license, 'D');
+    });
+
+    test('corrupt saved data starts clean instead of crashing', () async {
+      final store = await freshStore({'study_store_v1': '{not json'});
+      expect(store.summary(600).answered, 0);
+      expect(store.history, isEmpty);
+    });
+  });
+
+  group('screens', () {
+    testWidgets('practice hub shows progress and all eight modes', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 1600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final store = await freshStore();
+      store.record(1, correct: true);
+      store.record(2, correct: false);
+
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: PracticeHubScreen(
+            bank: tinyBank(),
+            store: store,
+            now: DateTime(2026, 12, 2),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      for (final label in [
+        'Đề ngẫu nhiên',
+        'Thi theo bộ đề',
+        'Câu bạn hay sai',
+        'Ôn theo chương',
+        'Câu điểm liệt',
+        'Top 50 cần chú ý',
+        'Các biển báo',
+        'Câu đã lưu',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      expect(find.text('Đúng 1'), findsOneWidget);
+      expect(find.text('Sai 1'), findsOneWidget);
+      expect(find.text('Chưa làm 4'), findsOneWidget);
+      expect(find.textContaining('30 câu · 20 phút'), findsWidgets);
+      expect(find.textContaining('Từ 01/03/2027: 50 câu'), findsOneWidget);
+    });
+
+    testWidgets('study session reveals the answer and records it', (tester) async {
+      final store = await freshStore();
+      await tester.pumpWidget(MaterialApp(
+        home: StudySessionScreen(
+          title: 'Thử',
+          bank: tinyBank(),
+          store: store,
+          numbers: const [1, 2],
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Một')); // wrong, the answer is "Hai"
+      await tester.pump();
+      expect(store.statOf(1).lastCorrect, isFalse);
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      expect(find.byIcon(Icons.cancel), findsOneWidget);
+      expect(store.session!.remaining, 1);
+    });
+
+    testWidgets('exam room grades on submit and stores the result', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final store = await freshStore();
+      const cfg = PracticeExamConfig(licenseCode: 'B', questionCount: 2, durationMinutes: 5, passScore: 2);
+      final bank = tinyBank();
+
+      await tester.pumpWidget(MaterialApp(
+        home: ExamRoomScreen(
+          bank: bank,
+          store: store,
+          config: cfg,
+          questions: bank.questions.take(2).toList(),
+          label: 'Đề thử',
+        ),
+      ));
+      await tester.pump();
+
+      await tester.tap(find.text('Hai'));
+      await tester.pump();
+      await tester.tap(find.text('Câu tiếp theo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Hai'));
+      await tester.pump();
+      await tester.tap(find.text('Nộp bài'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Nộp bài')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('ĐẠT'), findsOneWidget);
+      expect(store.history.single.correct, 2);
+      expect(store.statOf(1).lastCorrect, isTrue);
+    });
+
+    testWidgets('exam room fails a blank paper', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final store = await freshStore();
+      const cfg = PracticeExamConfig(licenseCode: 'B', questionCount: 1, durationMinutes: 5, passScore: 1);
+      final bank = tinyBank();
+
+      await tester.pumpWidget(MaterialApp(
+        home: ExamRoomScreen(
+          bank: bank,
+          store: store,
+          config: cfg,
+          questions: bank.questions.take(1).toList(),
+          label: 'Đề thử',
+        ),
+      ));
+      await tester.pump();
+      await tester.tap(find.text('Nộp bài'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Nộp bài')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('KHÔNG ĐẠT'), findsOneWidget);
+      expect(store.history.single.passed, isFalse);
+    });
+  });
+}

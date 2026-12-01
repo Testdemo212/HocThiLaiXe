@@ -1,0 +1,41 @@
+# Ôn luyện offline — quyết định và phạm vi (2026-12-02)
+
+## Quyết định của chủ dự án (2026-12-02)
+- **Chấm điểm tại máy cho Ôn luyện cá nhân**, như các app ôn thi hiện hành: bộ 600 câu **và đáp án** được đóng gói
+  trong app (`assets/questions/bank.json`) để chạy không cần mạng.
+  Điều này thay thế ghi chú trong `PROJECT_HANDOFF_2026-11-30.md` ("không chấm bằng đáp án lưu ở client") **chỉ cho
+  phần Ôn luyện cá nhân**. Lớp Thi Đua (nhiều người) vẫn phải chấm phía server.
+- Cấu trúc đề **tự chuyển theo ngày** (xem `PracticeExamConfig.forLicenseOn`):
+  - đến hết 28/02/2027: B 30 câu/20 phút/đạt 27; C1 35/22/32; C 40/24/36; D1, D2, D 45/26/41;
+  - từ 01/03/2027 (Thông tư 108/2026/TT-BCA): B 50/33/45; C1 60/40/54; C 70/47/63; D1, D2, D 80/53/72.
+
+## Nguồn dữ liệu
+- `bank.json` sinh từ `tools/output/questions_extracted.json` (trích từ PDF chính thức bằng
+  `tools/extract_questions_from_pdf.py`). Không viết lại câu hỏi/phương án; đáp án là phương án được gạch chân trong PDF.
+- Nhãn phương án hiển thị A–D theo thứ tự trong PDF; `a` là chỉ số bắt đầu từ 0.
+- Hình minh họa: `assets/questions/index.json` (số câu → file WebP).
+- `assets/questions/critical.json` đang **rỗng**: PDF không đánh dấu câu điểm liệt. Khi chủ dự án cung cấp danh sách
+  chính thức, chỉ cần điền số câu vào file này (ví dụ `[12, 45, ...]`). Lúc đó đề thi tự có ít nhất 1 câu điểm liệt,
+  sai/bỏ trống câu điểm liệt thì KHÔNG ĐẠT, và chế độ "Câu điểm liệt" được mở.
+
+## Chức năng (tab Ôn luyện)
+Thanh tiến độ Đúng / Sai / Đang làm / Chưa làm và 8 chế độ:
+Đề ngẫu nhiên · Thi theo bộ đề (20 bộ cố định mỗi hạng) · Câu bạn hay sai · Ôn theo chương · Câu điểm liệt ·
+Top 50 cần chú ý · Các biển báo · Câu đã lưu. Có phòng thi đếm giờ, nộp bài, chấm Đạt/Không đạt, ôn lại câu sai,
+lịch sử điểm thi, tiếp tục phiên đang làm dở.
+
+Định nghĩa thống kê (tính theo lần làm gần nhất của từng câu): Đúng, Sai; "Đang làm" = số câu còn lại trong phiên
+ôn đã lưu; "Chưa làm" = còn lại. "Câu bạn hay sai" = đang sai, nhiều lần sai xếp trước. "Top 50" = 50 câu sai nhiều
+nhất từ trước đến nay.
+
+## Lưu trữ trên máy
+`StudyStore` (shared_preferences, khóa `study_store_v1`): thống kê từng câu, câu đã lưu, lịch sử thi (tối đa 100),
+phiên đang làm, hạng đang chọn. Không gửi lên server. Dữ liệu hỏng sẽ bị bỏ qua và app bắt đầu lại từ trống.
+Lưu ý: dữ liệu chưa mã hóa (README nêu AES-256 là mục tiêu về sau) và chưa đồng bộ giữa các máy.
+
+## Chưa làm / giới hạn
+- Bài thi đang làm dở không được khôi phục nếu thoát app (chỉ phiên ôn luyện được lưu).
+- Đề thi chọn ngẫu nhiên từ cả 600 câu, chưa phân bổ theo chương/hạng vì chưa có quy định phân bổ chính thức.
+- "Mẹo ghi nhớ": chưa có nội dung tự biên soạn nên chưa làm; không tự sinh mẹo.
+- "Bộ đề" là các bộ do app tạo cố định từ 600 câu, không phải đề chính thức.
+- Chưa chạy thử trên thiết bị thật; chưa đồng bộ lịch sử lên Supabase.
