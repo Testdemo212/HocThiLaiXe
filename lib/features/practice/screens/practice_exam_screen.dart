@@ -5,6 +5,7 @@ import '../../../core/theme/glass_theme.dart';
 import '../models/practice_exam_config.dart';
 import '../models/question.dart';
 import '../widgets/result_dialog.dart';
+import '../widgets/question_image_viewer.dart';
 
 class PracticeExamScreen extends StatefulWidget {
   const PracticeExamScreen({
@@ -257,19 +258,8 @@ class _PracticeExamScreenState extends State<PracticeExamScreen>
                           Text('Chương ${question.chapterNumber} · Câu ${question.number}',
                               style: const TextStyle(color: GlassColors.neutral, fontSize: 12)),
                           const SizedBox(height: 10),
-                          if (question.imageUrl != null && question.imageUrl!.isNotEmpty) ...[
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
-                              child: Image.network(
-                                question.imageUrl!,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Padding(
-                                  padding: EdgeInsets.all(12),
-                                  child: Text('Không tải được hình ảnh câu hỏi.',
-                                      style: TextStyle(color: GlassColors.warning)),
-                                ),
-                              ),
-                            ),
+                          if ((question.imageUrl ?? '').trim().isNotEmpty) ...[
+                            QuestionImageViewer(imageUrl: question.imageUrl, height: 250),
                             const SizedBox(height: 12),
                           ],
                           Text(question.prompt,
