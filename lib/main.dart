@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/theme/glass_theme.dart';
-import 'features/home/screens/home_screen.dart';
+import 'features/learn/screens/learn_screen.dart';
 import 'features/practice/data/study_store.dart';
 import 'features/practice/screens/practice_hub_screen.dart';
 import 'features/study_rooms/screens/study_rooms_screen.dart';
@@ -49,11 +49,11 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _index = 0;
 
-  late final List<Widget> _screens = <Widget>[
-    HomeScreen(onOpenPractice: () => _selectDestination(1)),
-    const PracticeHubScreen(),
-    const StudyRoomsScreen(),
-    const ProfileScreen(),
+  static const _screens = <Widget>[
+    LearnScreen(),
+    PracticeHubScreen(),
+    StudyRoomsScreen(),
+    ProfileScreen(),
   ];
 
   void _selectDestination(int index) {
@@ -77,10 +77,10 @@ class _MainShellState extends State<MainShell> {
               selectedIndex: _index,
               onDestinationSelected: _selectDestination,
               destinations: const [
-                NavigationDestination(icon: Icon(Icons.home_rounded), label: 'Trang chủ'),
-                NavigationDestination(icon: Icon(Icons.edit_note_rounded), label: 'Ôn luyện'),
-                NavigationDestination(icon: Icon(Icons.emoji_events_rounded), label: 'Thi đua'),
-                NavigationDestination(icon: Icon(Icons.person_rounded), label: 'Cá nhân'),
+                NavigationDestination(icon: Icon(Icons.menu_book), label: 'Bài học'),
+                NavigationDestination(icon: Icon(Icons.edit_note), label: 'Ôn luyện'),
+                NavigationDestination(icon: Icon(Icons.emoji_events), label: 'Thi đua'),
+                NavigationDestination(icon: Icon(Icons.person), label: 'Cá nhân'),
               ],
             ),
           ),
