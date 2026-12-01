@@ -1,4 +1,4 @@
-# GPLX600 — Question Bank Import Specification
+# HocThiLaiXe.app — Question Bank Import Specification
 
 ## Purpose
 

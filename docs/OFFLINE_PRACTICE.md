@@ -1,4 +1,4 @@
-# Ôn luyện offline — quyết định và phạm vi (2026-12-02)
+# HocThiLaiXe.app — Ôn luyện offline — quyết định và phạm vi (2026-12-02)
 
 ## Quyết định của chủ dự án (2026-12-02)
 - **Chấm điểm tại máy cho Ôn luyện cá nhân**, như các app ôn thi hiện hành: bộ 600 câu **và đáp án** được đóng gói
@@ -31,7 +31,7 @@ nhất từ trước đến nay.
 ## Lưu trữ trên máy
 `StudyStore` (shared_preferences, khóa `study_store_v1`): thống kê từng câu, câu đã lưu, lịch sử thi (tối đa 100),
 phiên đang làm, hạng đang chọn. Không gửi lên server. Dữ liệu hỏng sẽ bị bỏ qua và app bắt đầu lại từ trống.
-Lưu ý: dữ liệu chưa mã hóa (README nêu AES-256 là mục tiêu về sau) và chưa đồng bộ giữa các máy.
+Lưu ý: dữ liệu chưa mã hóa (mã hóa cục bộ là mục tiêu về sau, chưa có trong code) và chưa đồng bộ giữa các máy.
 
 ## Chưa làm / giới hạn
 - Bài thi đang làm dở không được khôi phục nếu thoát app (chỉ phiên ôn luyện được lưu).

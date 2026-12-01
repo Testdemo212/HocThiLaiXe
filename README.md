@@ -1,32 +1,73 @@
 # 🚗 HocThiLaiXe.app (Version 1)
 
-Nền tảng ôn luyện và thi thử Giấy phép lái xe (GPLX) dành cho 6 hạng xe ô tô: B, C1, C, D1, D2, D.
-Dự án được thiết kế chuẩn xác 100% theo quy định pháp luật hiện hành (Thông tư 108/2026/TT-BCA).
+Ứng dụng Android ôn luyện lý thuyết Giấy phép lái xe (GPLX) ô tô các hạng **B, C1, C, D1, D2, D**, dùng bộ
+**600 câu hỏi sát hạch do Cục Cảnh sát giao thông (Bộ Công an) ban hành năm 2025**
+(Công văn 2262/CSGT-P5 ngày 07/05/2025, áp dụng từ 01/06/2025).
 
-## 🌟 Tính năng chính
-- **Tab 1 - Bài học:** Lộ trình 6 chương chuẩn CSGT, tích hợp bảng hiệu giao thông (QCVN 41:2024). Hỗ trợ đánh dấu câu hỏi để ôn tập.
-- **Tab 2 - Ôn luyện:** Thi thử cá nhân với cấu trúc đề thi chuẩn (B: 50 câu, C1: 60 câu, C: 70 câu, D: 80 câu). Có đếm ngược thời gian và cảnh báo câu điểm liệt.
-- **Tab 3 - Lớp Thi Đua (2.5D):** Phòng thi đua trực tuyến nhiều người (tối đa 10). Giao diện 2.5D vui nhộn với linh vật là các biển báo giao thông. Cơ chế giới hạn 5 lượt/ngày và phần thưởng lưu bài vĩnh viễn.
-- **Tab 4 - Cá nhân:** Quản lý bộ nhớ 48h (học trên lớp), lưu trữ vĩnh viễn (thắng thi đua), xem lịch sử điểm thi.
-- **Admin Ẩn:** Bấm 5 lần vào Version để mở khóa quyền Admin, cho phép cập nhật số câu hỏi/thời gian thi trực tiếp từ xa mà không cần update App.
+> HocThiLaiXe.app là công cụ học tập độc lập, **không phải ứng dụng chính thức** của Cục Cảnh sát giao thông hay
+> Bộ Công an. Kết quả thi thử chỉ để tham khảo, không thay thế kết quả sát hạch chính thức.
+
+Tên mã nội bộ của dự án trong tài liệu cũ: *GPLX600* (cùng một sản phẩm).
+
+## 🌟 Tính năng hiện có
+
+| Tab | Nội dung | Trạng thái |
+|---|---|---|
+| **Bài học** | 6 chương theo bộ 600 câu, hình minh họa, đánh dấu câu hỏi. Đọc dữ liệu từ Supabase (đã có 600 câu; cờ `is_critical` chưa đặt). | Hoạt động, cần mạng |
+| **Ôn luyện** | Chạy **hoàn toàn offline**, chấm điểm tại máy. 8 chế độ: Đề ngẫu nhiên · Thi theo bộ đề · Câu bạn hay sai · Ôn theo chương · Câu điểm liệt · Top 50 cần chú ý · Các biển báo · Câu đã lưu. Có phòng thi đếm giờ, chấm Đạt/Không đạt, ôn lại câu sai, lịch sử điểm thi. | Hoạt động |
+| **Thi đua** | Phòng thi nhiều người (tối đa 10), giới hạn 5 lượt/ngày. Cần đăng nhập. | Đang hoàn thiện (chưa dùng được thật) |
+| **Cá nhân** | Đăng nhập Supabase Email/Mật khẩu, đăng xuất. | Hoạt động cơ bản |
+
+Chi tiết Ôn luyện: [`docs/OFFLINE_PRACTICE.md`](docs/OFFLINE_PRACTICE.md).
+
+## 📏 Cấu trúc đề thi (tự chuyển theo ngày)
+
+| Hạng | Đến hết 28/02/2027 | Từ 01/03/2027 (TT 108/2026/TT-BCA) |
+|---|---|---|
+| B | 30 câu · 20 phút · đạt 27 | 50 câu · 33 phút · đạt 45 |
+| C1 | 35 câu · 22 phút · đạt 32 | 60 câu · 40 phút · đạt 54 |
+| C | 40 câu · 24 phút · đạt 36 | 70 câu · 47 phút · đạt 63 |
+| D1, D2, D | 45 câu · 26 phút · đạt 41 | 80 câu · 53 phút · đạt 72 |
+
+Đây là cấu hình của app (`PracticeExamConfig.forLicenseOn`), không phải ý kiến pháp lý. Người dùng cần đối chiếu
+văn bản chính thức. Xem [`docs/LEGAL_COMPLIANCE.md`](docs/LEGAL_COMPLIANCE.md).
 
 ## 🛡️ Nguyên tắc cốt lõi
-1. **Không sửa đáp án chuẩn:** Bộ 600 câu hỏi được giữ nguyên vẹn.
-2. **Minh bạch pháp lý:** Kết quả thi thử/thi đua KHÔNG có giá trị thay thế chứng chỉ sát hạch chính thức. App luôn hiển thị Disclaimer cảnh báo.
-3. **Bảo mật dữ liệu:** Dữ liệu bài học cá nhân được mã hóa AES-256 và lưu trữ cục bộ (Local) trên thiết bị.
+1. **Không sửa nội dung chuẩn:** câu hỏi, thứ tự phương án và đáp án giữ nguyên theo bộ 600 câu. Đáp án lấy từ
+   phương án được gạch chân trong PDF nguồn.
+2. **Minh bạch pháp lý:** kết quả thi thử không có giá trị thay thế kỳ sát hạch chính thức; app hiển thị miễn trừ
+   trách nhiệm.
+3. **Dữ liệu cá nhân:** lịch sử ôn luyện lưu cục bộ trên máy bằng `shared_preferences` (chưa mã hóa, chưa đồng bộ
+   giữa các máy). Không có khóa bí mật (`service_role`, `sb_secret_…`) trong app.
 
-## 🛠 Tech Stack
-- **Framework:** Flutter (Dart)
-- **Backend:** Supabase (PostgreSQL, Auth, RLS)
-- **Local Storage:** SQLite + `flutter_secure_storage`
-- **Encryption:** AES-256
-- **UI/UX:** Glassmorphism, 2.5D Isometric
+## 🛠 Công nghệ
+- **Flutter 3.29.0 / Dart 3.7** (CI cố định phiên bản này)
+- **Supabase:** Auth (Email/Mật khẩu), PostgreSQL + RLS (`supabase_flutter`)
+- **Lưu trữ cục bộ:** `shared_preferences`
+- **Dữ liệu offline:** `assets/questions/` (`bank.json` 600 câu, `critical.json`, `index.json`, ảnh WebP)
+- **Giao diện:** Glass (GlassColors / GlassCard)
 
-## 🚀 Hướng dẫn cài đặt
-1. Clone repo này.
-2. Copy file `.env.example` thành `.env` và điền thông tin Supabase của bạn.
-3. Chạy lệnh: `flutter pub get`
-4. Chạy App: `flutter run --dart-define-from-file=.env`
+## 🚀 Chạy và kiểm thử
+1. Clone repo, chạy `flutter pub get`.
+2. Chạy app, truyền cấu hình Supabase lúc biên dịch (chỉ dùng khóa **anon/publishable**):
+   ```
+   flutter run \
+     --dart-define=SUPABASE_URL=https://<project>.supabase.co \
+     --dart-define=SUPABASE_ANON_KEY=<publishable-key>
+   ```
+3. Kiểm tra: `flutter analyze` và `flutter test`.
+4. CI: `.github/workflows/build_apk.yml` (secrets `SUPABASE_URL`, `SUPABASE_ANON_KEY`) và
+   `android-display-uat.yml` (APK kiểm tra giao diện). APK hiện ký bằng khóa debug, **chưa phải bản phát hành**;
+   xem [`docs/RELEASE_SIGNING_CHECKLIST.md`](docs/RELEASE_SIGNING_CHECKLIST.md).
+
+## 📚 Tài liệu
+- [`docs/OFFLINE_PRACTICE.md`](docs/OFFLINE_PRACTICE.md): Ôn luyện offline, nguồn dữ liệu, lưu trữ cục bộ
+- [`docs/LEGAL_COMPLIANCE.md`](docs/LEGAL_COMPLIANCE.md): văn bản pháp luật và cấu trúc đề
+- [`docs/QUESTION_BANK_IMPORT_SPEC.md`](docs/QUESTION_BANK_IMPORT_SPEC.md) và
+  [`docs/QUESTION_BANK_VALIDATION_REPORT.md`](docs/QUESTION_BANK_VALIDATION_REPORT.md): nhập và đối chiếu 600 câu
+- [`docs/SUPABASE_INTEGRATION_CONTRACT.md`](docs/SUPABASE_INTEGRATION_CONTRACT.md): hợp đồng tích hợp Supabase
+- [`docs/PROJECT_HANDOFF_2026-11-30.md`](docs/PROJECT_HANDOFF_2026-11-30.md): bàn giao và nhật ký (có mục cập nhật mới nhất)
+- [`docs/PRACTICE_EXAM_IMPLEMENTATION.md`](docs/PRACTICE_EXAM_IMPLEMENTATION.md): ghi chú lịch sử, đã được thay thế
 
 ## 📞 Liên hệ
 - **Chủ dự án:** Phan Thành Hưng

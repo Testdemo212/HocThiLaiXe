@@ -1,4 +1,4 @@
-# GPLX600 — Project Handoff (2026-11-30)
+# HocThiLaiXe.app — Project Handoff (2026-11-30)
 
 ## Authority and scope
 
@@ -170,3 +170,24 @@ This is intentionally safer than granting anonymous SELECT on every column, whic
 - The app still does not implement saved lesson writes, quota consumption, study-room create/join, or Admin RPC verification. These must use the existing canonical SQL/RPC contract and remain unavailable until wired.
 - GitHub Actions run #54 (ID `46481041888`) was observed in progress for head commit `2197ecde66aaf1d434ac787ad011af3589cbe1ae`; do not report CI success until a completed successful conclusion is fetched.
 - PR #1 remains open and unmerged. No production deployment or release was performed.
+
+
+## Cập nhật trạng thái — 2026-12-02
+
+Mục này thay thế các ghi chú cũ phía trên khi mâu thuẫn. Thương hiệu hiển thị: **HocThiLaiXe.app**.
+
+- Repo `Testdemo212/HocThiLaiXe` hiện **công khai** (ghi chú "private" ở trên đã cũ). Đừng đưa khóa bí mật vào repo.
+- PR #1 không còn là luồng làm việc hiện tại. PR #6 (Ôn luyện offline) đã merge vào `main`. PR #7 (60 câu điểm liệt
+  chính thức) và PR #8 (màn hình FAQ & Trách nhiệm) đang chờ chủ dự án merge.
+- Ôn luyện cá nhân **chấm điểm tại máy**, chạy offline, bộ 600 câu và đáp án đóng gói trong app. Quyết định này thay
+  thế nguyên tắc "không chấm bằng đáp án lưu ở client" chỉ cho Ôn luyện cá nhân; Lớp Thi Đua vẫn phải chấm phía server.
+  Xem [`OFFLINE_PRACTICE.md`](OFFLINE_PRACTICE.md).
+- Supabase (dự án `pyincc-hocthilaixe`), kiểm tra chỉ đọc ngày 2026-12-02: `dataset_versions` 1 dòng, `questions` 600 dòng,
+  số dòng `is_critical = true` là 0. Cờ này sẽ đặt bằng `supabase/fix_question_data.sql` (có trong PR #7) sau khi chủ dự
+  án duyệt; script chưa được chạy.
+- CI cố định Flutter 3.29.0 ở cả `build_apk.yml` và `android-display-uat.yml`.
+- Nguồn dữ liệu: bộ 600 câu của Cục CSGT năm 2025 (CV 2262/CSGT-P5). Đối chiếu mẫu với bản PDF công khai: cấu trúc 6
+  chương 180/25/58/37/185/115 khớp, Câu 1 và Câu 19 khớp từng chữ. Chưa đối chiếu toàn bộ đáp án.
+- Còn chờ chủ dự án: xoay khóa `sb_secret_…` đã lộ và build lại bằng khóa publishable; quy ước `correct_option` trước khi
+  chạy SQL sửa dữ liệu; ký phát hành bằng keystore riêng và đổi `applicationId`; thử trên thiết bị thật; chính sách quyền
+  riêng tư; tên nhà phát hành hiển thị; tư vấn pháp lý về chuyển dữ liệu ra nước ngoài.

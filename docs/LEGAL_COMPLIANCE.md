@@ -1,21 +1,43 @@
-# Tài Liệu Tuân Thủ Pháp Lý (Legal Compliance)
+# HocThiLaiXe.app — Tài liệu tuân thủ pháp lý (Legal Compliance)
 
-## 1. Văn bản pháp luật áp dụng
+Cập nhật 2026-12-02. Đây là tài liệu kỹ thuật ghi lại căn cứ mà app đang dùng, **không phải ý kiến pháp lý**.
+Cần luật sư tư vấn trước khi phát hành thương mại.
+
+## 1. Văn bản và nguồn dữ liệu
+- **Bộ 600 câu hỏi dùng cho sát hạch lái xe cơ giới đường bộ** do Cục Cảnh sát giao thông (Bộ Công an) ban hành năm 2025,
+  theo Công văn 2262/CSGT-P5 ngày 07/05/2025, áp dụng từ 01/06/2025. Phụ lục III của công văn liệt kê 60 câu điểm liệt.
+  (Bộ 600 câu cũ của Tổng cục ĐBVN, QĐ 193/QĐ-TCĐBVN ngày 22/01/2020, là bộ khác và **không** phải nguồn của app.)
 - Luật Trật tự, an toàn giao thông đường bộ 2024.
-- Nghị định 94/2026/NĐ-CP (Hiệu lực 01/7/2026).
-- Thông tư 108/2026/TT-BCA (Hiệu lực 01/7/2026) - Quy định về sát hạch GPLX.
-- Văn bản hợp nhất 27/VBHN-BXD (Đào tạo lái xe).
-- QCVN 41:2024/BGTVT (Báo hiệu đường bộ).
+- Nghị định 94/2026/NĐ-CP (hiệu lực 01/7/2026).
+- Thông tư 108/2026/TT-BCA (ký 29/06/2026, hiệu lực 01/7/2026; cấu trúc đề lý thuyết mới từ 01/03/2027).
+- Văn bản hợp nhất 27/VBHN-BXD (đào tạo lái xe).
+- QCVN 41:2024/BGTVT (báo hiệu đường bộ).
+- Dữ liệu cá nhân: Luật Bảo vệ dữ liệu cá nhân 2025 và Nghị định 356/2025/NĐ-CP (hiệu lực 01/01/2026).
 
-## 2. Các điểm thay đổi quan trọng đã cập nhật vào App
-- **Bãi bỏ thi mô phỏng:** Theo TT 108/2026, phần thi mô phỏng 120 tình huống đã bị loại bỏ. App đã xóa hoàn toàn tính năng mô phỏng và bảng `simulation_scenarios`.
-- **Cập nhật cấu trúc đề thi mới:**
-  - Hạng B: 50 câu / 33 phút / Đạt 45 câu.
-  - Hạng C1: 60 câu / 40 phút / Đạt 54 câu.
-  - Hạng C: 70 câu / 47 phút / Đạt 63 câu.
-  - Hạng D1, D2, D: 80 câu / 53 phút / Đạt 72 câu.
+## 2. Thay đổi quan trọng đã phản ánh trong app
+- **Bãi bỏ thi mô phỏng:** theo TT 108/2026, phần thi mô phỏng bị loại bỏ. App không có tính năng mô phỏng và không còn
+  bảng `simulation_scenarios`.
+- **Cấu trúc đề tự chuyển theo ngày** (`PracticeExamConfig.forLicenseOn`):
 
-## 3. Nguyên tắc Bất biến
-- Tuyệt đối không tự ý sửa đổi nội dung 600 câu hỏi chuẩn.
-- Mọi nội dung tự biên soạn (giải thích, mẹo) được tách biệt rõ ràng.
-- Tính năng Thi đua và Thi thử đều gắn nhãn: *"Không có giá trị pháp lý thay thế kỳ sát hạch chính thức"*.
+| Hạng | Đến hết 28/02/2027 | Từ 01/03/2027 |
+|---|---|---|
+| B | 30 câu / 20 phút / đạt 27 | 50 câu / 33 phút / đạt 45 |
+| C1 | 35 / 22 / 32 | 60 / 40 / 54 |
+| C | 40 / 24 / 36 | 70 / 47 / 63 |
+| D1, D2, D | 45 / 26 / 41 | 80 / 53 / 72 |
+
+## 3. Điểm còn chưa chắc chắn
+- **Quy tắc câu điểm liệt từ 01/03/2027:** các nguồn đang mâu thuẫn về việc TT 108/2026 có giữ nguyên quy tắc "sai câu
+  điểm liệt là không đạt" hay không. App hiện luôn áp dụng quy tắc này. Cần đối chiếu văn bản chính thức rồi mới cập nhật.
+- Việc đề thi thật chọn ngẫu nhiên hay phân bổ theo chương chưa có quy định chính thức mà app dựa vào.
+
+## 4. Nguyên tắc bất biến
+- Không tự ý sửa nội dung 600 câu hỏi chuẩn (câu hỏi, thứ tự phương án, đáp án).
+- Nội dung tự biên soạn (giải thích, mẹo) tách biệt rõ ràng khỏi bộ câu hỏi chuẩn.
+- Thi đua và Thi thử gắn nhãn: *"Không có giá trị pháp lý thay thế kỳ sát hạch chính thức"*.
+- App ghi rõ không phải ứng dụng chính thức của Cục CSGT / Bộ Công an.
+
+## 5. Việc cần làm trước khi phát hành công khai
+- Trang chính sách quyền riêng tư (cần cả trong app lẫn trên trang Google Play).
+- Hồ sơ chuyển dữ liệu cá nhân ra nước ngoài (Supabase đặt máy chủ ngoài Việt Nam) theo NĐ 356/2025: cần tư vấn pháp lý.
+- Tên nhà phát hành hiển thị trong mục "Nguồn dữ liệu"/miễn trừ trách nhiệm (cá nhân hay công ty): chủ dự án quyết định.
