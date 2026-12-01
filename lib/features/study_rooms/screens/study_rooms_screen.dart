@@ -29,9 +29,9 @@ class _StudyRoomsScreenState extends State<StudyRoomsScreen> {
       await Navigator.of(context).push<bool>(
         MaterialPageRoute(builder: (_) => const LoginScreen()),
       );
-      if (mounted) setState(() {});
     } finally {
       _isOpeningLogin = false;
+      if (mounted) setState(() {});
     }
   }
 
