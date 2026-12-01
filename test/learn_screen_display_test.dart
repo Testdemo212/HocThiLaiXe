@@ -22,7 +22,9 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData.dark(),
-          home: LearnScreen(repository: _EmptyQuestionRepository()),
+          home: Scaffold(
+            body: LearnScreen(repository: _EmptyQuestionRepository()),
+          ),
         ),
       );
       await tester.pumpAndSettle();
