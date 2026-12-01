@@ -10,6 +10,7 @@ import 'exam_history_screen.dart';
 import 'exam_launcher.dart';
 import 'exam_room_screen.dart';
 import 'exam_set_picker_screen.dart';
+import 'study_session_screen.dart';
 
 /// The "Ôn luyện" tab: progress summary and the eight practice modes.
 /// Everything here works offline.
@@ -84,17 +85,26 @@ class _HubBody extends StatelessWidget {
     String emptyMessage = 'Chưa có câu hỏi nào trong mục này.',
     int startIndex = 0,
     Map<int, int> answers = const {},
-  }) =>
-      openStudySession(
-        context,
-        bank: bank,
-        store: store,
-        title: title,
-        numbers: numbers,
-        emptyMessage: emptyMessage,
-        startIndex: startIndex,
-        answers: answers,
-      );
+  }) {
+    if (numbers.isEmpty) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(emptyMessage)));
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => StudySessionScreen(
+          title: title,
+          bank: bank,
+          store: store,
+          numbers: numbers,
+          startIndex: startIndex,
+          initialAnswers: answers,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -291,7 +301,7 @@ class _HubBody extends StatelessWidget {
               children: [for (final t in tiles) _TileView(tile: t)],
             ),
             const SizedBox(height: 14),
-            ExamNote(license: store.license, now: now ?? DateTime.now()),
+            _ExamNote(license: store.license, now: now ?? DateTime.now()),
           ],
         );
       },
@@ -507,9 +517,8 @@ class _TileView extends StatelessWidget {
   }
 }
 
-/// Current exam structure, the 01/03/2027 change and the disclaimer.
-class ExamNote extends StatelessWidget {
-  const ExamNote({required this.license, required this.now});
+class _ExamNote extends StatelessWidget {
+  const _ExamNote({required this.license, required this.now});
   final String license;
   final DateTime now;
 
