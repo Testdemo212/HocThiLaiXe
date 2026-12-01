@@ -5,14 +5,16 @@ import '../../../data/question_repository.dart';
 import '../models/driving_question.dart';
 
 class LearnScreen extends StatefulWidget {
-  const LearnScreen({super.key});
+  const LearnScreen({super.key, this.repository});
+
+  final QuestionRepository? repository;
 
   @override
   State<LearnScreen> createState() => _LearnScreenState();
 }
 
 class _LearnScreenState extends State<LearnScreen> {
-  final QuestionRepository _repository = QuestionRepository();
+  late final QuestionRepository _repository;
   late Future<QuestionDataStatus> _status;
 
   static const _expectedCounts = [180, 25, 58, 37, 185, 115];
@@ -20,6 +22,7 @@ class _LearnScreenState extends State<LearnScreen> {
   @override
   void initState() {
     super.initState();
+    _repository = widget.repository ?? QuestionRepository();
     _status = _repository.checkConnection();
   }
 
@@ -135,6 +138,16 @@ class _LearnScreenState extends State<LearnScreen> {
                 );
               },
             ),
+            FutureBuilder<QuestionDataStatus>(
+              future: _status,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting ||
+                    (snapshot.data?.questionCount ?? 0) > 0) {
+                  return const SizedBox.shrink();
+                }
+                return const _LessonDisplayPreview();
+              },
+            ),
             const SizedBox(height: 20),
             const Text(
               'LỘ TRÌNH 6 CHƯƠNG',
@@ -202,6 +215,75 @@ class _LearnScreenState extends State<LearnScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _LessonDisplayPreview extends StatelessWidget {
+  const _LessonDisplayPreview();
+
+  @override
+  Widget build(BuildContext context) {
+    const options = [
+      'Phương án minh họa A',
+      'Phương án minh họa B',
+      'Phương án minh họa C',
+      'Phương án minh họa D',
+    ];
+
+    return GlassCard(
+      margin: const EdgeInsets.only(top: 14),
+      opacity: 0.16,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.visibility_outlined, color: GlassColors.primary),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'XEM THỬ HIỂN THỊ NỘI DUNG',
+                  style: TextStyle(
+                    color: GlassColors.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'DỮ LIỆU MINH HỌA — KHÔNG PHẢI CÂU HỎI THI',
+            style: TextStyle(
+              color: GlassColors.warning,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Đây là nội dung minh họa để kiểm tra khả năng hiển thị tiếng Việt, '
+            'màu chữ, cỡ chữ và cách xuống dòng trên màn hình điện thoại.',
+            style: TextStyle(fontWeight: FontWeight.w600, height: 1.5),
+          ),
+          const SizedBox(height: 10),
+          ...List.generate(
+            options.length,
+            (index) => Card(
+              color: Colors.white.withValues(alpha: 0.04),
+              child: ListTile(
+                dense: true,
+                leading: CircleAvatar(
+                  radius: 14,
+                  child: Text(String.fromCharCode(65 + index)),
+                ),
+                title: Text(options[index]),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
