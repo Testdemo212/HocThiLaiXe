@@ -427,7 +427,7 @@ class _LessonQuestionCardState extends State<_LessonQuestionCard> {
                     ? null
                     : (value) => setState(() => _selected = value),
                 title: Text(
-                  '${'${index + 1}'}. ${question.options[index]}',
+                  '${index + 1}. ${question.options[index]}',
                   style: const TextStyle(fontSize: 14),
                 ),
                 dense: true,
@@ -455,7 +455,7 @@ class _LessonQuestionCardState extends State<_LessonQuestionCard> {
           if (_showAnswer && question.correctOption != null) ...[
             const SizedBox(height: 8),
             Text(
-              'Đáp án đúng: ${'${question.correctOption! + 1}'}',
+              'Đáp án đúng: ${question.correctOption! + 1}',
               style: const TextStyle(
                 color: GlassColors.success,
                 fontWeight: FontWeight.bold,
