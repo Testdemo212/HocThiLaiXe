@@ -226,10 +226,10 @@ class _LessonDisplayPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const options = [
-      'Phương án minh họa A',
-      'Phương án minh họa B',
-      'Phương án minh họa C',
-      'Phương án minh họa D',
+      'Phương án minh họa 1',
+      'Phương án minh họa 2',
+      'Phương án minh họa 3',
+      'Phương án minh họa 4',
     ];
 
     return GlassCard(
@@ -277,7 +277,7 @@ class _LessonDisplayPreview extends StatelessWidget {
                 dense: true,
                 leading: CircleAvatar(
                   radius: 14,
-                  child: Text(String.fromCharCode(65 + index)),
+                  child: Text('${index + 1}'),
                 ),
                 title: Text(options[index]),
               ),
@@ -427,7 +427,7 @@ class _LessonQuestionCardState extends State<_LessonQuestionCard> {
                     ? null
                     : (value) => setState(() => _selected = value),
                 title: Text(
-                  '${String.fromCharCode(65 + index)}. ${question.options[index]}',
+                  '${'${index + 1}'}. ${question.options[index]}',
                   style: const TextStyle(fontSize: 14),
                 ),
                 dense: true,
@@ -455,7 +455,7 @@ class _LessonQuestionCardState extends State<_LessonQuestionCard> {
           if (_showAnswer && question.correctOption != null) ...[
             const SizedBox(height: 8),
             Text(
-              'Đáp án đúng: ${String.fromCharCode(65 + question.correctOption!)}',
+              'Đáp án đúng: ${'${question.correctOption! + 1}'}',
               style: const TextStyle(
                 color: GlassColors.success,
                 fontWeight: FontWeight.bold,
