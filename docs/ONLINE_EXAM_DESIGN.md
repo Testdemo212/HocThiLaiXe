@@ -3,7 +3,7 @@
 Trạng thái: **bản thiết kế, chưa có mã nguồn**. Cập nhật: 2026-12-02.
 
 Phạm vi: (1) tài khoản, (2) thi online / phòng bạn bè, (3) sao lưu và đồng bộ bài học, tiến độ lên Google Drive của người dùng.
-Phần học và thi thử offline hiện có (Trang chủ, Ôn luyện, Thi đua một mình trong tab Cá nhân) **giữ nguyên, không cần đăng nhập**. Ứng dụng có 3 tab: Trang chủ, Ôn luyện, Cá nhân; đăng nhập chỉ xuất hiện khi vào phòng online.
+Phần học và thi thử offline hiện có (Trang chủ, Ôn luyện, Thi đua một mình trong tab Cá nhân) **giữ nguyên, không cần đăng nhập**. Ứng dụng có 4 tab: Trang chủ, Ôn luyện, Cá nhân, Tiện ích (xem [`UTILITIES_TAB.md`](UTILITIES_TAB.md)); đăng nhập chỉ xuất hiện khi vào phòng online.
 
 ## 1. Quyết định chính
 

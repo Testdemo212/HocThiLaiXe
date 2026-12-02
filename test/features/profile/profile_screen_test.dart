@@ -65,7 +65,8 @@ void main() {
     expect(find.textContaining('Chỉ cần đăng nhập khi vào phòng thi online'), findsOneWidget);
     expect(find.text('Đăng nhập'), findsOneWidget);
     expect(find.text('ĐĂNG NHẬP'), findsNothing);
-    expect(find.text('Câu hỏi thường gặp & Trách nhiệm'), findsOneWidget);
+    // The FAQ moved to the Tiện ích tab; it is not duplicated here.
+    expect(find.text('Câu hỏi thường gặp & Trách nhiệm'), findsNothing);
   });
 
   testWidgets('lays out on a 320x568 phone without overflow', (tester) async {

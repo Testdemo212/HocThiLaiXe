@@ -13,11 +13,12 @@ Tên mã nội bộ của dự án trong tài liệu cũ: *GPLX600* (cùng một
 
 | Tab | Nội dung | Trạng thái |
 |---|---|---|
-| **Trang chủ** | Chọn hạng, tiến độ, thi thử ngay, vào nhanh các chế độ học, lối tắt tới Thi đua một mình. Chạy offline. | Hoạt động |
+| **Trang chủ** | Chọn hạng, tiến độ, thi thử ngay, học nhanh (theo chương, biển báo, thi theo bộ đề), câu điểm liệt, tiếp tục bài đang học. Chạy offline. | Hoạt động |
 | **Ôn luyện** | Chạy **hoàn toàn offline**, chấm điểm tại máy. 8 chế độ: Đề ngẫu nhiên · Thi theo bộ đề · Câu bạn hay sai · Ôn theo chương · Câu điểm liệt · Top 50 cần chú ý · Các biển báo · Câu đã lưu. Có phòng thi đếm giờ, chấm Đạt/Không đạt, ôn lại câu sai, lịch sử điểm thi. | Hoạt động |
 | **Cá nhân** | Thi đua một mình (chấm theo luật phòng thi, báo khi dưới 50%), câu đã lưu, câu hay sai, lịch sử điểm thi, hỏi đáp; phòng thi bạn bè online (cần đăng nhập, sắp ra mắt). Đăng nhập chỉ cần khi vào phòng online. | Dùng được; phòng online sắp ra mắt |
+| **Tiện ích** | Tra cứu (phạt nguội, hồ sơ và kết quả sát hạch, VNeTraffic, Thông tư 108/2026), tin giao thông, tin sát hạch và đào tạo lái xe (RSS), góp ý và báo lỗi câu hỏi, email hỗ trợ, hỏi đáp và trách nhiệm. Chỉ tin tức cần mạng. | Hoạt động |
 
-Chi tiết Ôn luyện: [`docs/OFFLINE_PRACTICE.md`](docs/OFFLINE_PRACTICE.md).
+Chi tiết Ôn luyện: [`docs/OFFLINE_PRACTICE.md`](docs/OFFLINE_PRACTICE.md). Chi tiết Tiện ích: [`docs/UTILITIES_TAB.md`](docs/UTILITIES_TAB.md).
 
 ## 📏 Cấu trúc đề thi (tự chuyển theo ngày)
 
@@ -43,6 +44,7 @@ văn bản chính thức. Xem [`docs/LEGAL_COMPLIANCE.md`](docs/LEGAL_COMPLIANCE
 - **Flutter 3.29.0 / Dart 3.7** (CI cố định phiên bản này)
 - **Supabase:** Auth (Email/Mật khẩu), PostgreSQL + RLS (`supabase_flutter`)
 - **Lưu trữ cục bộ:** `shared_preferences`
+- **Mạng (chỉ tab Tiện ích):** `http` + `xml` (đọc RSS), `url_launcher` (mở trình duyệt, ứng dụng thư)
 - **Dữ liệu offline:** `assets/questions/` (`bank.json` 600 câu, `critical.json`, `index.json`, ảnh WebP)
 - **Giao diện:** Glass (GlassColors / GlassCard)
 
@@ -54,6 +56,7 @@ văn bản chính thức. Xem [`docs/LEGAL_COMPLIANCE.md`](docs/LEGAL_COMPLIANCE
      --dart-define=SUPABASE_URL=https://<project>.supabase.co \
      --dart-define=SUPABASE_ANON_KEY=<publishable-key>
    ```
+   Tùy chọn: `--dart-define=SUPPORT_EMAIL=<hộp thư hỗ trợ>` (mặc định là email liên hệ ở cuối trang này).
 3. Kiểm tra: `flutter analyze` và `flutter test`.
 4. CI: `.github/workflows/build_apk.yml` (secrets `SUPABASE_URL`, `SUPABASE_ANON_KEY`) và
    `android-display-uat.yml` (APK kiểm tra giao diện). APK hiện ký bằng khóa debug, **chưa phải bản phát hành**;
@@ -65,6 +68,8 @@ văn bản chính thức. Xem [`docs/LEGAL_COMPLIANCE.md`](docs/LEGAL_COMPLIANCE
 - [`docs/QUESTION_BANK_IMPORT_SPEC.md`](docs/QUESTION_BANK_IMPORT_SPEC.md) và
   [`docs/QUESTION_BANK_VALIDATION_REPORT.md`](docs/QUESTION_BANK_VALIDATION_REPORT.md): nhập và đối chiếu 600 câu
 - [`docs/SUPABASE_INTEGRATION_CONTRACT.md`](docs/SUPABASE_INTEGRATION_CONTRACT.md): hợp đồng tích hợp Supabase
+- [`docs/UTILITIES_TAB.md`](docs/UTILITIES_TAB.md): tab Tiện ích, nguồn tin, liên kết tra cứu, góp ý, cách thêm hoặc sửa
+- [`docs/EXTERNAL_RESEARCH.md`](docs/EXTERNAL_RESEARCH.md): khảo sát ứng dụng cùng loại và nguồn thông tin bên ngoài, kèm giới hạn
 - [`docs/ONLINE_EXAM_DESIGN.md`](docs/ONLINE_EXAM_DESIGN.md): thiết kế thi online, tài khoản Google và sao lưu lên Google Drive (chưa lập trình)
 - [`docs/PROJECT_HANDOFF_2026-11-30.md`](docs/PROJECT_HANDOFF_2026-11-30.md): bàn giao và nhật ký (có mục cập nhật mới nhất)
 - [`docs/PRACTICE_EXAM_IMPLEMENTATION.md`](docs/PRACTICE_EXAM_IMPLEMENTATION.md): ghi chú lịch sử, đã được thay thế

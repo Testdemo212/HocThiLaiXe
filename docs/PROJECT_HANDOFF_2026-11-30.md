@@ -191,3 +191,20 @@ Mục này thay thế các ghi chú cũ phía trên khi mâu thuẫn. Thương h
 - Còn chờ chủ dự án: xoay khóa `sb_secret_…` đã lộ và build lại bằng khóa publishable; quy ước `correct_option` trước khi
   chạy SQL sửa dữ liệu; ký phát hành bằng keystore riêng và đổi `applicationId`; thử trên thiết bị thật; chính sách quyền
   riêng tư; tên nhà phát hành hiển thị; tư vấn pháp lý về chuyển dữ liệu ra nước ngoài.
+
+## Cập nhật trạng thái — 2026-12-02 (tab Tiện ích và rà soát giao diện)
+
+- Ứng dụng có **4 tab**: Trang chủ, Ôn luyện, Cá nhân, Tiện ích. Tên hiển thị đầy đủ **HocThiLaiXe.app (Version 1)** lấy từ
+  một nơi (`lib/core/brand.dart`), dùng cho tiêu đề ứng dụng, nhãn Android, đầu trang Trang chủ và Tiện ích.
+- Tab Tiện ích: tra cứu (4 liên kết), tin giao thông và tin sát hạch/đào tạo (RSS), góp ý, email hỗ trợ, hỏi đáp và trách
+  nhiệm (đã chuyển từ tab Cá nhân sang đây). Chi tiết: [`UTILITIES_TAB.md`](UTILITIES_TAB.md). Khảo sát bên ngoài:
+  [`EXTERNAL_RESEARCH.md`](EXTERNAL_RESEARCH.md).
+- Bỏ trùng lặp: Trang chủ không còn nút lịch sử, "Thi đua một mình", "Tất cả chế độ ôn luyện", Câu hay sai, Câu đã lưu
+  và ghi chú cấu trúc đề (các mục này có ở tab Ôn luyện và Cá nhân). Widget dùng chung `SectionTitle`, `GlassTile` ở
+  `lib/core/widgets/common.dart`.
+- Đã xóa mã không còn được dùng: `learn_screen.dart`, `practice_exam_screen.dart`, `question_repository.dart`,
+  `question_image_viewer.dart` (lớp truy vấn Supabase cũ; hợp đồng Supabase trong tài liệu vẫn giữ để dùng cho phòng online).
+  Hai model `driving_question.dart` và `question.dart` còn được test cấu hình đề dùng.
+- Phụ thuộc mới: `http`, `xml`, `url_launcher`; manifest thêm `<queries>` (https, mailto).
+- Còn chờ chủ dự án: xác nhận liên kết tra cứu điểm thi chính thức (xem UTILITIES_TAB.md mục 4), email hỗ trợ muốn dùng,
+  và các mục tồn đọng ở phần trên.

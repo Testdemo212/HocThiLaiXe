@@ -37,6 +37,18 @@ Cần luật sư tư vấn trước khi phát hành thương mại.
 - Thi đua và Thi thử gắn nhãn: *"Không có giá trị pháp lý thay thế kỳ sát hạch chính thức"*.
 - App ghi rõ không phải ứng dụng chính thức của Cục CSGT / Bộ Công an.
 
+## 4b. Nội dung và liên kết của bên thứ ba (tab Tiện ích)
+- **Tin tức:** app đọc RSS công khai của VnExpress, Tuổi Trẻ và Báo Chính phủ, chỉ hiển thị tiêu đề, trích đoạn tối đa
+  khoảng 180 ký tự, tên báo và thời gian; bấm vào mở bài gốc trên trình duyệt. Không lưu hay chép toàn văn. VnExpress ghi
+  rõ nguồn cấp tin miễn phí cho cá nhân và tổ chức phi lợi nhuận, yêu cầu nêu đầy đủ nguồn, và có quyền yêu cầu ngừng
+  bất cứ lúc nào. Nếu phát hành thương mại, cần xin phép hoặc bỏ nguồn đó. Danh sách nguồn nằm ở `newsSources`
+  (`lib/features/utilities/logic/news_feed.dart`).
+- **Liên kết tra cứu:** chỉ mở trang của cơ quan hoặc bên thứ ba, app không thu thập hay truyền biển số, số hồ sơ, số
+  giấy phép lái xe. Danh sách nằm ở `lookupLinks`; xem giới hạn xác minh trong [`UTILITIES_TAB.md`](UTILITIES_TAB.md).
+- **Góp ý:** app không tự gửi gì. Nội dung được chuyển cho ứng dụng thư (hoặc trang góp ý công khai) để người dùng tự
+  xem và bấm gửi; chỉ kèm tên phiên bản app, không kèm dữ liệu cá nhân.
+- Mạng chỉ được dùng khi người dùng mở mục Tin tức; mọi chức năng học và thi vẫn offline.
+
 ## 5. Việc cần làm trước khi phát hành công khai
 - Trang chính sách quyền riêng tư (cần cả trong app lẫn trên trang Google Play).
 - Hồ sơ chuyển dữ liệu cá nhân ra nước ngoài (Supabase đặt máy chủ ngoài Việt Nam) theo NĐ 356/2025: cần tư vấn pháp lý.

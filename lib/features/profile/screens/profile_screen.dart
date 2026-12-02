@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/theme/glass_theme.dart';
+import '../../../core/widgets/common.dart';
 import '../../../data/offline_bank.dart';
 import '../../auth/screens/login_screen.dart';
 import '../../practice/data/study_store.dart';
@@ -9,7 +10,6 @@ import '../../practice/logic/exam_builder.dart';
 import '../../practice/screens/exam_history_screen.dart';
 import '../../practice/screens/exam_launcher.dart';
 import '../../study_rooms/logic/room_logic.dart';
-import 'faq_screen.dart';
 
 /// Tab 3, "Cá nhân": solo competition exam under room scoring rules, saved
 /// lessons and history, help, and the optional account. Signing in is never
@@ -150,21 +150,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             },
           ),
           const SizedBox(height: 20),
-          const _SectionTitle('Thông tin'),
-          const SizedBox(height: 10),
-          GlassCard(
-            padding: EdgeInsets.zero,
-            child: ListTile(
-              leading: const Icon(Icons.help_outline, color: GlassColors.primary),
-              title: const Text('Câu hỏi thường gặp & Trách nhiệm'),
-              trailing: const Icon(Icons.chevron_right, color: Colors.white54),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const FaqAndTermsScreen()),
-              ),
-            ),
-          ),
-          const SizedBox(height: 20),
-          const _SectionTitle('Tài khoản'),
+          const SectionTitle('Tài khoản'),
           const SizedBox(height: 10),
           GlassCard(
             child: Column(
@@ -232,15 +218,6 @@ class _Header extends StatelessWidget {
       ],
     );
   }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) =>
-      Text(text, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800));
 }
 
 class _SoloCard extends StatelessWidget {
@@ -381,7 +358,7 @@ class _SavedSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _SectionTitle('Bài đã lưu'),
+        const SectionTitle('Bài đã lưu'),
         const SizedBox(height: 4),
         Text(
           'Đã làm ${summary.answered}/${summary.total} câu · đúng ${summary.correct} · sai ${summary.wrong}',
@@ -393,7 +370,7 @@ class _SavedSection extends StatelessWidget {
           child: Column(
             children: [
               if (session != null && !session.finished) ...[
-                _SavedRow(
+                GlassTile(
                   icon: Icons.play_circle_outline_rounded,
                   color: GlassColors.primary,
                   title: 'Tiếp tục: ${session.title}',
@@ -410,7 +387,7 @@ class _SavedSection extends StatelessWidget {
                 ),
                 const Divider(height: 1),
               ],
-              _SavedRow(
+              GlassTile(
                 icon: Icons.bookmark_rounded,
                 color: const Color(0xFFA855F7),
                 title: 'Câu đã lưu',
@@ -425,7 +402,7 @@ class _SavedSection extends StatelessWidget {
                 ),
               ),
               const Divider(height: 1),
-              _SavedRow(
+              GlassTile(
                 icon: Icons.person_search_rounded,
                 color: const Color(0xFF84CC16),
                 title: 'Câu bạn hay sai',
@@ -440,7 +417,7 @@ class _SavedSection extends StatelessWidget {
                 ),
               ),
               const Divider(height: 1),
-              _SavedRow(
+              GlassTile(
                 icon: Icons.history_rounded,
                 color: const Color(0xFFF59E0B),
                 title: 'Lịch sử điểm thi',
@@ -453,38 +430,6 @@ class _SavedSection extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _SavedRow extends StatelessWidget {
-  const _SavedRow({
-    required this.icon,
-    required this.color,
-    required this.title,
-    required this.trailing,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final Color color;
-  final String title;
-  final String trailing;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(icon, color: color),
-      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(trailing, style: const TextStyle(color: GlassColors.neutral, fontSize: 13)),
-          const Icon(Icons.chevron_right, color: Colors.white54),
-        ],
-      ),
-      onTap: onTap,
     );
   }
 }

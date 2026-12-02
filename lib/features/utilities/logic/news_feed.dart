@@ -1,0 +1,248 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:xml/xml.dart';
+
+/// The two news tabs in "Tiện ích".
+enum NewsTopic {
+  traffic('Tin giao thông'),
+  training('Tin sát hạch & đào tạo lái xe');
+
+  const NewsTopic(this.title);
+  final String title;
+}
+
+class NewsSource {
+  const NewsSource(this.name, this.url);
+  final String name;
+  final String url;
+}
+
+class NewsItem {
+  const NewsItem({
+    required this.title,
+    required this.summary,
+    required this.link,
+    required this.source,
+    this.published,
+  });
+
+  final String title;
+  final String summary;
+  final String link;
+  final String source;
+  final DateTime? published;
+}
+
+/// Public RSS feeds the app reads. The app only shows the headline, a short
+/// excerpt and the publisher's name, and opens the original article in the
+/// browser; it never copies full articles.
+const newsSources = <NewsSource>[
+  NewsSource('VnExpress', 'https://vnexpress.net/rss/thoi-su.rss'),
+  NewsSource('VnExpress', 'https://vnexpress.net/rss/oto-xe-may.rss'),
+  NewsSource('Tuổi Trẻ', 'https://tuoitre.vn/rss/xe.rss'),
+  NewsSource('Tuổi Trẻ', 'https://tuoitre.vn/rss/phap-luat.rss'),
+  NewsSource('Báo Chính phủ', 'https://baochinhphu.vn/rss'),
+];
+
+const _trafficKeywords = <String>[
+  'giao thông',
+  'csgt',
+  'nồng độ cồn',
+  'tai nạn',
+  'xử phạt',
+  'phạt nguội',
+  'biển báo',
+  'cao tốc',
+  'đèn tín hiệu',
+  'đăng kiểm',
+  'tốc độ',
+];
+
+const _trainingKeywords = <String>[
+  'giấy phép lái xe',
+  'bằng lái',
+  'gplx',
+  'sát hạch',
+  'đào tạo lái xe',
+  'thi lái xe',
+  'học lái xe',
+];
+
+bool matchesTopic(NewsTopic topic, String text) {
+  final haystack = text.toLowerCase();
+  final keywords = topic == NewsTopic.traffic ? _trafficKeywords : _trainingKeywords;
+  return keywords.any(haystack.contains);
+}
+
+/// Removes tags and decodes the handful of entities RSS descriptions carry.
+String plainText(String raw) {
+  final noTags = raw.replaceAll(RegExp(r'<[^>]*>'), ' ');
+  return noTags
+      .replaceAll('&nbsp;', ' ')
+      .replaceAll('&amp;', '&')
+      .replaceAll('&quot;', '"')
+      .replaceAll('&#39;', "'")
+      .replaceAll('&lt;', '<')
+      .replaceAll('&gt;', '>')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+}
+
+const _months = <String, int>{
+  'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'may': 5, 'jun': 6,
+  'jul': 7, 'aug': 8, 'sep': 9, 'oct': 10, 'nov': 11, 'dec': 12,
+};
+
+/// Parses the two date shapes seen in the feeds:
+/// RFC 822 ("Wed, 02 Dec 2026 14:41:00 +0700") and "12/2/2026 2:41:00 PM".
+/// Returns null when the text matches neither.
+DateTime? parseFeedDate(String? raw) {
+  if (raw == null) return null;
+  final text = raw.trim();
+  final rfc = RegExp(
+    r'(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([+-]\d{4}|GMT|UTC)?',
+  ).firstMatch(text);
+  if (rfc != null) {
+    final month = _months[rfc.group(2)!.toLowerCase()];
+    if (month == null) return null;
+    final offset = rfc.group(7);
+    var minutes = 0;
+    if (offset != null && (offset.startsWith('+') || offset.startsWith('-'))) {
+      final sign = offset.startsWith('-') ? -1 : 1;
+      minutes = sign * (int.parse(offset.substring(1, 3)) * 60 + int.parse(offset.substring(3, 5)));
+    }
+    final utc = DateTime.utc(
+      int.parse(rfc.group(3)!),
+      month,
+      int.parse(rfc.group(1)!),
+      int.parse(rfc.group(4)!),
+      int.parse(rfc.group(5)!),
+      int.parse(rfc.group(6) ?? '0'),
+    );
+    return utc.subtract(Duration(minutes: minutes));
+  }
+  final us = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})\s+(\d{1,2}):(\d{2}):(\d{2})\s*(AM|PM)$',
+          caseSensitive: false)
+      .firstMatch(text);
+  if (us != null) {
+    var hour = int.parse(us.group(4)!) % 12;
+    if (us.group(7)!.toUpperCase() == 'PM') hour += 12;
+    // This feed publishes Vietnam local time (UTC+7).
+    return DateTime.utc(
+      int.parse(us.group(3)!),
+      int.parse(us.group(1)!),
+      int.parse(us.group(2)!),
+      hour,
+      int.parse(us.group(5)!),
+      int.parse(us.group(6)!),
+    ).subtract(const Duration(hours: 7));
+  }
+  return null;
+}
+
+/// Parses an RSS 2.0 document. Malformed XML yields an empty list.
+List<NewsItem> parseRss(String body, String sourceName) {
+  final XmlDocument doc;
+  try {
+    doc = XmlDocument.parse(body);
+  } on XmlException {
+    return const [];
+  }
+  final items = <NewsItem>[];
+  for (final node in doc.findAllElements('item')) {
+    final title = plainText(node.getElement('title')?.innerText ?? '');
+    final link = (node.getElement('link')?.innerText ?? '').trim();
+    if (title.isEmpty || !link.startsWith('http')) continue;
+    var summary = plainText(node.getElement('description')?.innerText ?? '');
+    if (summary.length > 180) summary = '${summary.substring(0, 177).trimRight()}…';
+    items.add(NewsItem(
+      title: title,
+      summary: summary,
+      link: link,
+      source: sourceName,
+      published: parseFeedDate(node.getElement('pubDate')?.innerText),
+    ));
+  }
+  return items;
+}
+
+/// Short Vietnamese relative time: "vừa xong", "5 phút trước", "3 giờ trước",
+/// then the calendar date.
+String timeAgo(DateTime? published, DateTime now) {
+  if (published == null) return '';
+  final diff = now.toUtc().difference(published.toUtc());
+  if (diff.isNegative || diff.inMinutes < 1) return 'vừa xong';
+  if (diff.inMinutes < 60) return '${diff.inMinutes} phút trước';
+  if (diff.inHours < 24) return '${diff.inHours} giờ trước';
+  if (diff.inDays < 7) return '${diff.inDays} ngày trước';
+  final local = published.toUtc().add(const Duration(hours: 7));
+  return '${local.day.toString().padLeft(2, '0')}/${local.month.toString().padLeft(2, '0')}/${local.year}';
+}
+
+typedef FeedFetcher = Future<String> Function(Uri url);
+
+Future<String> httpFeedFetcher(Uri url) async {
+  final response = await http
+      .get(url, headers: const {'User-Agent': 'HocThiLaiXe/1 (Android)'})
+      .timeout(const Duration(seconds: 12));
+  if (response.statusCode != 200) {
+    throw http.ClientException('HTTP ${response.statusCode}', url);
+  }
+  return utf8.decode(response.bodyBytes, allowMalformed: true);
+}
+
+class NewsResult {
+  const NewsResult({required this.items, required this.reachedSources, required this.totalSources});
+  final List<NewsItem> items;
+  final int reachedSources;
+  final int totalSources;
+}
+
+/// Thrown when every source failed (typically: no internet).
+class NewsUnavailable implements Exception {
+  const NewsUnavailable();
+}
+
+class NewsRepository {
+  NewsRepository({FeedFetcher? fetcher, List<NewsSource>? sources})
+      : _fetch = fetcher ?? httpFeedFetcher,
+        _sources = sources ?? newsSources;
+
+  final FeedFetcher _fetch;
+  final List<NewsSource> _sources;
+
+  Future<NewsResult> load(NewsTopic topic, {int limit = 30}) async {
+    final results = await Future.wait(_sources.map((source) async {
+      try {
+        final body = await _fetch(Uri.parse(source.url));
+        return parseRss(body, source.name);
+      } catch (_) {
+        return null;
+      }
+    }));
+    final reached = results.whereType<List<NewsItem>>().toList();
+    if (reached.isEmpty) throw const NewsUnavailable();
+
+    final seen = <String>{};
+    final items = <NewsItem>[];
+    for (final list in reached) {
+      for (final item in list) {
+        if (!matchesTopic(topic, '${item.title} ${item.summary}')) continue;
+        if (seen.add(item.link)) items.add(item);
+      }
+    }
+    items.sort((a, b) {
+      final x = a.published, y = b.published;
+      if (x == null && y == null) return 0;
+      if (x == null) return 1;
+      if (y == null) return -1;
+      return y.compareTo(x);
+    });
+    return NewsResult(
+      items: items.take(limit).toList(),
+      reachedSources: reached.length,
+      totalSources: _sources.length,
+    );
+  }
+}
