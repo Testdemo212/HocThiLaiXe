@@ -57,7 +57,7 @@ Tên hàm bên dưới là **đề xuất**; phải đối chiếu với file SQ
 |---|---|---|
 | Tạo phòng | `create_room()` | Hạng của phòng là **hạng đang ôn của chủ phòng** lấy từ hồ sơ trên máy chủ, không nhận hạng tùy ý từ client; đã đăng nhập (`auth.uid()`, không nhận user id từ client); **trừ lượt trong cùng giao dịch** (5 lượt/ngày); phòng không đang bị khóa; chọn câu theo cấu trúc đề của ngày; lưu bộ câu vào `study_room_questions`; sinh mã phòng không trùng. |
 | Vào phòng | `join_room(code)` | **Hạng đang ôn của người vào phải trùng hạng của phòng** (học C không thi D); đã đăng nhập; còn lượt; không bị khóa; phòng chưa đầy (tối đa 10) và chưa bắt đầu. |
-| Bắt đầu | `start_room(room_id)` | Chỉ chủ phòng; ghi mốc giờ bắt đầu theo máy chủ. |
+| Bắt đầu | `start_room(room_id)` | Chỉ chủ phòng; **phải có ít nhất 2 người (tính cả chủ phòng), cùng hạng**; ghi mốc giờ bắt đầu theo máy chủ. |
 | Lấy câu hỏi | đọc `study_room_questions` qua view **không có `correct_option`** | Chỉ thành viên phòng đã bắt đầu. |
 | Nộp bài | `submit_room_exam(room_id, answers)` | Máy chủ chấm: số câu và điểm đạt theo ngày, **câu điểm liệt**, quá giờ tính là nộp muộn; ghi `practice_history` và kết quả thành viên trong một giao dịch. |
 | Xếp hạng | Realtime trên bảng thành viên | Điểm cao trước, bằng điểm thì thời gian ngắn hơn; người thắng là người cao nhất **đã đạt**. |

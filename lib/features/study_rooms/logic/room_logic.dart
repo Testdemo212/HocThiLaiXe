@@ -51,6 +51,11 @@ class RoomSession {
   /// Rounds a room can play per day (docs/ONLINE_EXAM_DESIGN.md).
   static const maxRounds = 5;
 
+  /// A room needs at least two people to start (the leader and one more), and
+  /// holds at most ten.
+  static const minMembers = 2;
+  static const maxMembers = 10;
+
   final String roomId;
 
   /// Licence the leader is studying, e.g. 'B' or 'D'.
@@ -68,6 +73,18 @@ class RoomSession {
       ? null
       : 'Phòng này thi hạng $leaderLicense, còn bạn đang ôn hạng $memberLicense. '
           'Đổi hạng đang ôn sang $leaderLicense để vào phòng.';
+
+  /// Whether the leader may start the exam with [memberCount] people inside
+  /// (the leader counts). Fewer than [minMembers] is a solo practice, not a room.
+  bool canStart(int memberCount) => memberCount >= minMembers && memberCount <= maxMembers;
+
+  /// Message to show when [canStart] is false, or null when starting is allowed.
+  String? startBlockedMessage(int memberCount) => memberCount < minMembers
+      ? 'Cần ít nhất $minMembers người cùng hạng $leaderLicense để bắt đầu. '
+          'Mời thêm bạn vào phòng bằng mã phòng.'
+      : memberCount > maxMembers
+          ? 'Phòng chỉ nhận tối đa $maxMembers người.'
+          : null;
 
   /// The exam of [round], or null for an unknown licence. Earlier rounds are
   /// rebuilt first so this round avoids their questions and their exams.

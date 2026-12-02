@@ -91,7 +91,7 @@ class FaqAndTermsScreen extends StatelessWidget {
     (
       question: 'Phòng thi bạn bè hoạt động thế nào?',
       answer:
-          'Phòng thi online cùng một đề, tối đa 10 người, xếp hạng theo điểm rồi thời gian. Cần đăng nhập, '
+          'Phòng thi online cùng một đề, từ 2 đến 10 người cùng hạng, xếp hạng theo điểm rồi thời gian. Cần đăng nhập, '
               'mỗi ngày có 5 lượt, và nếu một lượt thi đúng dưới 50% số câu thì phòng bị khóa cho đến khi bạn '
               'đạt một bài thi thử. Tính năng này chưa mở vì cần máy chủ.',
     ),

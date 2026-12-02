@@ -244,6 +244,20 @@ void main() {
       expect(message.contains('hạng C'), isTrue);
     });
 
+    test('a room needs two to ten people to start', () {
+      const room = RoomSession(roomId: 'r-size', leaderLicense: 'C');
+      expect(RoomSession.minMembers, 2);
+      expect(RoomSession.maxMembers, 10);
+      expect(room.canStart(0), isFalse);
+      expect(room.canStart(1), isFalse);
+      expect(room.canStart(2), isTrue);
+      expect(room.canStart(10), isTrue);
+      expect(room.canStart(11), isFalse);
+      expect(room.startBlockedMessage(1)!.contains('ít nhất 2 người cùng hạng C'), isTrue);
+      expect(room.startBlockedMessage(11)!.contains('tối đa 10'), isTrue);
+      expect(room.startBlockedMessage(2), isNull);
+    });
+
     test('the room exam follows the 01/03/2027 structure after that day', () {
       final exam = const RoomSession(roomId: 'room-z', leaderLicense: 'D').questions(bank, newDay)!;
       expect(exam.length, 80);
