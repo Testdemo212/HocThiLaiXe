@@ -44,8 +44,9 @@ class FaqAndTermsScreen extends StatelessWidget {
     (
       question: 'Vì sao chỉ có 5 lượt thi đua mỗi ngày?',
       answer:
-          'Để đảm bảo công bằng và tránh lạm dụng máy chủ, mỗi ngày có 5 lượt tạo hoặc tham gia phòng thi đua. '
-              'Chức năng Thi đua và lưu bài đang trong giai đoạn hoàn thiện nên có thể thay đổi.',
+          'Mỗi ngày có 5 lượt phòng thi đua để việc ôn thi đều đặn thay vì thi liên tục. Lượt được đếm ngay trên '
+              'máy và chỉ tính khi bạn nộp bài; xóa dữ liệu ứng dụng sẽ đặt lại số lượt. '
+              'Phòng nhiều người thật cần máy chủ nên chưa có.',
     ),
   ];
 

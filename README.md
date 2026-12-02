@@ -15,7 +15,7 @@ Tên mã nội bộ của dự án trong tài liệu cũ: *GPLX600* (cùng một
 |---|---|---|
 | **Bài học** | 6 chương theo bộ 600 câu, hình minh họa, đánh dấu câu hỏi. Đọc dữ liệu từ Supabase (đã có 600 câu; cờ `is_critical` chưa đặt). | Hoạt động, cần mạng |
 | **Ôn luyện** | Chạy **hoàn toàn offline**, chấm điểm tại máy. 8 chế độ: Đề ngẫu nhiên · Thi theo bộ đề · Câu bạn hay sai · Ôn theo chương · Câu điểm liệt · Top 50 cần chú ý · Các biển báo · Câu đã lưu. Có phòng thi đếm giờ, chấm Đạt/Không đạt, ôn lại câu sai, lịch sử điểm thi. | Hoạt động |
-| **Thi đua** | Phòng thi nhiều người (tối đa 10), giới hạn 5 lượt/ngày. Cần đăng nhập. | Đang hoàn thiện (chưa dùng được thật) |
+| **Thi đua** | Phòng thi với bạn thi ảo (bot) chạy offline trên máy, 5 lượt/ngày, xếp hạng theo điểm rồi thời gian. Phòng nhiều người bằng mã phòng cần máy chủ. | Phòng bot dùng được; nhiều người: sắp ra mắt |
 | **Cá nhân** | Đăng nhập Supabase Email/Mật khẩu, đăng xuất. | Hoạt động cơ bản |
 
 Chi tiết Ôn luyện: [`docs/OFFLINE_PRACTICE.md`](docs/OFFLINE_PRACTICE.md).

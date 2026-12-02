@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hocthilaixe_app/data/offline_bank.dart';
 import 'package:hocthilaixe_app/features/home/screens/home_screen.dart';
 import 'package:hocthilaixe_app/features/practice/data/study_store.dart';
+import 'package:hocthilaixe_app/features/study_rooms/data/room_quota.dart';
 import 'package:hocthilaixe_app/features/study_rooms/screens/study_rooms_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -82,7 +83,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
-    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: StudyRoomsScreen())));
+    SharedPreferences.setMockInitialValues({});
+    final quota = RoomQuota.forTest(await SharedPreferences.getInstance());
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: StudyRoomsScreen(
+          bank: tinyBank(),
+          store: store,
+          quota: quota,
+          now: DateTime(2026, 12, 2),
+        ),
+      ),
+    ));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Sắp ra mắt'), findsOneWidget);
