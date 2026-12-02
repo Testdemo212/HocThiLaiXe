@@ -71,7 +71,7 @@ class ExamBuilder {
   }) {
     final rng = random ?? Random();
     late List<BankQuestion> picked;
-    for (var attempt = 0; attempt < 8; attempt++) {
+    for (var attempt = 0; attempt < 30; attempt++) {
       // After a few tries drop the recency order: it can be deterministic and
       // keep proposing the same exam when the learner did not submit it.
       picked = _pick(bank, config, rng, lastSeen: attempt < 5 ? lastSeen : null);

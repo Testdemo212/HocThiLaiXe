@@ -155,9 +155,10 @@ void main() {
       final bank = officialBank();
       final config = PracticeExamConfig.forLicenseOn('B', legacyDay)!;
       final taken = <String>{};
+      final rng = Random(1);
       for (var i = 0; i < 40; i++) {
         // lastSeen stays null: the learner never submits, so only `avoid` helps.
-        final exam = ExamBuilder.random(bank, config, random: Random(1), avoid: taken);
+        final exam = ExamBuilder.random(bank, config, random: rng, avoid: taken);
         final sig = ExamBuilder.signature(exam.map((q) => q.number));
         expect(taken.contains(sig), isFalse, reason: 'đề $i trùng');
         taken.add(sig);
