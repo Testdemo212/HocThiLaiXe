@@ -9,6 +9,8 @@
 
 Tên mã nội bộ của dự án trong tài liệu cũ: *GPLX600* (cùng một sản phẩm).
 
+Ứng dụng **không có thi mô phỏng** (bãi bỏ từ 01/07/2026 theo Thông tư 108/2026/TT-BCA). Phần học và ôn luôn đủ **600 câu**.
+
 ## 🌟 Tính năng hiện có
 
 | Tab | Nội dung | Trạng thái |

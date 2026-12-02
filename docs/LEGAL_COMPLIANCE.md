@@ -27,9 +27,12 @@ Cần luật sư tư vấn trước khi phát hành thương mại.
 | D1, D2, D | 45 / 26 / 41 | 80 / 53 / 72 |
 
 ## 3. Điểm còn chưa chắc chắn
-- **Quy tắc câu điểm liệt từ 01/03/2027:** các nguồn đang mâu thuẫn về việc TT 108/2026 có giữ nguyên quy tắc "sai câu
-  điểm liệt là không đạt" hay không. App hiện luôn áp dụng quy tắc này. Cần đối chiếu văn bản chính thức rồi mới cập nhật.
-- Việc đề thi thật chọn ngẫu nhiên hay phân bổ theo chương chưa có quy định chính thức mà app dựa vào.
+- **Quy tắc câu điểm liệt từ 01/03/2027:** Công văn 2262/CSGT-P5 ghi mỗi đề sát hạch có một câu tình huống mất an toàn
+  giao thông nghiêm trọng, chọn sai là điểm liệt. Thông tư 108/2026 (Phụ lục III) chỉ nêu lại số câu, thời gian, điểm
+  đạt; báo chí tóm tắt rằng thí sinh vẫn phải đáp ứng điều kiện về câu hỏi này. App giữ quy tắc "đúng 1 câu điểm liệt
+  mỗi đề". Chi tiết và nguồn: [`EXAM_RULES.md`](EXAM_RULES.md).
+- **Cơ cấu nhóm câu của đề 50/60/70/80:** chưa có văn bản nêu số câu từng nhóm nên app không áp dụng bảng nhóm cho giai
+  đoạn này (đề rút ngẫu nhiên từ bộ 600 câu). Đề đến hết 28/02/2027 theo đúng Công văn 2262, Mục II.
 
 ## 4. Nguyên tắc bất biến
 - Không tự ý sửa nội dung 600 câu hỏi chuẩn (câu hỏi, thứ tự phương án, đáp án).
