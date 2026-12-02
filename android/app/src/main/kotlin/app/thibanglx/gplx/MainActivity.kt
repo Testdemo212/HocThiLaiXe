@@ -1,4 +1,4 @@
-package com.example.hocthilaixe_app
+package app.thibanglx.gplx
 
 import io.flutter.embedding.android.FlutterActivity
 

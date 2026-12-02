@@ -32,4 +32,4 @@ Tệp ký ứng dụng và file symbols (`build/symbols`) giữ riêng. Không �
 - Bộ 600 câu và đáp án nằm trong `assets/questions/` ở dạng văn bản và có thể trích ra. Đây là bộ câu hỏi công khai của Bộ Công an nên không coi là bí mật.
 - Khóa `SUPABASE_ANON_KEY` nằm trong APK theo thiết kế (khóa công khai). Dữ liệu được bảo vệ bằng row level security và logic chấm điểm phía máy chủ, không bằng việc giấu khóa này. **Khóa `sb_secret_…` đã lộ trước đó cần được thay mới trong Supabase** (việc của chủ dự án).
 - Phòng thi online: máy chủ chọn bộ câu hỏi, không gửi đáp án xuống máy và tự chấm điểm. Không chuyển việc chấm điểm xuống ứng dụng.
-- `applicationId` vẫn là `com.example.hocthilaixe_app`. Cần đổi trước khi lên Google Play, kèm khóa ký thật. Đổi sau khi đã phát hành sẽ coi là ứng dụng khác.
+- `applicationId` là `app.thibanglx.gplx` (đã đổi khỏi `com.example.*`). ID này **không đổi được** sau khi đăng lên Google Play (đổi sau sẽ bị coi là ứng dụng khác). Cần thêm khóa ký phát hành thật trước khi lên Google Play.
