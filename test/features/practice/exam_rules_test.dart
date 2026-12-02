@@ -229,6 +229,21 @@ void main() {
       expect(exam.length, 40);
     });
 
+    test('only a member who studies the room\'s licence can join (học C không thi D)', () {
+      for (final roomLicense in licenses) {
+        final session = RoomSession(roomId: 'r-join', leaderLicense: roomLicense);
+        for (final member in licenses) {
+          final same = member == roomLicense;
+          expect(session.canJoin(member), same, reason: 'phòng $roomLicense, thành viên $member');
+          expect(session.joinBlockedMessage(member) == null, same, reason: '$roomLicense/$member');
+        }
+      }
+      const room = RoomSession(roomId: 'r-join', leaderLicense: 'D');
+      final message = room.joinBlockedMessage('C')!;
+      expect(message.contains('hạng D'), isTrue);
+      expect(message.contains('hạng C'), isTrue);
+    });
+
     test('the room exam follows the 01/03/2027 structure after that day', () {
       final exam = const RoomSession(roomId: 'room-z', leaderLicense: 'D').questions(bank, newDay)!;
       expect(exam.length, 80);

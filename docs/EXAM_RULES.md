@@ -47,7 +47,8 @@ Thông tư 108/2026 không nêu số câu từng nhóm cho đề 50/60/70/80, n�
 
 `RoomSession` (`lib/features/study_rooms/logic/room_logic.dart`):
 
-- **Trưởng phòng chọn hạng đang học.** Số câu, thời gian, điểm đạt và bộ câu hỏi theo hạng của trưởng phòng, không theo cài đặt hạng của từng thành viên.
+- **Trưởng phòng tạo phòng theo hạng mình đang học** (không chọn hạng khác). Số câu, thời gian, điểm đạt và cơ cấu nhóm câu theo hạng đó.
+- **Học hạng nào thi hạng đó:** chỉ thành viên đang ôn đúng hạng của phòng mới vào được (`RoomSession.canJoin`). Học C không vào phòng D; D1, D2, D cùng cơ cấu đề nhưng vẫn là ba hạng khác nhau. Người khác hạng được báo đổi hạng đang ôn để vào.
 - Đề được sinh từ `roomId`, hạng và số vòng, nên mọi máy trong phòng dựng ra **cùng một đề**.
 - Các vòng của một phòng (tối đa 5 vòng mỗi ngày) không lặp đề và ưu tiên câu chưa dùng ở vòng trước.
 - Với phòng online, máy chủ vẫn là nơi quyết định và chấm điểm (xem `ONLINE_EXAM_DESIGN.md`). Logic này là quy tắc chung, đã có test, để máy chủ và ứng dụng dùng cùng một cách ghép. Màn hình phòng bạn bè vẫn là "sắp ra mắt"; chưa có mã backend trong đợt này.
