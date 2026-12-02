@@ -7,9 +7,8 @@ File `android/app/google-services.json` nằm trong repo; nó chỉ chứa đị
 
 1. **Authentication → Sign-in method:** bật **Email/Password** và **Google**.
    - Google: chọn email hỗ trợ dự án, lưu.
-2. **Google Cloud Console → APIs & Services → Credentials:** mở khóa API của ứng dụng Android (`Android key (auto created by Firebase)`), chọn **Restrict key**:
-   - *Application restrictions:* Android apps, thêm tên gói `app.thibanglx.gplx` (thêm SHA-1 khi đã có khóa ký cố định).
-   - *API restrictions:* giữ các API Firebase đang dùng.
+2. **Google Cloud Console → APIs & Services → Credentials:** các khóa API do Firebase tạo đã được giới hạn theo danh sách API (25 API), giữ nguyên.
+   - *Application restrictions* (Android apps) cần **cả tên gói `app.thibanglx.gplx` và SHA-1** của khóa ký. APK do CI dựng hiện ký bằng khóa debug đổi theo từng lần build, nên **chưa bật** giới hạn này, kẻo đăng nhập bị từ chối. Bật sau khi có khóa ký phát hành cố định và thêm SHA-1 của nó.
 3. **Billing:** đặt cảnh báo ngân sách (chưa cần nâng Blaze cho đăng nhập; cần khi thêm Cloud Functions cho phòng thi online).
 
 ## Cách đăng nhập trong app
