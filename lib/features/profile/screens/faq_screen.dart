@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/layout.dart';
 import '../../../core/legal_sources.dart';
 import '../../../core/theme/glass_theme.dart';
 import '../../../core/url_opener.dart';
