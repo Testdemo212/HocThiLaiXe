@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/legal_sources.dart';
 import '../../../core/theme/glass_theme.dart';
+import '../../../core/url_opener.dart';
+import '../../../core/widgets/common.dart';
 
-/// Frequently asked questions plus the legal disclaimer and terms of use.
+/// Frequently asked questions, the legal sources the app relies on, the
+/// disclaimer and the terms of use.
 class FaqAndTermsScreen extends StatelessWidget {
-  const FaqAndTermsScreen({super.key});
+  const FaqAndTermsScreen({super.key, this.opener = openExternal});
+
+  /// Opens a legal document in the browser. Injectable for tests.
+  final UrlOpener opener;
 
   static const faqs = <({String question, String answer})>[
     (
@@ -16,9 +23,18 @@ class FaqAndTermsScreen extends StatelessWidget {
     (
       question: 'Bộ câu hỏi lấy từ đâu?',
       answer:
-          'Ứng dụng dùng bộ 600 câu hỏi sát hạch do Cục Cảnh sát giao thông ban hành. Đáp án là phương án được '
-              'gạch chân trong bộ câu hỏi chính thức. Hãy đối chiếu với văn bản pháp luật hiện hành hoặc hướng dẫn '
-              'của cơ sở đào tạo khi cần.',
+          'Bộ 600 câu hỏi sát hạch lý thuyết do Cục Cảnh sát giao thông công bố (Công văn 2262/CSGT-P5). '
+              'Câu hỏi, phương án và hình minh họa được tách từ bản PDF của bộ câu hỏi, không viết lại nội dung; '
+              'đáp án là phương án được gạch chân trong bản đó. Hình minh họa chỉ được phóng to và làm sạch để '
+              'dễ xem, nội dung hình không đổi. Nếu thấy khác bản chính thức, hãy báo lỗi trong mục Góp ý.',
+    ),
+    (
+      question: 'Căn cứ pháp lý của app là gì?',
+      answer:
+          'Công văn 2262/CSGT-P5 (bộ 600 câu, cấu trúc đề, câu điểm liệt), Thông tư 108/2026/TT-BCA '
+              '(cấu trúc bài thi từ 01/03/2027) và Luật Trật tự, an toàn giao thông đường bộ 2024 (hạng giấy '
+              'phép lái xe). Mở từng văn bản ở mục "Căn cứ pháp lý" bên dưới. Thông tin được rà soát ngày '
+              '$legalReviewedOn; khi quy định thay đổi, văn bản chính thức là căn cứ cuối cùng.',
     ),
     (
       question: 'Mỗi hạng thi bao nhiêu câu, bao lâu, đạt bao nhiêu?',
@@ -26,20 +42,43 @@ class FaqAndTermsScreen extends StatelessWidget {
           'Đến hết 28/02/2027: hạng B 30 câu/20 phút (đạt từ 27 câu), C1 35 câu/22 phút (32), '
               'C 40 câu/24 phút (36), D1, D2, D 45 câu/26 phút (41).\n\n'
               'Từ 01/03/2027 theo Thông tư 108/2026/TT-BCA: B 50 câu/33 phút (45), C1 60 câu/40 phút (54), '
-              'C 70 câu/47 phút (63), D 80 câu/53 phút (72).\n\n'
+              'C 70 câu/47 phút (63), D 80 câu/53 phút (72). Mỗi câu 1 điểm.\n\n'
               'Phòng thi trong app tự chọn cấu hình theo ngày hiện tại của máy.',
     ),
     (
       question: 'Câu điểm liệt là gì? Làm sai thì sao?',
       answer:
-          'Là 60 câu về tình huống mất an toàn giao thông nghiêm trọng trong bộ 600 câu. Mỗi đề có ít nhất một '
-              'câu điểm liệt. Sai hoặc bỏ trống câu này thì bài thi KHÔNG ĐẠT, dù các câu còn lại đúng hết.',
+          'Là 60 câu về tình huống mất an toàn giao thông nghiêm trọng trong bộ 600 câu. Mỗi đề sát hạch '
+              'thật có một câu điểm liệt (Công văn 2262/CSGT-P5). Sai hoặc bỏ trống câu này thì bài thi '
+              'KHÔNG ĐẠT, dù các câu còn lại đúng hết.\n\n'
+              'Đề thi thử trong app rút ngẫu nhiên từ 600 câu nên có thể chứa nhiều hơn một câu điểm liệt.',
+    ),
+    (
+      question: 'Đề thi thử có giống đề thật không?',
+      answer:
+          'Số câu, thời gian làm bài và điểm đạt theo quy định của từng hạng. Đề thật còn chia câu hỏi '
+              'theo nhóm (ví dụ hạng B 30 câu: 8 câu quy tắc giao thông, 9 câu biển báo, 9 câu sa hình và '
+              'mỗi nhóm một câu điểm liệt, văn hóa, kỹ thuật lái, cấu tạo sửa chữa). Đề thi thử trong app '
+              'hiện rút ngẫu nhiên từ bộ 600 câu nên chưa chia nhóm như vậy, hãy xem đây là bài luyện tập.',
+    ),
+    (
+      question: 'Ứng dụng có phần mô phỏng hay thi thực hành không?',
+      answer:
+          'Không. Ứng dụng chỉ gồm phần lý thuyết 600 câu. Bài thi mô phỏng tình huống và thi thực hành '
+              'lái xe bạn cần ôn theo hướng dẫn của cơ sở đào tạo.',
+    ),
+    (
+      question: 'Có mẹo hay giải thích đáp án không?',
+      answer:
+          'Hiện chưa có. Nếu bổ sung, phần này sẽ được ghi rõ là nội dung tham khảo do chúng tôi tự biên '
+              'soạn, tách riêng khỏi bộ câu hỏi chính thức.',
     ),
     (
       question: 'Kết quả ôn luyện của tôi được lưu ở đâu?',
       answer:
           'Phần Ôn luyện chấm điểm và lưu lịch sử, câu đánh dấu, tiến độ ngay trên máy của bạn, dùng được khi '
-              'không có mạng. Xóa dữ liệu ứng dụng hoặc gỡ cài đặt sẽ làm mất các dữ liệu này.',
+              'không có mạng và không gửi dữ liệu đi đâu. Xóa dữ liệu ứng dụng hoặc gỡ cài đặt sẽ làm mất các '
+              'dữ liệu này.',
     ),
     (
       question: 'Thi đua một mình khác gì thi thử thường?',
@@ -61,8 +100,10 @@ class FaqAndTermsScreen extends StatelessWidget {
     'HocThiLaiXe.app là công cụ học tập và ôn luyện độc lập, KHÔNG phải ứng dụng chính thức của Cục Cảnh sát '
         'giao thông hay Bộ Công an.',
     'Kết quả thi thử chỉ mang tính tham khảo, không có giá trị thay thế kết quả sát hạch chính thức.',
-    'Chúng tôi cố gắng cập nhật bộ câu hỏi theo quy định hiện hành, nhưng người dùng cần tự đối chiếu với '
-        'văn bản pháp luật chính thức hoặc hướng dẫn của cơ sở đào tạo.',
+    'Chúng tôi căn cứ vào các văn bản nêu ở mục Căn cứ pháp lý, rà soát ngày $legalReviewedOn. Quy định có thể '
+        'thay đổi sau ngày đó; người dùng cần tự đối chiếu với văn bản chính thức hoặc hướng dẫn của cơ sở đào tạo.',
+    'Câu hỏi, phương án và hình minh họa lấy từ bộ 600 câu của Cục Cảnh sát giao thông, app không sửa nội dung. '
+        'Có thể còn sai sót khi tách dữ liệu; nếu khác bản chính thức thì bản chính thức được ưu tiên.',
     'Người dùng tự chịu trách nhiệm về hành vi tham gia giao thông thực tế của mình. Ứng dụng không chịu '
         'trách nhiệm cho thiệt hại phát sinh từ việc dựa vào thông tin trong app để điều khiển phương tiện.',
   ];
@@ -73,6 +114,15 @@ class FaqAndTermsScreen extends StatelessWidget {
     'Không truy cập trái phép vào dữ liệu hoặc hệ thống của ứng dụng.',
   ];
 
+  Future<void> _open(BuildContext context, String url) async {
+    final ok = await opener(Uri.parse(url));
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Không mở được liên kết. Hãy thử lại sau.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -80,7 +130,7 @@ class FaqAndTermsScreen extends StatelessWidget {
       body: Container(
         decoration: const BoxDecoration(gradient: GlassColors.bgGradient),
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: withBottomInset(context, const EdgeInsets.all(20)),
           children: [
             const _SectionTitle('Câu hỏi thường gặp', GlassColors.primary),
             for (final faq in faqs)
@@ -107,6 +157,32 @@ class FaqAndTermsScreen extends StatelessWidget {
                   ),
                 ),
               ),
+            const SizedBox(height: 8),
+            const _SectionTitle('Căn cứ pháp lý', GlassColors.success),
+            GlassCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  for (final source in legalSources)
+                    GlassTile(
+                      icon: Icons.gavel_rounded,
+                      color: GlassColors.success,
+                      title: source.title,
+                      subtitle: source.scope,
+                      opensExternally: true,
+                      onTap: () => _open(context, source.url),
+                    ),
+                ],
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(4, 8, 4, 0),
+              child: Text(
+                'Thông tin pháp lý rà soát ngày $legalReviewedOn. Liên kết mở trang của bên thứ ba; '
+                'văn bản gốc do cơ quan ban hành là bản có giá trị.',
+                style: TextStyle(color: GlassColors.neutral, fontSize: 12, height: 1.4),
+              ),
+            ),
             const SizedBox(height: 20),
             const _SectionTitle('Tuyên bố từ chối trách nhiệm', GlassColors.danger),
             GlassCard(

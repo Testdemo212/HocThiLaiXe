@@ -1,0 +1,39 @@
+/// Date the legal information in the app was last checked against the sources
+/// below. Update it whenever [legalSources] or the exam rules are reviewed.
+const legalReviewedOn = '02/12/2026';
+
+/// Link to Thông tư 108/2026/TT-BCA on Thư viện Pháp luật.
+const thongTu108Url = 'https://thuvienphapluat.vn/documents/law.aspx?id=k%3DpBME56Y3Tn';
+
+/// A legal document the app relies on, shown in the FAQ so users can check the
+/// original. Keep [scope] to what the app really takes from the document.
+class LegalSource {
+  const LegalSource({required this.title, required this.scope, required this.url});
+
+  final String title;
+  final String scope;
+  final String url;
+}
+
+const legalSources = <LegalSource>[
+  LegalSource(
+    title: 'Công văn số 2262/CSGT-P5 của Cục Cảnh sát giao thông',
+    scope: 'Bộ 600 câu hỏi sát hạch lý thuyết, cấu trúc đề từng hạng và quy tắc câu điểm liệt.',
+    url: 'https://cdn.thuvienphapluat.vn/phap-luat/2022-2/LVPD/nam-2025/cong-van-2262.pdf',
+  ),
+  LegalSource(
+    title: 'Thông tư 108/2026/TT-BCA của Bộ Công an',
+    scope: 'Số câu, thời gian làm bài và điểm đạt của bài sát hạch lý thuyết từ 01/03/2027.',
+    url: thongTu108Url,
+  ),
+  LegalSource(
+    title: 'Luật Trật tự, an toàn giao thông đường bộ 2024 (số 36/2024/QH15)',
+    scope: 'Các hạng giấy phép lái xe (B, C1, C, D1, D2, D).',
+    url: 'https://hethongphapluat.com/luat-trat-tu-an-toan-giao-thong-duong-bo-2024/khoan-1-dieu-57',
+  ),
+  LegalSource(
+    title: 'Trang của Cục Cảnh sát giao thông (csgt.vn)',
+    scope: 'Nơi đối chiếu thông báo và văn bản mới nhất khi quy định thay đổi.',
+    url: 'https://www.csgt.vn',
+  ),
+];

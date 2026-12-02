@@ -165,7 +165,7 @@ class UtilitiesScreen extends StatelessWidget {
               icon: Icons.help_outline,
               color: GlassColors.primary,
               title: 'Câu hỏi thường gặp & Trách nhiệm',
-              onTap: () => _push(context, const FaqAndTermsScreen()),
+              onTap: () => _push(context, FaqAndTermsScreen(opener: opener)),
             ),
           ),
           const SizedBox(height: 14),

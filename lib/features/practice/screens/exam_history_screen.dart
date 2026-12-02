@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/glass_theme.dart';
 import '../data/study_store.dart';
 import 'exam_room_screen.dart';
+import '../../../core/layout.dart';
 
 /// Past mock exams stored on this device.
 class ExamHistoryScreen extends StatelessWidget {
@@ -69,7 +70,7 @@ class ExamHistoryScreen extends StatelessWidget {
             }
             final passed = list.where((r) => r.passed).length;
             return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              padding: withBottomInset(context, const EdgeInsets.fromLTRB(16, 8, 16, 24)),
               children: [
                 GlassCard(
                   blur: 0,

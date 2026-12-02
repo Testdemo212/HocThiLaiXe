@@ -5,6 +5,7 @@ import '../../../core/brand.dart';
 import '../../../core/theme/glass_theme.dart';
 import '../../../core/url_opener.dart';
 import '../logic/feedback_draft.dart';
+import '../../../core/layout.dart';
 
 /// Writes a feedback message and hands it to the mail app. When no support
 /// mailbox is configured the same text opens a prefilled issue on the public
@@ -71,7 +72,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: const Text('Góp ý & báo lỗi'), backgroundColor: Colors.transparent),
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+          padding: withBottomInset(context, const EdgeInsets.fromLTRB(16, 4, 16, 24)),
           children: [
             Wrap(
               spacing: 8,

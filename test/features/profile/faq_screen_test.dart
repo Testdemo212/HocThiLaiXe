@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hocthilaixe_app/core/legal_sources.dart';
 import 'package:hocthilaixe_app/core/theme/glass_theme.dart';
 import 'package:hocthilaixe_app/features/profile/screens/faq_screen.dart';
 
@@ -29,5 +30,47 @@ void main() {
     await tester.tap(find.text(question));
     await tester.pumpAndSettle();
     expect(find.textContaining('KHÔNG ĐẠT'), findsOneWidget);
+  });
+
+  testWidgets('legal sources are listed with the review date and open the original', (tester) async {
+    Uri? opened;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: GlassTheme.darkTheme,
+        home: FaqAndTermsScreen(opener: (uri) async {
+          opened = uri;
+          return true;
+        }),
+      ),
+    );
+
+    final first = legalSources.first;
+    expect(first.title, contains('2262/CSGT-P5'));
+    await tester.scrollUntilVisible(
+      find.text(first.title),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Căn cứ pháp lý'), findsOneWidget);
+    expect(find.textContaining(legalReviewedOn), findsWidgets);
+
+    await tester.tap(find.text(first.title));
+    await tester.pump();
+    expect(opened, Uri.parse(first.url));
+  });
+
+  testWidgets('the disclaimer states independence and the review date',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(theme: GlassTheme.darkTheme, home: const FaqAndTermsScreen()),
+    );
+    expect(
+      FaqAndTermsScreen.disclaimerPoints.first,
+      contains('KHÔNG phải ứng dụng chính thức'),
+    );
+    expect(
+      FaqAndTermsScreen.disclaimerPoints.any((p) => p.contains(legalReviewedOn)),
+      isTrue,
+    );
   });
 }

@@ -4,6 +4,7 @@ import '../../../core/theme/glass_theme.dart';
 import '../../../data/offline_bank.dart';
 import '../data/study_store.dart';
 import 'study_session_screen.dart';
+import '../../../core/layout.dart';
 
 /// "Ôn theo chương": pick one of the six chapters and practise it in order,
 /// resuming at the first question not answered yet.
@@ -22,7 +23,7 @@ class ChapterPickerScreen extends StatelessWidget {
         body: AnimatedBuilder(
           animation: store,
           builder: (context, _) => ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            padding: withBottomInset(context, const EdgeInsets.fromLTRB(16, 8, 16, 24)),
             children: [
               for (final chapter in OfflineBank.chapterNames.keys)
                 _row(context, chapter),
