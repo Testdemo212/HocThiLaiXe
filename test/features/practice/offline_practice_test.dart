@@ -118,6 +118,49 @@ void main() {
       expect({for (final q in picked) q.number}.length, 30);
     });
 
+    test('consecutive random exams do not repeat questions until the bank is used up', () {
+      final bank = realBank();
+      final seen = <int, int>{};
+      var clock = 0;
+      final all = <int>{};
+      // 600 questions / 30 per exam = 20 exams cover every question exactly once.
+      for (var i = 0; i < 20; i++) {
+        final picked = ExamBuilder.random(bank, config, lastSeen: (n) => seen[n]);
+        final nums = [for (final q in picked) q.number];
+        expect(nums.length, 30);
+        expect(nums.toSet().length, 30);
+        expect(all.intersection(nums.toSet()), isEmpty, reason: 'đề ${i + 1} lặp câu cũ');
+        all.addAll(nums);
+        clock++;
+        for (final n in nums) {
+          seen[n] = clock;
+        }
+      }
+      expect(all.length, 600);
+    });
+
+    test('prefers never-answered questions, then the longest ago', () {
+      final bank = realBank();
+      // 1..300 answered recently, 301..590 answered long ago, 591..600 never.
+      int? seen(int n) => n <= 300 ? 2000 + n : (n <= 590 ? 1000 + n : null);
+      final picked = ExamBuilder.random(bank, config, lastSeen: seen);
+      final nums = {for (final q in picked) q.number};
+      expect(nums.containsAll({for (var n = 591; n <= 600; n++) n}), isTrue);
+      expect(nums.every((n) => n > 300), isTrue);
+    });
+
+    test('with a critical list it still adds the least recently seen critical question', () {
+      final bank = realBank(critical: {10, 20, 30});
+      // Everything except the criticals was never answered; 20 is the oldest critical.
+      int? seen(int n) => switch (n) { 10 => 500, 20 => 100, 30 => 900, _ => null };
+      for (var i = 0; i < 10; i++) {
+        final picked = ExamBuilder.random(bank, config, lastSeen: seen);
+        expect(picked.length, 30);
+        expect({for (final q in picked) q.number}.length, 30);
+        expect(picked.map((q) => q.number), contains(20));
+      }
+    });
+
     test('a fixed set is repeatable and sets differ from each other', () {
       final bank = realBank();
       List<int> nums(int set) => [for (final q in ExamBuilder.fixedSet(bank, config, set)) q.number];
@@ -177,6 +220,22 @@ void main() {
   });
 
   group('StudyStore', () {
+    test('remembers when each question was last answered, across a restart', () async {
+      final store = await freshStore();
+      expect(store.lastSeenAt(5), isNull);
+      final before = DateTime.now().millisecondsSinceEpoch;
+      store.record(5, correct: true);
+      store.recordAll({6: false, 7: true});
+      expect(store.lastSeenAt(5), greaterThanOrEqualTo(before));
+      expect(store.lastSeenAt(6), store.lastSeenAt(7));
+      expect(store.lastSeenAt(8), isNull);
+      await Future<void>.delayed(Duration.zero);
+      final prefs = await SharedPreferences.getInstance();
+      final reopened = StudyStore.forTest(prefs);
+      expect(reopened.lastSeenAt(5), store.lastSeenAt(5));
+      expect(reopened.lastSeenAt(8), isNull);
+    });
+
     test('keeps stats, bookmarks, history and session across a restart', () async {
       final store = await freshStore();
       store.record(5, correct: false);

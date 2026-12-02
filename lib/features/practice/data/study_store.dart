@@ -11,6 +11,7 @@ class QuestionStat {
     this.wrong = 0,
     this.lastCorrect,
     this.bookmarked = false,
+    this.lastSeen,
   });
 
   final int right;
@@ -20,12 +21,23 @@ class QuestionStat {
   final bool? lastCorrect;
   final bool bookmarked;
 
-  QuestionStat copyWith({int? right, int? wrong, bool? lastCorrect, bool? bookmarked}) =>
+  /// When the question was last answered (milliseconds since epoch); null if
+  /// never. Random exams use it to prefer questions not seen recently.
+  final int? lastSeen;
+
+  QuestionStat copyWith({
+    int? right,
+    int? wrong,
+    bool? lastCorrect,
+    bool? bookmarked,
+    int? lastSeen,
+  }) =>
       QuestionStat(
         right: right ?? this.right,
         wrong: wrong ?? this.wrong,
         lastCorrect: lastCorrect ?? this.lastCorrect,
         bookmarked: bookmarked ?? this.bookmarked,
+        lastSeen: lastSeen ?? this.lastSeen,
       );
 
   Map<String, dynamic> toJson() => {
@@ -33,6 +45,7 @@ class QuestionStat {
         'w': wrong,
         if (lastCorrect != null) 'l': lastCorrect,
         if (bookmarked) 'b': true,
+        if (lastSeen != null) 'ls': lastSeen,
       };
 
   factory QuestionStat.fromJson(Map<String, dynamic> json) => QuestionStat(
@@ -40,6 +53,7 @@ class QuestionStat {
         wrong: (json['w'] as num?)?.toInt() ?? 0,
         lastCorrect: json['l'] as bool?,
         bookmarked: json['b'] == true,
+        lastSeen: (json['ls'] as num?)?.toInt(),
       );
 }
 
@@ -250,6 +264,9 @@ class StudyStore extends ChangeNotifier {
 
   QuestionStat statOf(int number) => _stats[number] ?? const QuestionStat();
   bool isBookmarked(int number) => statOf(number).bookmarked;
+
+  /// When [number] was last answered, or null if never. Used by random exams.
+  int? lastSeenAt(int number) => _stats[number]?.lastSeen;
   List<ExamRecord> get history => List.unmodifiable(_history);
   SavedSession? get session => _session;
 
@@ -260,18 +277,21 @@ class StudyStore extends ChangeNotifier {
       right: s.right + (correct ? 1 : 0),
       wrong: s.wrong + (correct ? 0 : 1),
       lastCorrect: correct,
+      lastSeen: DateTime.now().millisecondsSinceEpoch,
     );
     _changed();
   }
 
   /// Records many answers at once (exam submission) with a single save.
   void recordAll(Map<int, bool> results) {
+    final now = DateTime.now().millisecondsSinceEpoch;
     for (final e in results.entries) {
       final s = statOf(e.key);
       _stats[e.key] = s.copyWith(
         right: s.right + (e.value ? 1 : 0),
         wrong: s.wrong + (e.value ? 0 : 1),
         lastCorrect: e.value,
+        lastSeen: now,
       );
     }
     _changed();
