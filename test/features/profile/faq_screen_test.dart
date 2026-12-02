@@ -52,11 +52,18 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Căn cứ pháp lý'), findsOneWidget);
-    expect(find.textContaining(legalReviewedOn), findsWidgets);
 
     await tester.tap(find.text(first.title));
     await tester.pump();
     expect(opened, Uri.parse(first.url));
+
+    // The review date note sits below the list of sources (the list is lazy).
+    await tester.scrollUntilVisible(
+      find.textContaining('rà soát ngày $legalReviewedOn'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.textContaining('rà soát ngày $legalReviewedOn'), findsWidgets);
   });
 
   testWidgets('the disclaimer states independence and the review date',
