@@ -113,7 +113,12 @@ class _HomeBody extends StatelessWidget {
                 context,
                 bank: bank,
                 store: store,
-                questions: ExamBuilder.random(bank, config, lastSeen: store.lastSeenAt),
+                questions: ExamBuilder.random(
+                  bank,
+                  config,
+                  lastSeen: store.lastSeenAt,
+                  avoid: store.examSignatures,
+                ),
                 config: config,
                 label: 'Đề ngẫu nhiên',
               ),

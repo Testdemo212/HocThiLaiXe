@@ -92,7 +92,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context,
       bank: bank,
       store: store,
-      questions: ExamBuilder.random(bank, rules.config, lastSeen: store.lastSeenAt),
+      questions: ExamBuilder.random(
+        bank,
+        rules.config,
+        lastSeen: store.lastSeenAt,
+        avoid: store.examSignatures,
+      ),
       config: rules.config,
       label: roomExamLabel,
     );

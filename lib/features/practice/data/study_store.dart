@@ -72,6 +72,7 @@ class ExamRecord {
     required this.seconds,
     required this.wrongNumbers,
     this.setNumber,
+    this.signature,
   });
 
   final DateTime at;
@@ -90,6 +91,11 @@ class ExamRecord {
   /// Number of the fixed set when the exam was taken from "Thi theo bộ đề".
   final int? setNumber;
 
+  /// Sorted question numbers of the exam (see `ExamBuilder.signature`), used
+  /// to avoid offering the same exam twice. Null in records saved before this
+  /// field existed.
+  final String? signature;
+
   bool get passed => correct >= passScore && !failedCritical;
 
   Map<String, dynamic> toJson() => {
@@ -104,6 +110,7 @@ class ExamRecord {
         's': seconds,
         'wr': wrongNumbers,
         if (setNumber != null) 'set': setNumber,
+        if (signature != null) 'sig': signature,
       };
 
   factory ExamRecord.fromJson(Map<String, dynamic> json) => ExamRecord(
@@ -118,6 +125,7 @@ class ExamRecord {
         seconds: (json['s'] as num?)?.toInt() ?? 0,
         wrongNumbers: [for (final n in (json['wr'] as List? ?? const [])) (n as num).toInt()],
         setNumber: (json['set'] as num?)?.toInt(),
+        signature: json['sig'] as String?,
       );
 }
 
@@ -268,6 +276,13 @@ class StudyStore extends ChangeNotifier {
   /// When [number] was last answered, or null if never. Used by random exams.
   int? lastSeenAt(int number) => _stats[number]?.lastSeen;
   List<ExamRecord> get history => List.unmodifiable(_history);
+
+  /// Signatures of the random exams already taken, newest first, so a new
+  /// random exam is never the same set of questions as a recent one.
+  Set<String> get examSignatures => {
+        for (final h in _history)
+          if (h.signature != null && h.setNumber == null) h.signature!,
+      };
   SavedSession? get session => _session;
 
   /// Records an answer to a question outside an exam or inside one.

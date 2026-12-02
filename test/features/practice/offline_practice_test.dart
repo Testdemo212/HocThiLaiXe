@@ -118,13 +118,14 @@ void main() {
       expect({for (final q in picked) q.number}.length, 30);
     });
 
-    test('consecutive random exams do not repeat questions until the bank is used up', () {
+    test('consecutive random exams do not repeat questions while a group has unused ones', () {
       final bank = realBank();
       final seen = <int, int>{};
       var clock = 0;
       final all = <int>{};
-      // 600 questions / 30 per exam = 20 exams cover every question exactly once.
-      for (var i = 0; i < 20; i++) {
+      // Chapter 6 gives 9 questions per exam out of 115, so 12 exams still
+      // draw only unseen questions in every chapter.
+      for (var i = 0; i < 12; i++) {
         final picked = ExamBuilder.random(bank, config, lastSeen: (n) => seen[n]);
         final nums = [for (final q in picked) q.number];
         expect(nums.length, 30);
@@ -136,17 +137,18 @@ void main() {
           seen[n] = clock;
         }
       }
-      expect(all.length, 600);
+      expect(all.length, 360);
     });
 
-    test('prefers never-answered questions, then the longest ago', () {
+    test('prefers never-answered questions, then the longest ago, inside each group', () {
       final bank = realBank();
-      // 1..300 answered recently, 301..590 answered long ago, 591..600 never.
-      int? seen(int n) => n <= 300 ? 2000 + n : (n <= 590 ? 1000 + n : null);
+      // 1..300 answered recently, 301..590 answered long ago, 591..595 never.
+      int? seen(int n) => n <= 300 ? 2000 + n : (n <= 590 ? 1000 + n : (n <= 595 ? null : 1000 + n));
       final picked = ExamBuilder.random(bank, config, lastSeen: seen);
       final nums = {for (final q in picked) q.number};
-      expect(nums.containsAll({for (var n = 591; n <= 600; n++) n}), isTrue);
-      expect(nums.every((n) => n > 300), isTrue);
+      expect(nums.containsAll({for (var n = 591; n <= 595; n++) n}), isTrue);
+      // Chapter 1 is all "recent": the 9 oldest of it are 1..9.
+      expect(nums.where((n) => n <= 180).toSet(), {for (var n = 1; n <= 9; n++) n});
     });
 
     test('with a critical list it still adds the least recently seen critical question', () {
