@@ -26,12 +26,26 @@ class NewsScreen extends StatefulWidget {
 
 class _NewsScreenState extends State<NewsScreen> {
   late final NewsRepository _repository = widget.repository ?? NewsRepository();
-  late Future<NewsResult> _future = _repository.load(widget.topic);
+  late Future<NewsResult> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = _start();
+  }
+
+  Future<NewsResult> _start() {
+    final future = _repository.load(widget.topic);
+    // A new future can fail before the next frame attaches the FutureBuilder;
+    // ignore() marks the error as handled here, the builder still sees it.
+    future.ignore();
+    return future;
+  }
 
   void _reload() {
     // Block body on purpose: an arrow would return the Future to setState.
     setState(() {
-      _future = _repository.load(widget.topic);
+      _future = _start();
     });
   }
 
