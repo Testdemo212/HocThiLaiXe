@@ -28,7 +28,12 @@ class _NewsScreenState extends State<NewsScreen> {
   late final NewsRepository _repository = widget.repository ?? NewsRepository();
   late Future<NewsResult> _future = _repository.load(widget.topic);
 
-  void _reload() => setState(() => _future = _repository.load(widget.topic));
+  void _reload() {
+    // Block body on purpose: an arrow would return the Future to setState.
+    setState(() {
+      _future = _repository.load(widget.topic);
+    });
+  }
 
   Future<void> _open(String link) async {
     final ok = await widget.opener(Uri.parse(link));
