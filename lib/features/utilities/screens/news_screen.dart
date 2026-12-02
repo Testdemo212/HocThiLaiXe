@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/glass_theme.dart';
 import '../../../core/url_opener.dart';
 import '../logic/news_feed.dart';
+import '../../../core/layout.dart';
 
 /// Headlines from public RSS feeds for one [NewsTopic]. Tapping a headline opens
 /// the original article in the browser.
@@ -98,7 +99,7 @@ class _NewsScreenState extends State<NewsScreen> {
                     ));
               },
               child: ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                padding: withBottomInset(context, const EdgeInsets.fromLTRB(16, 4, 16, 24)),
                 itemCount: result.items.length + 1,
                 separatorBuilder: (_, __) => const SizedBox(height: 10),
                 itemBuilder: (context, index) {

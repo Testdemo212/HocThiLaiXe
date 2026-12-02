@@ -6,6 +6,7 @@ import '../data/study_store.dart';
 import '../logic/exam_builder.dart';
 import '../models/practice_exam_config.dart';
 import 'exam_launcher.dart';
+import '../../../core/layout.dart';
 
 /// "Thi theo bộ đề": fixed practice sets that always contain the same
 /// questions, so the learner can retry a set and compare scores.
@@ -39,7 +40,7 @@ class ExamSetPickerScreen extends StatelessWidget {
         body: AnimatedBuilder(
           animation: store,
           builder: (context, _) => ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            padding: withBottomInset(context, const EdgeInsets.fromLTRB(16, 8, 16, 24)),
             children: [
               Text(
                 '${config.questionCount} câu · ${config.durationMinutes} phút · '

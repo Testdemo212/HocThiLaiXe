@@ -9,6 +9,7 @@ import '../logic/exam_builder.dart';
 import '../models/practice_exam_config.dart';
 import '../widgets/question_panel.dart';
 import 'study_session_screen.dart';
+import '../../../core/layout.dart';
 
 const examDisclaimer =
     'Kết quả thi thử không có giá trị thay thế kỳ sát hạch chính thức.';
@@ -327,7 +328,7 @@ class _ExamRoomScreenState extends State<ExamRoomScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(widget.label)),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: withBottomInset(context, const EdgeInsets.all(20)),
         children: [
           GlassCard(
             blur: 0,

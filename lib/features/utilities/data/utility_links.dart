@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/legal_sources.dart';
+
 /// An external page opened in the browser. Keep every URL here so the list can
 /// be corrected without touching UI code.
 class UtilityLink {
@@ -44,7 +46,7 @@ const lookupLinks = <UtilityLink>[
   UtilityLink(
     title: 'Thông tư 108/2026/TT-BCA',
     subtitle: 'Quy định về sát hạch, cấp giấy phép lái xe, hiệu lực từ 01/07/2026.',
-    url: 'https://thuvienphapluat.vn/documents/law.aspx?id=k%3DpBME56Y3Tn',
+    url: thongTu108Url,
     icon: Icons.gavel_rounded,
     color: Color(0xFFF59E0B),
   ),

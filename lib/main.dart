@@ -1,9 +1,11 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/brand.dart';
+import 'core/layout.dart';
 import 'core/theme/glass_theme.dart';
 import 'features/home/screens/home_screen.dart';
 import 'features/practice/data/study_store.dart';
@@ -13,6 +15,20 @@ import 'features/utilities/screens/utilities_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Smoother drags and scrolls: touch events are resampled to the frame times
+  // of the display (matters on 90/120 Hz screens).
+  WidgetsBinding.instance.resamplingEnabled = true;
+
+  // Draw behind the status and navigation bars so every screen shape is used.
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarContrastEnforced: false,
+    statusBarIconBrightness: Brightness.light,
+    systemNavigationBarIconBrightness: Brightness.light,
+  ));
 
   const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   const supabaseKey = String.fromEnvironment('SUPABASE_ANON_KEY');
@@ -35,6 +51,7 @@ class MyApp extends StatelessWidget {
       title: Brand.fullName,
       debugShowCheckedModeBanner: false,
       theme: GlassTheme.darkTheme,
+      builder: appShellBuilder,
       home: const MainShell(),
     );
   }

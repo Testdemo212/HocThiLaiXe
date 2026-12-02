@@ -33,6 +33,7 @@ Cần luật sư tư vấn trước khi phát hành thương mại.
   mỗi đề". Chi tiết và nguồn: [`EXAM_RULES.md`](EXAM_RULES.md).
 - **Cơ cấu nhóm câu của đề 50/60/70/80:** chưa có văn bản nêu số câu từng nhóm nên app không áp dụng bảng nhóm cho giai
   đoạn này (đề rút ngẫu nhiên từ bộ 600 câu). Đề đến hết 28/02/2027 theo đúng Công văn 2262, Mục II.
+- Công văn 2262 không nêu điểm đạt. Điểm đạt từ 01/03/2027 (45/54/63/72) khớp ảnh văn bản quy định do chủ dự án cung cấp; điểm đạt đến hết 28/02/2027 (27/32/36/41) theo Thông tư 12/2025/TT-BCA.
 
 ## 4. Nguyên tắc bất biến
 - Không tự ý sửa nội dung 600 câu hỏi chuẩn (câu hỏi, thứ tự phương án, đáp án).
