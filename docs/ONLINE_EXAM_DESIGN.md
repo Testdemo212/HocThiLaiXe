@@ -3,7 +3,7 @@
 Trạng thái: **bản thiết kế, chưa có mã nguồn**. Cập nhật: 2026-12-02.
 
 Phạm vi: (1) tài khoản, (2) thi online / phòng bạn bè, (3) sao lưu và đồng bộ bài học, tiến độ lên Google Drive của người dùng.
-Phần học và thi thử offline hiện có (Trang chủ, Ôn luyện, phòng với bot) **giữ nguyên, không cần đăng nhập**.
+Phần học và thi thử offline hiện có (Trang chủ, Ôn luyện, Thi đua một mình trong tab Cá nhân) **giữ nguyên, không cần đăng nhập**. Ứng dụng có 3 tab: Trang chủ, Ôn luyện, Cá nhân; đăng nhập chỉ xuất hiện khi vào phòng online.
 
 ## 1. Quyết định chính
 
@@ -70,7 +70,7 @@ Tên hàm bên dưới là **đề xuất**; phải đối chiếu với file SQ
 
 ### Khóa phòng khi dưới 50% (quy tắc đã chốt) — lưu ý chống gian lận
 
-Quy tắc hiện tại trên máy: làm phòng dưới 50% thì khóa; mở lại khi có **bài thi thử cùng hạng đạt**. Vì bài thi thử offline do **máy tự chấm**, máy chủ không thể tin được. Với phòng online có xếp hạng, đề xuất:
+Quy tắc: làm phòng bạn bè dưới 50% thì phòng khóa; mở lại khi có **bài thi thử cùng hạng đạt**. Khóa chỉ áp dụng cho phòng online. Thi đua một mình (offline) chỉ báo trước kết quả sẽ bị khóa như thế nào, không khóa và không giới hạn lượt. Vì bài thi thử offline do **máy tự chấm**, máy chủ không thể tin được. Với phòng online có xếp hạng, đề xuất:
 
 - Khóa và trạng thái khóa nằm ở máy chủ (`profiles`, cùng nơi giữ lượt).
 - Việc mở khóa online chỉ tính **bài thi thử chấm bởi máy chủ** (`submit_practice_exam`, cần mạng). Bài thi thử offline vẫn phục vụ học nhưng **không** mở khóa phòng online.
@@ -78,7 +78,7 @@ Quy tắc hiện tại trên máy: làm phòng dưới 50% thì khóa; mở lạ
 
 ### Lượt 5/ngày
 
-Hiện đếm trên máy (`RoomQuota`), xóa dữ liệu app là đặt lại. Với phòng online phải đếm ở máy chủ, trừ nguyên tử trong `create_room` / `join_room`, tính theo ngày giờ Việt Nam. Bản đếm trên máy chỉ còn dùng cho phòng bot.
+Chỉ áp dụng cho phòng online và phải đếm ở máy chủ, trừ nguyên tử trong `create_room` / `join_room`, tính theo ngày giờ Việt Nam. Không đếm trên máy vì xóa dữ liệu app là đặt lại.
 
 ## 5. Quyền riêng tư và tuân thủ
 
