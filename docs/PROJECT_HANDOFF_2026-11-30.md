@@ -208,3 +208,22 @@ Mục này thay thế các ghi chú cũ phía trên khi mâu thuẫn. Thương h
 - Phụ thuộc mới: `http`, `xml`, `url_launcher`; manifest thêm `<queries>` (https, mailto).
 - Còn chờ chủ dự án: xác nhận liên kết tra cứu điểm thi chính thức (xem UTILITIES_TAB.md mục 4), email hỗ trợ muốn dùng,
   và các mục tồn đọng ở phần trên.
+
+## Cập nhật trạng thái — 2026-12-02 (ảnh, màn hình, FAQ pháp lý)
+
+- **Ảnh câu hỏi:** ảnh tách từ PDF chỉ rộng khoảng 150-690 px nên bị mờ khi phóng ra màn hình điện thoại. 319 ảnh trong
+  `assets/questions/` đã được phóng 2× (Lanczos + làm nét nhẹ) và xóa nhiễu gần-trắng bằng
+  `tools/enhance_question_images.py`; nội dung ảnh không đổi, tên file và `index.json` giữ nguyên. Ảnh gốc nằm trong lịch
+  sử git (trước commit này). Dung lượng ảnh tăng từ khoảng 3,2 MB lên 9,1 MB. Giới hạn: không thể sắc hơn ảnh nguồn; muốn
+  nét hơn nữa cần bản PDF/ảnh độ phân giải cao.
+- **Trình xem ảnh** (`question_image_view.dart`): vẽ ảnh ở độ rộng lớn nhất mà vẫn nét (`fittedImageWidth`), lọc ảnh chất
+  lượng cao, căn giữa; chạm để mở toàn màn hình, chụm hai ngón hoặc chạm đúp để phóng (tối đa 6×).
+- **Màn hình nhiều thiết bị** (`lib/core/layout.dart`, `main.dart`): tràn viền (edge-to-edge) với thanh hệ thống trong suốt;
+  nội dung rộng tối đa 720 dp và căn giữa trên máy tính bảng/ngang; cỡ chữ hệ thống giới hạn 0,9-1,3×; các danh sách cuộn
+  cộng thêm khoảng đệm thanh điều hướng; bật lấy mẫu lại cảm ứng (`resamplingEnabled`); `GlassCard` bỏ `BackdropFilter`
+  khi `blur` = 0 (câu hỏi dùng blur 0) để cuộn nhẹ hơn. **Chưa thử trên máy thật**, cần kiểm tra trên vài cỡ máy.
+- **FAQ & miễn trừ:** thêm mục Căn cứ pháp lý có liên kết (`lib/core/legal_sources.dart`, ngày rà soát `legalReviewedOn`),
+  sửa quy tắc điểm liệt thành "đúng một câu mỗi đề", thêm các câu hỏi mới. So sánh với 3 app khác:
+  [`COMPETITOR_DISCLAIMERS.md`](COMPETITOR_DISCLAIMERS.md).
+- **Còn lệch so với công văn** (chưa sửa, chờ chủ dự án): đề thi thử rút ngẫu nhiên, chưa chia nhóm câu hỏi và có thể có
+  nhiều hơn một câu điểm liệt (xem EXTERNAL_RESEARCH.md mục 5 trên PR #19).

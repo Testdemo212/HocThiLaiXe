@@ -49,22 +49,27 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final panel = Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: opacity),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: GlassColors.glassBorder, width: 1.5),
+      ),
+      child: child,
+    );
     return Container(
       margin: margin,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-          child: Container(
-            padding: padding,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: opacity),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: GlassColors.glassBorder, width: 1.5),
-            ),
-            child: child,
-          ),
-        ),
+        // A backdrop filter forces an extra offscreen pass on every frame, even
+        // at sigma 0, so it is skipped when no blur is wanted (long lists).
+        child: blur > 0
+            ? BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+                child: panel,
+              )
+            : panel,
       ),
     );
   }
