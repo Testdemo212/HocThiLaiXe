@@ -29,7 +29,10 @@ Cần luật sư tư vấn trước khi phát hành thương mại.
 ## 3. Điểm còn chưa chắc chắn
 - **Quy tắc câu điểm liệt từ 01/03/2027:** các nguồn đang mâu thuẫn về việc TT 108/2026 có giữ nguyên quy tắc "sai câu
   điểm liệt là không đạt" hay không. App hiện luôn áp dụng quy tắc này. Cần đối chiếu văn bản chính thức rồi mới cập nhật.
-- Việc đề thi thật chọn ngẫu nhiên hay phân bổ theo chương chưa có quy định chính thức mà app dựa vào.
+- **Đề thật chia theo nhóm câu hỏi** (Công văn 2262/CSGT-P5 Mục II, ví dụ hạng B 30 câu = 8 quy tắc + 1 điểm liệt + 1 văn hóa
+  + 1 kỹ thuật + 1 cấu tạo + 9 báo hiệu + 9 sa hình) và có **đúng một** câu điểm liệt. Đề ngẫu nhiên của app hiện rút tự do từ
+  600 câu và có thể có nhiều hơn một câu điểm liệt. Chi tiết và đề xuất: [`EXTERNAL_RESEARCH.md`](EXTERNAL_RESEARCH.md) mục 5.
+- Công văn 2262 không nêu điểm đạt; nguồn của các mức điểm đạt trong app cần được đối chiếu lại với thông tư tương ứng.
 
 ## 4. Nguyên tắc bất biến
 - Không tự ý sửa nội dung 600 câu hỏi chuẩn (câu hỏi, thứ tự phương án, đáp án).
