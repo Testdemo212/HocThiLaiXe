@@ -134,17 +134,32 @@ class ExamBuilder {
       final picked = _pickByBlueprint(bank, blueprint, random, lastSeen);
       if (picked != null) return picked;
     }
-    final pool = _byRecency([...bank.questions]..shuffle(random), lastSeen);
-    final count = min(config.questionCount, pool.length);
-    final picked = pool.take(count).toList();
+    return _pickFree(bank, config, random, lastSeen);
+  }
+
+  /// No verified group structure: [config.questionCount] questions drawn at
+  /// random from the whole bank. Công văn 2262 still applies to the bank: every
+  /// exam holds exactly one question of the 60 critical ones, so with an
+  /// official critical list the exam is one critical question plus the rest
+  /// from the other 540. Without a list it is a plain random draw.
+  static List<BankQuestion> _pickFree(
+    OfflineBank bank,
+    PracticeExamConfig config,
+    Random random,
+    int? Function(int number)? lastSeen,
+  ) {
     final criticals = bank.criticalQuestions;
-    if (criticals.isNotEmpty && !picked.any((q) => bank.isCritical(q.number))) {
-      final extra = lastSeen == null
-          ? criticals[random.nextInt(criticals.length)]
-          : _byRecency([...criticals]..shuffle(random), lastSeen).first;
-      picked[random.nextInt(picked.length)] = extra;
+    if (criticals.isEmpty) {
+      final pool = _byRecency([...bank.questions]..shuffle(random), lastSeen);
+      return pool.take(min(config.questionCount, pool.length)).toList();
     }
-    return picked;
+    final critical = _byRecency([...criticals]..shuffle(random), lastSeen).first;
+    final others = _byRecency(
+      [for (final q in bank.questions) if (!bank.isCritical(q.number)) q]..shuffle(random),
+      lastSeen,
+    );
+    final rest = others.take(min(config.questionCount - 1, others.length));
+    return [critical, ...rest]..shuffle(random);
   }
 
   /// Pools of a blueprint: the critical list, then each chapter without its

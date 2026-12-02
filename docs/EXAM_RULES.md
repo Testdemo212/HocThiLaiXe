@@ -2,16 +2,15 @@
 
 Tài liệu này ghi lại số câu, thời gian, điểm đạt và cách ghép đề. Mọi con số đều lấy từ văn bản chính thức. **Không sửa các con số này**: các test trong `test/features/practice/exam_rules_test.dart` sẽ báo lỗi nếu bị đổi.
 
-## 1. Số câu, thời gian, điểm đạt
+## 0. Căn cứ pháp lý (nguồn chính thức, không dùng repo GitHub)
 
-| Hạng | Đến hết 28/02/2027 (Công văn 2262/CSGT-P5) | Từ 01/03/2027 (Thông tư 108/2026/TT-BCA, Phụ lục III) |
-|---|---|---|
-| B | 30 câu · 20 phút · đạt 27 | 50 câu · 33 phút · đạt 45 |
-| C1 | 35 câu · 22 phút · đạt 32 | 60 câu · 40 phút · đạt 54 |
-| C | 40 câu · 24 phút · đạt 36 | 70 câu · 47 phút · đạt 63 |
-| D1, D2, D | 45 câu · 26 phút · đạt 41 | 80 câu · 53 phút · đạt 72 |
+Repo GitHub chỉ được tham khảo về cấu trúc mã nguồn. Số liệu thi lấy từ văn bản:
 
-Ứng dụng tự chuyển cơ cấu theo ngày (`PracticeExamConfig.forLicenseOn`). Điểm đạt cột trái 27/32/36/41 chưa được đối chiếu lại với văn bản gốc trong đợt này; số câu và thời gian cột trái khớp Công văn 2262.
+- **Công văn 2262/CSGT-P5 ngày 07/5/2025 (Cục CSGT)**: bộ 600 câu, 60 câu điểm liệt (Phụ lục III), cơ cấu nhóm câu của đề 30/35/40/45. Ghi chú của Công văn: *mỗi đề sát hạch có một câu hỏi về xử lý tình huống mất an toàn giao thông nghiêm trọng; chọn sai câu này là điểm liệt, bài thi lý thuyết không đạt*. Phụ lục I (250 câu, 20 điểm liệt) dành cho hạng A1/A và Phụ lục II (300 câu, 30 điểm liệt) cho hạng B1. Hai bộ này nằm ngoài phạm vi ứng dụng (hạng B, C1, C, D1, D2, D).
+- **Thông tư 12/2025/TT-BCA** (còn hiệu lực với lý thuyết đến hết 28/02/2027): đề 30/35/40/45 câu, đạt 27/32/36/41, trong đó có 01 câu tính là điểm liệt.
+- **Thông tư 108/2026/TT-BCA, Phụ lục III Mục A** (áp dụng từ 01/03/2027): đề 50/60/70/80 câu, 33/40/47/53 phút, đạt tối thiểu 45/54/63/72. Văn bản này không nêu lại số câu từng nhóm hay danh sách điểm liệt; bộ câu hỏi do Cục CSGT ban hành (Điều 36). Báo chí tóm tắt rằng ngoài số câu đúng tối thiểu, thí sinh còn phải đáp ứng điều kiện về câu hỏi tình huống mất an toàn giao thông nghiêm trọng, nên quy tắc "đúng 1 câu điểm liệt mỗi đề" của bộ 600 câu tiếp tục áp dụng.
+
+Danh sách 60 câu điểm liệt trong `assets/questions/critical.json` đã đối chiếu từng số với Phụ lục III Công văn 2262 (giống hệt, cùng thứ tự).
 
 ## 2. Cơ cấu nhóm câu (chỉ áp dụng đến hết 28/02/2027)
 
@@ -34,9 +33,9 @@ Cách ghép trong code (`ExamBlueprint`, `ExamBuilder`):
 - Sai hoặc bỏ trống câu điểm liệt là không đạt, dù đủ điểm.
 - Nếu máy không có danh sách điểm liệt, một suất điểm liệt được chuyển sang chương 1 (47 trong 60 câu điểm liệt nằm ở chương 1).
 
-### Từ 01/03/2027: chưa có cơ cấu nhóm được xác minh
+### Từ 01/03/2027
 
-Thông tư 108/2026 tăng lên 50/60/70/80 câu, nhưng các nguồn đã tra không nêu số câu từng nhóm hay quy tắc câu điểm liệt cho đề mới. **Không tự suy ra.** Hiện đề mới rút ngẫu nhiên tự do trong 600 câu và luôn có ít nhất 1 câu điểm liệt. Khi có văn bản hướng dẫn, chỉ cần thêm bảng vào `ExamBlueprint` (hàm `forConfig` hiện trả về null cho giai đoạn này) rồi thêm test.
+Thông tư 108/2026 không nêu số câu từng nhóm cho đề 50/60/70/80, nên **không có bảng nhóm để áp dụng và ứng dụng không tự suy ra**. Đề mới gồm đúng **1 câu điểm liệt** (quy tắc của bộ 600 câu) cộng các câu còn lại rút ngẫu nhiên từ 540 câu không phải điểm liệt, đúng tinh thần "chọn ngẫu nhiên trong bộ 600 câu". Khi Cục CSGT công bố cơ cấu nhóm cho đề mới, thêm bảng vào `ExamBlueprint` (hàm `forConfig` hiện trả về null cho giai đoạn này) rồi thêm test.
 
 ## 3. Đề ngẫu nhiên, không lặp
 

@@ -138,14 +138,25 @@ void main() {
       expect(criticals.length, ExamBuilder.setCount);
     });
 
-    test('exams of the 01/03/2027 structure still have the right size and a critical question', () {
+    test('exams of the 01/03/2027 structure have the right size and exactly 1 critical question', () {
+      // Công văn 2262 (bộ 600 câu): "mỗi đề sát hạch có một câu hỏi về xử lý
+      // tình huống mất an toàn giao thông nghiêm trọng". Thông tư 108/2026
+      // only changes the counts, so the one-critical rule carries over.
       final bank = officialBank();
+      final rng = Random(3);
       for (final code in licenses) {
         final config = PracticeExamConfig.forLicenseOn(code, newDay)!;
-        final exam = ExamBuilder.random(bank, config, random: Random(3));
-        expect(exam.length, config.questionCount, reason: code);
-        expect({for (final q in exam) q.number}.length, config.questionCount, reason: code);
-        expect(exam.any((q) => bank.isCritical(q.number)), isTrue, reason: code);
+        for (var i = 0; i < 40; i++) {
+          final exam = ExamBuilder.random(bank, config, random: rng);
+          expect(exam.length, config.questionCount, reason: code);
+          expect({for (final q in exam) q.number}.length, config.questionCount, reason: code);
+          expect(exam.where((q) => bank.isCritical(q.number)).length, 1, reason: '$code đề $i');
+        }
+        for (var set = 1; set <= ExamBuilder.setCount; set++) {
+          final exam = ExamBuilder.fixedSet(bank, config, set);
+          expect(exam.length, config.questionCount, reason: '$code bộ $set');
+          expect(exam.where((q) => bank.isCritical(q.number)).length, 1, reason: '$code bộ $set');
+        }
       }
     });
   });
@@ -221,6 +232,7 @@ void main() {
     test('the room exam follows the 01/03/2027 structure after that day', () {
       final exam = const RoomSession(roomId: 'room-z', leaderLicense: 'D').questions(bank, newDay)!;
       expect(exam.length, 80);
+      expect(exam.where((q) => bank.isCritical(q.number)).length, 1);
     });
   });
 }
