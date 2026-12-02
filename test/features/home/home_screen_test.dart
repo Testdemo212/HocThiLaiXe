@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hocthilaixe_app/data/offline_bank.dart';
 import 'package:hocthilaixe_app/features/home/screens/home_screen.dart';
 import 'package:hocthilaixe_app/features/practice/data/study_store.dart';
+import 'package:hocthilaixe_app/features/study_rooms/data/room_access.dart';
 import 'package:hocthilaixe_app/features/study_rooms/data/room_quota.dart';
 import 'package:hocthilaixe_app/features/study_rooms/screens/study_rooms_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -84,13 +85,16 @@ void main() {
     expect(tester.takeException(), isNull);
 
     SharedPreferences.setMockInitialValues({});
-    final quota = RoomQuota.forTest(await SharedPreferences.getInstance());
+    final prefs = await SharedPreferences.getInstance();
+    final quota = RoomQuota.forTest(prefs);
+    final access = RoomAccess.forTest(prefs);
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: StudyRoomsScreen(
           bank: tinyBank(),
           store: store,
           quota: quota,
+          access: access,
           now: DateTime(2026, 12, 2),
         ),
       ),

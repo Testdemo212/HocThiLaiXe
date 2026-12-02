@@ -4,6 +4,10 @@ import 'package:flutter/foundation.dart';
 
 import '../../practice/models/practice_exam_config.dart';
 
+/// Label stored in the exam history for games played in a room, so they can be
+/// told apart from practice exams ("Đề ngẫu nhiên", "Bộ đề N").
+const roomExamLabel = 'Phòng thi đua';
+
 /// Rules of a practice room. The exam structure is never hard-coded here: it
 /// comes from [PracticeExamConfig], which switches by date (old structure until
 /// 28/02/2027, Thông tư 108/2026/TT-BCA from 01/03/2027).

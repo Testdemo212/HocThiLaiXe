@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hocthilaixe_app/data/offline_bank.dart';
 import 'package:hocthilaixe_app/features/practice/data/study_store.dart';
 import 'package:hocthilaixe_app/features/practice/models/practice_exam_config.dart';
+import 'package:hocthilaixe_app/features/study_rooms/data/room_access.dart';
 import 'package:hocthilaixe_app/features/study_rooms/data/room_quota.dart';
 import 'package:hocthilaixe_app/features/study_rooms/logic/room_logic.dart';
 import 'package:hocthilaixe_app/features/study_rooms/screens/study_rooms_screen.dart';
@@ -25,6 +26,25 @@ Future<RoomQuota> freshQuota([Map<String, Object> initial = const {}]) async {
   SharedPreferences.setMockInitialValues(initial);
   return RoomQuota.forTest(await SharedPreferences.getInstance());
 }
+
+Future<RoomAccess> freshAccess([Map<String, Object> initial = const {}]) async {
+  SharedPreferences.setMockInitialValues(initial);
+  return RoomAccess.forTest(await SharedPreferences.getInstance());
+}
+
+ExamRecord rec(String label, DateTime at, {int correct = 28, String license = 'B', bool critical = false}) =>
+    ExamRecord(
+      at: at,
+      license: license,
+      label: label,
+      total: 30,
+      correct: correct,
+      passScore: 27,
+      failedCritical: critical,
+      timedOut: false,
+      seconds: 600,
+      wrongNumbers: const [],
+    );
 
 void main() {
   group('RoomRules', () {
@@ -125,6 +145,50 @@ void main() {
     });
   });
 
+  group('RoomAccess', () {
+    final lockAt = DateTime(2026, 12, 2, 10);
+
+    test('starts open and remembers a lock across a restart', () async {
+      final access = await freshAccess();
+      expect(access.lock, isNull);
+      expect(access.activeLock(const []), isNull);
+      await access.lockAt(lockAt, 'B');
+      final reopened = RoomAccess.forTest(await SharedPreferences.getInstance());
+      expect(reopened.lock!.license, 'B');
+      expect(reopened.lock!.at, lockAt);
+      expect(reopened.activeLock(const []), isNotNull);
+    });
+
+    test('only a passed practice exam of the locked class after the lock lifts it', () async {
+      final access = await freshAccess();
+      await access.lockAt(lockAt, 'B');
+      final later = lockAt.add(const Duration(hours: 1));
+
+      // Not enough: a room game, another class, a fail, a critical miss, or an older pass.
+      expect(access.activeLock([rec(roomExamLabel, later)]), isNotNull);
+      expect(access.activeLock([rec('Đề ngẫu nhiên', later, license: 'C1')]), isNotNull);
+      expect(access.activeLock([rec('Đề ngẫu nhiên', later, correct: 26)]), isNotNull);
+      expect(access.activeLock([rec('Đề ngẫu nhiên', later, critical: true)]), isNotNull);
+      expect(
+        access.activeLock([rec('Đề ngẫu nhiên', lockAt.subtract(const Duration(hours: 1)))]),
+        isNotNull,
+      );
+
+      // Enough: a random exam or a fixed set, passed after the lock.
+      expect(access.activeLock([rec('Đề ngẫu nhiên', later)]), isNull);
+      expect(access.activeLock([rec('Bộ đề 3', later, correct: 27)]), isNull);
+    });
+
+    test('a new low score locks again even after an earlier unlock', () async {
+      final access = await freshAccess();
+      await access.lockAt(lockAt, 'B');
+      final pass = rec('Đề ngẫu nhiên', lockAt.add(const Duration(hours: 1)));
+      expect(access.activeLock([pass]), isNull);
+      await access.lockAt(lockAt.add(const Duration(hours: 2)), 'B');
+      expect(access.activeLock([pass]), isNotNull);
+    });
+  });
+
   group('StudyRoomsScreen', () {
     Future<StudyStore> freshStore() async {
       SharedPreferences.setMockInitialValues({});
@@ -134,12 +198,14 @@ void main() {
     testWidgets('shows the rules of the day and the remaining games', (tester) async {
       final store = await freshStore();
       final quota = await freshQuota();
+      final access = await freshAccess();
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
           body: StudyRoomsScreen(
             bank: tinyBank(),
             store: store,
             quota: quota,
+            access: access,
             now: DateTime(2026, 12, 2),
           ),
         ),
@@ -159,12 +225,14 @@ void main() {
     testWidgets('disables the button when no games are left today', (tester) async {
       final store = await freshStore();
       final quota = await freshQuota({'room_quota_date': '2026-12-02', 'room_quota_used': 5});
+      final access = await freshAccess();
       await tester.pumpWidget(MaterialApp(
         home: Scaffold(
           body: StudyRoomsScreen(
             bank: tinyBank(),
             store: store,
             quota: quota,
+            access: access,
             now: DateTime(2026, 12, 2),
           ),
         ),
@@ -175,6 +243,63 @@ void main() {
       final button = tester.widget<ButtonStyleButton>(find.byWidgetPredicate((w) => w is FilledButton));
       expect(button.onPressed, isNull);
       expect(find.text('Hết lượt hôm nay'), findsOneWidget);
+    });
+    testWidgets('a locked room explains how to reopen and offers a practice exam', (tester) async {
+      final store = await freshStore();
+      final quota = await freshQuota();
+      final access = await freshAccess({
+        'room_lock_at': DateTime(2026, 12, 2, 8).millisecondsSinceEpoch,
+        'room_lock_license': 'B',
+      });
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: StudyRoomsScreen(
+            bank: tinyBank(),
+            store: store,
+            quota: quota,
+            access: access,
+            now: DateTime(2026, 12, 2, 12),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('phòng bị khóa. Làm một bài thi thử hạng B đạt'), findsOneWidget);
+      expect(find.text('Phòng đang khóa'), findsOneWidget);
+      final button = tester.widget<ButtonStyleButton>(
+        find.byWidgetPredicate((w) => w is FilledButton),
+      );
+      expect(button.onPressed, isNull);
+      expect(find.text('Thi thử hạng B để mở khóa'), findsOneWidget);
+    });
+
+    testWidgets('a passed practice exam after the lock reopens the room', (tester) async {
+      final store = await freshStore();
+      store.addExam(rec('Đề ngẫu nhiên', DateTime(2026, 12, 2, 9)));
+      final quota = await freshQuota();
+      final access = await freshAccess({
+        'room_lock_at': DateTime(2026, 12, 2, 8).millisecondsSinceEpoch,
+        'room_lock_license': 'B',
+      });
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: StudyRoomsScreen(
+            bank: tinyBank(),
+            store: store,
+            quota: quota,
+            access: access,
+            now: DateTime(2026, 12, 2, 12),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Phòng đang khóa'), findsNothing);
+      expect(find.text('Tạo phòng thi'), findsOneWidget);
+      final button = tester.widget<ButtonStyleButton>(
+        find.byWidgetPredicate((w) => w is FilledButton),
+      );
+      expect(button.onPressed, isNotNull);
     });
   });
 }

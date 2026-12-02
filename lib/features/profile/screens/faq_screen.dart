@@ -48,6 +48,13 @@ class FaqAndTermsScreen extends StatelessWidget {
               'máy và chỉ tính khi bạn nộp bài; xóa dữ liệu ứng dụng sẽ đặt lại số lượt. '
               'Phòng nhiều người thật cần máy chủ nên chưa có.',
     ),
+    (
+      question: 'Vì sao phòng thi đua bị khóa?',
+      answer:
+          'Phòng thi dùng đúng số câu và cách chấm như thi thật. Nếu một lượt thi trong phòng đạt dưới 50% số câu, '
+              'phòng sẽ khóa. Làm một bài thi thử cùng hạng ở Trang chủ hoặc Ôn luyện và đạt (đủ điểm, không sai câu '
+              'điểm liệt) để mở lại.',
+    ),
   ];
 
   static const disclaimerPoints = <String>[
