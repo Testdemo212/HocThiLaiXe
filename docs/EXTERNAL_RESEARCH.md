@@ -79,9 +79,10 @@ Câu điểm liệt: 60 câu, **mỗi đề có một câu**; sai thì không đ
 1. `ExamBuilder` rút ngẫu nhiên từ cả 600 câu, **không theo hạn mức từng nhóm** ở bảng trên. Đề thật luôn có đủ các nhóm.
 2. App bảo đảm **ít nhất một** câu điểm liệt nhưng không giới hạn số lượng. Vì 60/600 là 10%, đề B 30 câu trung bình có khoảng 3 câu
    điểm liệt, trong khi đề thật có đúng 1. Bài thi thử của app khắt khe hơn thật.
-3. Công văn **không nêu điểm đạt**. Các mức 27/30, 32/35, 36/40, 41/45 trong app đến từ nguồn khác mà đợt này chưa đối chiếu lại.
-   Với cấu trúc từ 01/03/2027 (50, 60, 70, 80 câu), tôi chỉ xác nhận được số câu và thời gian từ bài của Thư viện Pháp luật
-   dẫn Thông tư 108/2026/TT-BCA, và điểm đạt hạng B là 45/50 từ báo Lâm Đồng; điểm đạt C1, C, D chưa có nguồn đọc trực tiếp.
+3. Công văn **không nêu điểm đạt**. Với cấu trúc từ 01/03/2027, **ảnh chụp văn bản quy định sát hạch do chủ dự án gửi
+   (2026-12-02) xác nhận cả 4 nhóm**: B 50 câu/33 phút/đạt 45, C1 60/40/54, C 70/47/63, D1-D2-D 80/53/72, mỗi câu 1 điểm
+   (khớp `PracticeExamConfig.supported`; ảnh không hiện tên văn bản). Mức đạt đến hết 28/02/2027 (27, 32, 36, 41 trong app)
+   vẫn **chưa được đối chiếu lại** với văn bản.
 4. Chưa tìm thấy bảng **hạn mức theo nhóm cho đề 50/60/70/80 câu** từ 01/03/2027 trong Thông tư 108/2026. Nếu sửa mục 1 cho đề
    cũ mà để đề mới rút tự do thì không nhất quán; cần đọc phụ lục của thông tư trước.
 5. Thông tư 108/2026 bỏ bài thi mô phỏng và nêu hướng điều chỉnh nội dung câu hỏi để hạn chế "học mẹo, thi mẹo". App không có
