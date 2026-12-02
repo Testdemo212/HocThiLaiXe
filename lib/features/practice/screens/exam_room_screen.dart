@@ -100,6 +100,7 @@ class _ExamRoomScreenState extends State<ExamRoomScreen> {
         seconds: used.inSeconds,
         wrongNumbers: [...grade.wrong, ...grade.unanswered],
         setNumber: widget.setNumber,
+        signature: ExamBuilder.signature([for (final q in widget.questions) q.number]),
       ),
     );
     setState(() {

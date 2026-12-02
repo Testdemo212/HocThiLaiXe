@@ -1,0 +1,35 @@
+# Bảo vệ khi build APK cài trên máy khách
+
+Không có cách nào giấu hoàn toàn mã trên máy người dùng. Các bước dưới đây làm cho việc đọc ngược khó hơn và ngăn lộ bí mật. Phần quyết định thật sự phải nằm ở máy chủ.
+
+## Đã làm
+
+| Việc | Ở đâu | Tác dụng |
+|---|---|---|
+| Làm rối mã Dart | `flutter build apk --release --obfuscate --split-debug-info=build/symbols` trong cả hai workflow | Tên lớp, hàm không còn đọc được trong bản dịch |
+| R8 thu gọn, đổi tên, bỏ tài nguyên thừa | `android/app/build.gradle` (`minifyEnabled`, `shrinkResources`), `android/app/proguard-rules.pro` | Làm rối phần Java/Kotlin, APK nhỏ hơn |
+| Tắt sao lưu | `android:allowBackup="false"` | Không thể lấy dữ liệu ứng dụng qua `adb backup` |
+| Chặn HTTP không mã hóa | `android:usesCleartextTraffic="false"` | Chỉ cho phép HTTPS |
+| Khóa ký thật | `android/key.properties` (không commit) | Có file thì ký bằng khóa thật, không có thì dùng khóa debug |
+| Không để bí mật trong repo | `.gitignore`, test quét `sb_secret_`, `service_role`, khóa riêng | CI báo lỗi nếu lộ |
+
+Test canh giữ: `test/security/build_hardening_test.dart`.
+
+`key.properties` mẫu:
+
+```
+storeFile=/đường/dẫn/upload-keystore.jks
+storePassword=...
+keyAlias=upload
+keyPassword=...
+```
+
+Tệp ký ứng dụng và file symbols (`build/symbols`) giữ riêng. Không đưa lên repo công khai: symbols dùng để đọc lại stack trace đã làm rối nên không nên phát tán.
+
+## Giới hạn cần biết
+
+- Làm rối chỉ làm khó chứ không ngăn được người quyết tâm. Logic chạy trên máy luôn có thể bị xem.
+- Bộ 600 câu và đáp án nằm trong `assets/questions/` ở dạng văn bản và có thể trích ra. Đây là bộ câu hỏi công khai của Bộ Công an nên không coi là bí mật.
+- Khóa `SUPABASE_ANON_KEY` nằm trong APK theo thiết kế (khóa công khai). Dữ liệu được bảo vệ bằng row level security và logic chấm điểm phía máy chủ, không bằng việc giấu khóa này. **Khóa `sb_secret_…` đã lộ trước đó cần được thay mới trong Supabase** (việc của chủ dự án).
+- Phòng thi online: máy chủ chọn bộ câu hỏi, không gửi đáp án xuống máy và tự chấm điểm. Không chuyển việc chấm điểm xuống ứng dụng.
+- `applicationId` vẫn là `com.example.hocthilaixe_app`. Cần đổi trước khi lên Google Play, kèm khóa ký thật. Đổi sau khi đã phát hành sẽ coi là ứng dụng khác.

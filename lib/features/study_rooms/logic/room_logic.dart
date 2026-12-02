@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../data/offline_bank.dart';
+import '../../practice/logic/exam_builder.dart';
 import '../../practice/models/practice_exam_config.dart';
 
 /// Label stored in the exam history for "Thi đua một mình", so these exams can
@@ -29,4 +31,51 @@ class RoomRules {
   int get halfThreshold => (config.questionCount / 2).ceil();
 
   bool isBelowHalf(int correct) => correct < halfThreshold;
+}
+
+/// One exam room: everybody in it takes the SAME exam, chosen by the room
+/// leader's licence ("Trưởng phòng chọn bộ đề tương ứng bằng cấp đang học").
+///
+/// The exam is derived from [roomId], the leader's licence and the [round], so
+/// every device builds identical questions and two rounds of one room never
+/// repeat the same exam. Members' own licence setting is ignored. The server
+/// stays the authority for online rooms (docs/ONLINE_EXAM_DESIGN.md); this is
+/// the shared, testable rule it and the app both follow.
+@immutable
+class RoomSession {
+  const RoomSession({required this.roomId, required this.leaderLicense, this.round = 1})
+      : assert(round >= 1 && round <= maxRounds);
+
+  /// Rounds a room can play per day (docs/ONLINE_EXAM_DESIGN.md).
+  static const maxRounds = 5;
+
+  final String roomId;
+
+  /// Licence the leader is studying, e.g. 'B' or 'D'.
+  final String leaderLicense;
+  final int round;
+
+  RoomRules? rules(DateTime now) => RoomRules.forLicenseOn(leaderLicense, now);
+
+  /// The exam of [round], or null for an unknown licence. Earlier rounds are
+  /// rebuilt first so this round avoids their questions and their exams.
+  List<BankQuestion>? questions(OfflineBank bank, DateTime now) {
+    final config = rules(now)?.config;
+    if (config == null) return null;
+    final usedQuestions = <int>{};
+    final usedExams = <String>{};
+    late List<BankQuestion> exam;
+    for (var r = 1; r <= round; r++) {
+      exam = ExamBuilder.seeded(
+        bank,
+        config,
+        '$roomId|${config.licenseCode}|$r',
+        exclude: usedQuestions,
+        avoid: usedExams,
+      );
+      usedQuestions.addAll(exam.map((q) => q.number));
+      usedExams.add(ExamBuilder.signature(exam.map((q) => q.number)));
+    }
+    return exam;
+  }
 }

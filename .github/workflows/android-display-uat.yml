@@ -49,6 +49,8 @@ jobs:
       - name: Build release APK for display UAT
         run: >-
           flutter build apk --release
+          --obfuscate
+          --split-debug-info=build/symbols
           --dart-define=SUPABASE_URL=https://baohtubxbxfkkixfnhss.supabase.co
           --dart-define=SUPABASE_ANON_KEY=sb_publishable_4wZs4cSmntqLYoHto5lxzw_DPYV2XHt
 
