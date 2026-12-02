@@ -3,11 +3,13 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/brand.dart';
 import 'core/theme/glass_theme.dart';
 import 'features/home/screens/home_screen.dart';
 import 'features/practice/data/study_store.dart';
 import 'features/practice/screens/practice_hub_screen.dart';
 import 'features/profile/screens/profile_screen.dart';
+import 'features/utilities/screens/utilities_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,7 +32,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'HocThiLaiXe.app',
+      title: Brand.fullName,
       debugShowCheckedModeBanner: false,
       theme: GlassTheme.darkTheme,
       home: const MainShell(),
@@ -49,12 +51,10 @@ class _MainShellState extends State<MainShell> {
   int _index = 0;
 
   late final List<Widget> _screens = <Widget>[
-    HomeScreen(
-      onOpenPractice: () => _selectDestination(1),
-      onOpenPersonal: () => _selectDestination(2),
-    ),
+    const HomeScreen(),
     const PracticeHubScreen(),
     const ProfileScreen(),
+    const UtilitiesScreen(),
   ];
 
   void _selectDestination(int index) {
@@ -81,6 +81,7 @@ class _MainShellState extends State<MainShell> {
                 NavigationDestination(icon: Icon(Icons.home_rounded), label: 'Trang chủ'),
                 NavigationDestination(icon: Icon(Icons.edit_note_rounded), label: 'Ôn luyện'),
                 NavigationDestination(icon: Icon(Icons.person_rounded), label: 'Cá nhân'),
+                NavigationDestination(icon: Icon(Icons.apps_rounded), label: 'Tiện ích'),
               ],
             ),
           ),

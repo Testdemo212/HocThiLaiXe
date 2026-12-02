@@ -39,6 +39,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('HocThiLaiXe.app'), findsOneWidget);
+    expect(find.textContaining('Version 1'), findsOneWidget);
+    // Entries that only duplicated the bottom tabs are gone.
+    expect(find.text('Tất cả chế độ ôn luyện'), findsNothing);
+    expect(find.text('Thi đua một mình'), findsNothing);
+    expect(find.byTooltip('Lịch sử điểm thi'), findsNothing);
     expect(find.text('Thi thử ngay'), findsOneWidget);
     expect(find.text('30 câu · 20 phút · đạt 27'), findsOneWidget);
     expect(find.textContaining('Supabase'), findsNothing);

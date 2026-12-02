@@ -1,33 +1,25 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/brand.dart';
 import '../../../core/theme/glass_theme.dart';
+import '../../../core/widgets/common.dart';
 import '../../../data/offline_bank.dart';
 import '../../practice/data/study_store.dart';
 import '../../practice/logic/exam_builder.dart';
 import '../../practice/models/practice_exam_config.dart';
 import '../../practice/screens/chapter_picker_screen.dart';
-import '../../practice/screens/exam_history_screen.dart';
 import '../../practice/screens/exam_launcher.dart';
 import '../../practice/screens/exam_set_picker_screen.dart';
-import '../../practice/screens/practice_hub_screen.dart' show ExamNote;
 
 /// Tab 1, "Trang chủ": pick a licence class, see progress, start a mock exam
 /// and jump into the most used study modes. Works fully offline.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
-    this.onOpenPractice,
-    this.onOpenPersonal,
     this.bank,
     this.store,
     this.now,
   });
-
-  /// Switches to the "Ôn luyện" tab (all study modes).
-  final VoidCallback? onOpenPractice;
-
-  /// Switches to the "Cá nhân" tab (solo competition exam, saved lessons).
-  final VoidCallback? onOpenPersonal;
 
   /// Injectable for tests; default to the bundled bank and the shared store.
   final OfflineBank? bank;
@@ -70,8 +62,6 @@ class HomeScreen extends StatelessWidget {
             bank: data.$1,
             store: data.$2,
             now: now,
-            onOpenPractice: onOpenPractice,
-            onOpenPersonal: onOpenPersonal,
           );
         },
       ),
@@ -83,15 +73,11 @@ class _HomeBody extends StatelessWidget {
   const _HomeBody({
     required this.bank,
     required this.store,
-    required this.onOpenPractice,
-    required this.onOpenPersonal,
     this.now,
   });
 
   final OfflineBank bank;
   final StudyStore store;
-  final VoidCallback? onOpenPractice;
-  final VoidCallback? onOpenPersonal;
   final DateTime? now;
 
   void _push(BuildContext context, Widget screen) {
@@ -112,9 +98,7 @@ class _HomeBody extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            _Header(
-              onHistory: () => _push(context, ExamHistoryScreen(store: store)),
-            ),
+            const _Header(),
             const SizedBox(height: 14),
             _LicenseChips(
               selected: store.license,
@@ -163,7 +147,7 @@ class _HomeBody extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            const _SectionTitle('Học nhanh'),
+            const SectionTitle('Học nhanh'),
             const SizedBox(height: 10),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,64 +177,16 @@ class _HomeBody extends StatelessWidget {
                   },
                 ),
                 _QuickAction(
-                  icon: Icons.person_search_rounded,
-                  label: 'Câu hay sai',
-                  color: const Color(0xFF84CC16),
-                  onTap: () => openStudySession(
+                  icon: Icons.fact_check_rounded,
+                  label: 'Thi theo bộ đề',
+                  color: const Color(0xFFEF4444),
+                  onTap: () => _push(
                     context,
-                    bank: bank,
-                    store: store,
-                    title: 'Câu bạn hay sai',
-                    numbers: store.wrongNow(),
-                    emptyMessage: 'Bạn chưa có câu nào đang sai. Hãy làm thêm vài câu nhé.',
-                  ),
-                ),
-                _QuickAction(
-                  icon: Icons.bookmark_rounded,
-                  label: 'Câu đã lưu',
-                  color: const Color(0xFFA855F7),
-                  onTap: () => openStudySession(
-                    context,
-                    bank: bank,
-                    store: store,
-                    title: 'Câu đã lưu',
-                    numbers: store.bookmarks(),
-                    emptyMessage: 'Chưa có câu nào được lưu. Bấm biểu tượng đánh dấu khi làm bài.',
+                    ExamSetPickerScreen(bank: bank, store: store, config: config),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 20),
-            const _SectionTitle('Thi thử'),
-            const SizedBox(height: 10),
-            _WideAction(
-              icon: Icons.fact_check_rounded,
-              color: const Color(0xFFEF4444),
-              title: 'Thi theo bộ đề',
-              hint: '${ExamBuilder.setCount} bộ đề cố định, mỗi bộ ${config.questionCount} câu',
-              onTap: () => _push(
-                context,
-                ExamSetPickerScreen(bank: bank, store: store, config: config),
-              ),
-            ),
-            const SizedBox(height: 10),
-            _WideAction(
-              icon: Icons.emoji_events_rounded,
-              color: GlassColors.warning,
-              title: 'Thi đua một mình',
-              hint: 'Chấm theo luật phòng thi, luyện trước khi thi cùng bạn bè',
-              onTap: onOpenPersonal,
-            ),
-            const SizedBox(height: 10),
-            _WideAction(
-              icon: Icons.dashboard_customize_rounded,
-              color: GlassColors.primary,
-              title: 'Tất cả chế độ ôn luyện',
-              hint: '8 chế độ: ngẫu nhiên, theo chương, top 50 cần chú ý…',
-              onTap: onOpenPractice,
-            ),
-            const SizedBox(height: 18),
-            ExamNote(license: store.license, now: today),
           ],
         );
       },
@@ -259,8 +195,7 @@ class _HomeBody extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.onHistory});
-  final VoidCallback onHistory;
+  const _Header();
 
   @override
   Widget build(BuildContext context) {
@@ -284,25 +219,24 @@ class _Header extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'HocThiLaiXe.app',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+              // Scales down instead of truncating so the brand is always complete.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  Brand.name,
+                  maxLines: 1,
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                ),
               ),
               Text(
-                'Ôn thi GPLX ô tô · Bộ 600 câu 2025',
-                maxLines: 1,
+                '${Brand.version} · ${Brand.tagline}',
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: GlassColors.neutral, fontSize: 12.5),
               ),
             ],
           ),
-        ),
-        IconButton(
-          tooltip: 'Lịch sử điểm thi',
-          icon: const Icon(Icons.history_rounded),
-          onPressed: onHistory,
         ),
       ],
     );
@@ -543,16 +477,6 @@ class _Banner extends StatelessWidget {
   }
 }
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(text, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800));
-  }
-}
-
 class _QuickAction extends StatelessWidget {
   const _QuickAction({
     required this.icon,
@@ -594,76 +518,6 @@ class _QuickAction extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _WideAction extends StatelessWidget {
-  const _WideAction({
-    required this.icon,
-    required this.color,
-    required this.title,
-    required this.hint,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final Color color;
-  final String title;
-  final String hint;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.07),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: color.withValues(alpha: 0.5)),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(icon, color: color),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      hint,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: GlassColors.neutral, fontSize: 12),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right_rounded),
             ],
           ),
         ),

@@ -1,5 +1,5 @@
 name: hocthilaixe_app
-description: HocThiLaiXe.app
+description: HocThiLaiXe.app (Version 1)
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -12,6 +12,9 @@ dependencies:
   supabase_flutter: ^2.6.0
   google_fonts: ^6.2.1
   shared_preferences: ^2.3.2
+  http: ^1.2.2
+  url_launcher: ^6.3.1
+  xml: ^6.5.0
 
 dev_dependencies:
   flutter_test:
