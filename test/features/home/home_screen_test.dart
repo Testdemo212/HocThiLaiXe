@@ -97,6 +97,10 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    // The list is lazy: scroll to the bottom card on a short screen.
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     expect(find.text('Sắp ra mắt'), findsOneWidget);
   });
 }

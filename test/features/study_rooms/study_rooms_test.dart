@@ -172,7 +172,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Lượt hôm nay: 0/5'), findsOneWidget);
-      final button = tester.widget<ButtonStyleButton>(find.byType(FilledButton));
+      final button = tester.widget<ButtonStyleButton>(find.byWidgetPredicate((w) => w is FilledButton));
       expect(button.onPressed, isNull);
       expect(find.text('Hết lượt hôm nay'), findsOneWidget);
     });
