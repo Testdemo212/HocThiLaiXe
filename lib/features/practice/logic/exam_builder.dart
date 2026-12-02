@@ -36,12 +36,18 @@ class ExamBuilder {
 
   /// A random exam of [config.questionCount] questions. If an official
   /// critical list is bundled, at least one critical question is included.
+  ///
+  /// When [lastSeen] is given (question number -> time last answered, or null
+  /// if never), questions never answered come first, then the ones answered
+  /// longest ago, so consecutive exams do not repeat the same questions until
+  /// the whole bank has been used. Ties are broken at random.
   static List<BankQuestion> random(
     OfflineBank bank,
     PracticeExamConfig config, {
     Random? random,
+    int? Function(int number)? lastSeen,
   }) =>
-      _pick(bank, config, random ?? Random());
+      _pick(bank, config, random ?? Random(), lastSeen: lastSeen);
 
   /// A fixed, repeatable set. The same [setNumber] and licence always give the
   /// same questions in the same order.
@@ -58,17 +64,35 @@ class ExamBuilder {
   static List<BankQuestion> _pick(
     OfflineBank bank,
     PracticeExamConfig config,
-    Random random,
-  ) {
-    final pool = [...bank.questions]..shuffle(random);
+    Random random, {
+    int? Function(int number)? lastSeen,
+  }) {
+    final pool = _byRecency([...bank.questions]..shuffle(random), lastSeen);
     final count = min(config.questionCount, pool.length);
     final picked = pool.take(count).toList();
     final criticals = bank.criticalQuestions;
     if (criticals.isNotEmpty && !picked.any((q) => bank.isCritical(q.number))) {
-      final extra = criticals[random.nextInt(criticals.length)];
+      final extra = lastSeen == null
+          ? criticals[random.nextInt(criticals.length)]
+          : _byRecency([...criticals]..shuffle(random), lastSeen).first;
       picked[random.nextInt(picked.length)] = extra;
     }
     return picked;
+  }
+
+  /// Orders an already shuffled [shuffled] list: never answered first, then
+  /// oldest answer first. The shuffled position breaks ties, so the result is
+  /// random within a group and does not depend on the sort being stable.
+  static List<BankQuestion> _byRecency(
+    List<BankQuestion> shuffled,
+    int? Function(int number)? lastSeen,
+  ) {
+    if (lastSeen == null) return shuffled;
+    final rank = {for (var i = 0; i < shuffled.length; i++) shuffled[i].number: i};
+    return [...shuffled]..sort((a, b) {
+        final byTime = (lastSeen(a.number) ?? -1).compareTo(lastSeen(b.number) ?? -1);
+        return byTime != 0 ? byTime : rank[a.number]!.compareTo(rank[b.number]!);
+      });
   }
 
   /// Grades [answers] (question number -> chosen option index) on the device.
