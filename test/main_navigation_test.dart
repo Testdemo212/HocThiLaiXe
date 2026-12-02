@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hocthilaixe_app/main.dart';
 
 void main() {
-  testWidgets('tabs: home first, rooms without a login wall, login lives in profile',
+  testWidgets('tabs: home first, rooms and saved lessons share Cá nhân, no login wall',
       (tester) async {
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
@@ -13,18 +13,15 @@ void main() {
     // No Supabase "cloud" status is advertised anywhere.
     expect(find.textContaining('Supabase'), findsNothing);
 
-    await tester.tap(find.text('Thi đua'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Lớp Thi Đua'), findsOneWidget);
-    expect(find.text('Sắp ra mắt'), findsOneWidget);
-    expect(find.text('ĐĂNG NHẬP'), findsNothing);
+    // Three tabs: the old "Thi đua" tab now lives inside "Cá nhân".
+    expect(find.text('Thi đua'), findsNothing);
 
     await tester.tap(find.text('Cá nhân'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Chưa đăng nhập'), findsOneWidget);
-    expect(find.text('Khách'), findsOneWidget);
-    expect(find.text('ĐĂNG NHẬP'), findsOneWidget);
+    expect(find.text('Cá nhân'), findsWidgets);
+    expect(find.text('Khách · dữ liệu lưu ngay trên máy'), findsOneWidget);
+    // Login is never a wall: no sign-in button above the fold.
+    expect(find.text('ĐĂNG NHẬP'), findsNothing);
   });
 }

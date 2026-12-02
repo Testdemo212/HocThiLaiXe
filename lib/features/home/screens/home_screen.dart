@@ -17,6 +17,7 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     this.onOpenPractice,
+    this.onOpenPersonal,
     this.bank,
     this.store,
     this.now,
@@ -24,6 +25,9 @@ class HomeScreen extends StatelessWidget {
 
   /// Switches to the "Ôn luyện" tab (all study modes).
   final VoidCallback? onOpenPractice;
+
+  /// Switches to the "Cá nhân" tab (solo competition exam, saved lessons).
+  final VoidCallback? onOpenPersonal;
 
   /// Injectable for tests; default to the bundled bank and the shared store.
   final OfflineBank? bank;
@@ -67,6 +71,7 @@ class HomeScreen extends StatelessWidget {
             store: data.$2,
             now: now,
             onOpenPractice: onOpenPractice,
+            onOpenPersonal: onOpenPersonal,
           );
         },
       ),
@@ -79,12 +84,14 @@ class _HomeBody extends StatelessWidget {
     required this.bank,
     required this.store,
     required this.onOpenPractice,
+    required this.onOpenPersonal,
     this.now,
   });
 
   final OfflineBank bank;
   final StudyStore store;
   final VoidCallback? onOpenPractice;
+  final VoidCallback? onOpenPersonal;
   final DateTime? now;
 
   void _push(BuildContext context, Widget screen) {
@@ -225,6 +232,14 @@ class _HomeBody extends StatelessWidget {
                 context,
                 ExamSetPickerScreen(bank: bank, store: store, config: config),
               ),
+            ),
+            const SizedBox(height: 10),
+            _WideAction(
+              icon: Icons.emoji_events_rounded,
+              color: GlassColors.warning,
+              title: 'Thi đua một mình',
+              hint: 'Chấm theo luật phòng thi, luyện trước khi thi cùng bạn bè',
+              onTap: onOpenPersonal,
             ),
             const SizedBox(height: 10),
             _WideAction(

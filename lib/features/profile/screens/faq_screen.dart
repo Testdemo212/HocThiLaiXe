@@ -42,18 +42,18 @@ class FaqAndTermsScreen extends StatelessWidget {
               'không có mạng. Xóa dữ liệu ứng dụng hoặc gỡ cài đặt sẽ làm mất các dữ liệu này.',
     ),
     (
-      question: 'Vì sao chỉ có 5 lượt thi đua mỗi ngày?',
+      question: 'Thi đua một mình khác gì thi thử thường?',
       answer:
-          'Mỗi ngày có 5 lượt phòng thi đua để việc ôn thi đều đặn thay vì thi liên tục. Lượt được đếm ngay trên '
-              'máy và chỉ tính khi bạn nộp bài; xóa dữ liệu ứng dụng sẽ đặt lại số lượt. '
-              'Phòng nhiều người thật cần máy chủ nên chưa có.',
+          'Thi đua một mình dùng đúng cách chấm của phòng thi bạn bè: số câu và thời gian như thi thật, '
+              'sai câu điểm liệt là không đạt, và báo khi đúng dưới 50% số câu. Chơi một mình không cần '
+              'đăng nhập, không giới hạn lượt và không bị khóa.',
     ),
     (
-      question: 'Vì sao phòng thi đua bị khóa?',
+      question: 'Phòng thi bạn bè hoạt động thế nào?',
       answer:
-          'Phòng thi dùng đúng số câu và cách chấm như thi thật. Nếu một lượt thi trong phòng đạt dưới 50% số câu, '
-              'phòng sẽ khóa. Làm một bài thi thử cùng hạng ở Trang chủ hoặc Ôn luyện và đạt (đủ điểm, không sai câu '
-              'điểm liệt) để mở lại.',
+          'Phòng thi online cùng một đề, tối đa 10 người, xếp hạng theo điểm rồi thời gian. Cần đăng nhập, '
+              'mỗi ngày có 5 lượt, và nếu một lượt thi đúng dưới 50% số câu thì phòng bị khóa cho đến khi bạn '
+              'đạt một bài thi thử. Tính năng này chưa mở vì cần máy chủ.',
     ),
   ];
 

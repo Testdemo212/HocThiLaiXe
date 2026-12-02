@@ -3,9 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hocthilaixe_app/data/offline_bank.dart';
 import 'package:hocthilaixe_app/features/home/screens/home_screen.dart';
 import 'package:hocthilaixe_app/features/practice/data/study_store.dart';
-import 'package:hocthilaixe_app/features/study_rooms/data/room_access.dart';
-import 'package:hocthilaixe_app/features/study_rooms/data/room_quota.dart';
-import 'package:hocthilaixe_app/features/study_rooms/screens/study_rooms_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 OfflineBank tinyBank() => OfflineBank([
@@ -69,7 +66,7 @@ void main() {
     expect(find.textContaining('chưa được nạp'), findsOneWidget);
   });
 
-  testWidgets('home and rooms lay out on a 320x568 phone without overflow', (tester) async {
+  testWidgets('home lays out on a 320x568 phone without overflow', (tester) async {
     await useSmallPhone(tester);
     final store = await freshStore();
 
@@ -84,27 +81,5 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-    final quota = RoomQuota.forTest(prefs);
-    final access = RoomAccess.forTest(prefs);
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: StudyRoomsScreen(
-          bank: tinyBank(),
-          store: store,
-          quota: quota,
-          access: access,
-          now: DateTime(2026, 12, 2),
-        ),
-      ),
-    ));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    // The list is lazy: scroll to the bottom card on a short screen.
-    await tester.drag(find.byType(ListView), const Offset(0, -2000));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    expect(find.text('Sắp ra mắt'), findsOneWidget);
   });
 }
