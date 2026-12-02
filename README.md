@@ -65,6 +65,7 @@ văn bản chính thức. Xem [`docs/LEGAL_COMPLIANCE.md`](docs/LEGAL_COMPLIANCE
 - [`docs/QUESTION_BANK_IMPORT_SPEC.md`](docs/QUESTION_BANK_IMPORT_SPEC.md) và
   [`docs/QUESTION_BANK_VALIDATION_REPORT.md`](docs/QUESTION_BANK_VALIDATION_REPORT.md): nhập và đối chiếu 600 câu
 - [`docs/SUPABASE_INTEGRATION_CONTRACT.md`](docs/SUPABASE_INTEGRATION_CONTRACT.md): hợp đồng tích hợp Supabase
+- [`docs/ONLINE_EXAM_DESIGN.md`](docs/ONLINE_EXAM_DESIGN.md): thiết kế thi online, tài khoản Google và sao lưu lên Google Drive (chưa lập trình)
 - [`docs/PROJECT_HANDOFF_2026-11-30.md`](docs/PROJECT_HANDOFF_2026-11-30.md): bàn giao và nhật ký (có mục cập nhật mới nhất)
 - [`docs/PRACTICE_EXAM_IMPLEMENTATION.md`](docs/PRACTICE_EXAM_IMPLEMENTATION.md): ghi chú lịch sử, đã được thay thế
 
