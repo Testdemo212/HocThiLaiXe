@@ -7,7 +7,6 @@ import 'core/theme/glass_theme.dart';
 import 'features/home/screens/home_screen.dart';
 import 'features/practice/data/study_store.dart';
 import 'features/practice/screens/practice_hub_screen.dart';
-import 'features/study_rooms/screens/study_rooms_screen.dart';
 import 'features/profile/screens/profile_screen.dart';
 
 void main() async {
@@ -50,9 +49,11 @@ class _MainShellState extends State<MainShell> {
   int _index = 0;
 
   late final List<Widget> _screens = <Widget>[
-    HomeScreen(onOpenPractice: () => _selectDestination(1)),
+    HomeScreen(
+      onOpenPractice: () => _selectDestination(1),
+      onOpenPersonal: () => _selectDestination(2),
+    ),
     const PracticeHubScreen(),
-    const StudyRoomsScreen(),
     const ProfileScreen(),
   ];
 
@@ -79,7 +80,6 @@ class _MainShellState extends State<MainShell> {
               destinations: const [
                 NavigationDestination(icon: Icon(Icons.home_rounded), label: 'Trang chủ'),
                 NavigationDestination(icon: Icon(Icons.edit_note_rounded), label: 'Ôn luyện'),
-                NavigationDestination(icon: Icon(Icons.emoji_events_rounded), label: 'Thi đua'),
                 NavigationDestination(icon: Icon(Icons.person_rounded), label: 'Cá nhân'),
               ],
             ),
