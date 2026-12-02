@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "438305859911",
+    "project_id": "pyincc-thigplx",
+    "storage_bucket": "pyincc-thigplx.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:438305859911:android:6924f74da8223ba6568462",
+        "android_client_info": {
+          "package_name": "app.thibanglx.gplx"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD_ll7h0O32MuMmOM3Q13dZREzpn9MsUuw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

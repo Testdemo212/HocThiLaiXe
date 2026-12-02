@@ -1,4 +1,4 @@
-# R8 rules for the release build. Flutter, supabase_flutter and the other
+# R8 rules for the release build. Flutter, the Firebase plugins and the other
 # plugins ship their own consumer rules, so this file only holds extras.
 
 # Flutter's embedding still references the optional Play Core split-install

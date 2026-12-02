@@ -1,5 +1,7 @@
 # HocThiLaiXe.app — Supabase Integration Contract
 
+> **Đã thay thế từ 2026-12-03:** đăng nhập và phòng thi online chuyển sang Firebase (xem `docs/FIREBASE_SETUP.md` và `docs/ONLINE_BACKEND_DECISION.md`). App không còn gọi Supabase. Tài liệu này giữ lại làm lịch sử; các nguyên tắc (không gửi đáp án xuống máy, máy chủ chấm điểm, không nới luật bảo mật) vẫn áp dụng cho backend mới.
+
 ## Existing owner-confirmed SQL capabilities
 
 The owner has confirmed that the canonical SQL script already includes:

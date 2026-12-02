@@ -2,7 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:firebase_core/firebase_core.dart';
+
 
 import 'core/brand.dart';
 import 'core/layout.dart';
@@ -30,12 +31,12 @@ void main() async {
     systemNavigationBarIconBrightness: Brightness.light,
   ));
 
-  const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-  const supabaseKey = String.fromEnvironment('SUPABASE_ANON_KEY');
-
-  if (supabaseUrl.isNotEmpty && supabaseKey.isNotEmpty) {
-    await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseKey);
-  }
+  // Firebase reads its settings from android/app/google-services.json. If it
+  // cannot start, the app still opens: lessons and practice work offline and
+  // only the account features report that sign-in is not ready.
+  try {
+    await Firebase.initializeApp();
+  } catch (_) {}
 
   await StudyStore.open();
 

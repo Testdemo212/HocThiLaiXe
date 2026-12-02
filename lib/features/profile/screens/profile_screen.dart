@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/theme/glass_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../../../data/offline_bank.dart';
+import '../../auth/data/auth_service.dart';
 import '../../auth/screens/login_screen.dart';
 import '../../practice/data/study_store.dart';
 import '../../practice/logic/exam_builder.dart';
@@ -39,14 +39,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   DateTime get _today => widget.now ?? DateTime.now();
 
-  SupabaseClient? get _client {
-    try {
-      return Supabase.instance.client;
-    } catch (_) {
-      return null;
-    }
-  }
-
   Future<void> _openLogin() async {
     if (_isOpeningLogin) return;
     _isOpeningLogin = true;
@@ -61,29 +53,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _signOut() async {
-    final client = _client;
-    if (client == null) return;
     setState(() => _isSigningOut = true);
-    try {
-      await client.auth.signOut();
-      if (!mounted) return;
-      setState(() {});
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Đã đăng xuất tài khoản.')),
-      );
-    } on AuthException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.message)));
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Không thể đăng xuất. Vui lòng thử lại.')),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _isSigningOut = false);
-    }
+    final outcome = await AuthService.instance.signOut();
+    if (!mounted) return;
+    setState(() => _isSigningOut = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(outcome.ok ? 'Đã đăng xuất tài khoản.' : (outcome.message ?? 'Không thể đăng xuất.'))),
+    );
   }
 
   Future<void> _startSolo(OfflineBank bank, StudyStore store, RoomRules rules) async {
@@ -115,7 +91,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = _client?.auth.currentUser;
+    final user = AuthService.instance.currentUser;
     return SafeArea(
       bottom: false,
       child: ListView(

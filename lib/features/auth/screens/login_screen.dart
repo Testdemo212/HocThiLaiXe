@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-
 import '../../../core/theme/glass_theme.dart';
+import '../data/auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -18,14 +17,6 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
   bool _obscurePassword = true;
 
-  SupabaseClient? get _client {
-    try {
-      return Supabase.instance.client;
-    } catch (_) {
-      return null;
-    }
-  }
-
   @override
   void dispose() {
     _emailController.dispose();
@@ -35,38 +26,30 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _handleAuth() async {
     if (!_formKey.currentState!.validate()) return;
-    final client = _client;
-    if (client == null) {
-      _showMessage('Ứng dụng chưa được cấu hình Supabase. Vui lòng kiểm tra cấu hình build.');
+    setState(() => _isLoading = true);
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    final outcome = _isSignUp
+        ? await AuthService.instance.signUpWithEmail(email, password)
+        : await AuthService.instance.signInWithEmail(email, password);
+    await _finish(outcome);
+  }
+
+  Future<void> _handleGoogle() async {
+    setState(() => _isLoading = true);
+    await _finish(await AuthService.instance.signInWithGoogle());
+  }
+
+  Future<void> _finish(AuthOutcome outcome) async {
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+    if (outcome.cancelled) return;
+    if (!outcome.ok) {
+      _showMessage(outcome.message ?? 'Không thể đăng nhập.');
       return;
     }
-
-    setState(() => _isLoading = true);
-    try {
-      final email = _emailController.text.trim();
-      final password = _passwordController.text;
-
-      if (_isSignUp) {
-        final response = await client.auth.signUp(email: email, password: password);
-        if (!mounted) return;
-        if (response.session == null) {
-          _showMessage('Đã gửi yêu cầu đăng ký. Hãy xác minh email rồi quay lại đăng nhập.');
-          setState(() => _isSignUp = false);
-          return;
-        }
-      } else {
-        await client.auth.signInWithPassword(email: email, password: password);
-      }
-
-      if (!mounted) return;
-      Navigator.of(context).pop(true);
-    } on AuthException catch (error) {
-      if (mounted) _showMessage(error.message);
-    } catch (_) {
-      if (mounted) _showMessage('Không thể kết nối dịch vụ xác thực. Kiểm tra mạng và thử lại.');
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
+    if (outcome.note != null) _showMessage(outcome.note!);
+    Navigator.of(context).pop(true);
   }
 
   void _showMessage(String message) {
@@ -154,6 +137,15 @@ class _LoginScreenState extends State<LoginScreen> {
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               )
                             : Text(_isSignUp ? 'ĐĂNG KÝ' : 'ĐĂNG NHẬP'),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      height: 50,
+                      child: OutlinedButton.icon(
+                        onPressed: _isLoading ? null : _handleGoogle,
+                        icon: const Icon(Icons.account_circle_outlined),
+                        label: const Text('TIẾP TỤC VỚI GOOGLE'),
                       ),
                     ),
                     const SizedBox(height: 10),
