@@ -10,9 +10,21 @@ void main() {
     );
 
     expect(find.text('Câu hỏi thường gặp'), findsOneWidget);
-    expect(find.text('Tuyên bố từ chối trách nhiệm'), findsOneWidget);
-
     const question = 'Câu điểm liệt là gì? Làm sai thì sao?';
+    expect(find.text(question), findsOneWidget);
+
+    // The list is lazy: the disclaimer section sits below the visible questions.
+    await tester.scrollUntilVisible(
+      find.text('Tuyên bố từ chối trách nhiệm'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Tuyên bố từ chối trách nhiệm'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text(question),
+      -300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.textContaining('KHÔNG ĐẠT'), findsNothing);
     await tester.tap(find.text(question));
     await tester.pumpAndSettle();
