@@ -39,7 +39,7 @@ const lookupLinks = <UtilityLink>[
   UtilityLink(
     title: 'Ứng dụng VNeTraffic',
     subtitle: 'Ứng dụng giao thông của Bộ Công an trên Google Play: tra cứu thông tin giao thông, phương tiện.',
-    url: 'https://play.google.com/store/search?q=VNeTraffic&c=apps',
+    url: 'https://play.google.com/store/apps/details?id=com.ots.c08.vnetraffic',
     icon: Icons.phone_android_rounded,
     color: Color(0xFF3B82F6),
   ),
