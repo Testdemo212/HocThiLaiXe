@@ -91,7 +91,7 @@ Chỉ áp dụng cho phòng online và phải đếm ở máy chủ, trừ nguy�
 
 | Chặng | Nội dung | Tiêu chí xong |
 |---|---|---|
-| 0 | Việc của chủ dự án: thu hồi và đổi khóa `sb_secret_…` đã lộ, keystore phát hành, đổi `applicationId` khỏi `com.example.*`, trang chính sách quyền riêng tư | Có SHA-1 phát hành, có URL chính sách |
+| 0 | Việc của chủ dự án: thu hồi và đổi khóa `sb_secret_…` đã lộ, keystore phát hành, (đã đổi `applicationId` thành `app.thibanglx.gplx`), trang chính sách quyền riêng tư | Có SHA-1 phát hành, có URL chính sách |
 | 1 | Đăng nhập Google bằng Supabase, hồ sơ, xóa tài khoản | Đăng nhập, đăng xuất, xóa tài khoản chạy trên máy thật |
 | 2 | Sao lưu / khôi phục lên Drive `appDataFolder`, hợp nhất | Cài lại app trên máy khác khôi phục đúng; test hợp nhất chạy trong CI |
 | 3 | Hàm máy chủ chấm bài và thi thử chấm bởi máy chủ, RLS | Bộ kiểm thử RLS: người dùng A không đọc được dữ liệu của B, client không đọc được đáp án |

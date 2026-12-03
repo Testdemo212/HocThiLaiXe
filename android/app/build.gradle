@@ -13,7 +13,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.example.hocthilaixe_app"
+    namespace = "app.thibanglx.gplx"
     compileSdk = 34
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -22,7 +22,7 @@ android {
     kotlinOptions {
         jvmTarget = JavaVersion.VERSION_17.toString()
     }
-    defaultConfig { applicationId = "com.example.hocthilaixe_app"; minSdk = 21; targetSdk = 34; versionCode = 1; versionName = "1.0.0" }
+    defaultConfig { applicationId = "app.thibanglx.gplx"; minSdk = 21; targetSdk = 34; versionCode = 1; versionName = "1.0.0" }
     signingConfigs {
         release {
             if (keystorePropertiesFile.exists()) {
