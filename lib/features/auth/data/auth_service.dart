@@ -4,9 +4,14 @@ import 'auth_messages.dart';
 
 /// Result of an email sign-in, sign-up or Google sign-in.
 class AuthOutcome {
-  const AuthOutcome.success({this.note}) : message = null, cancelled = false;
-  const AuthOutcome.failure(this.message) : note = null, cancelled = false;
-  const AuthOutcome.cancelled() : note = null, message = null, cancelled = true;
+  const AuthOutcome.success({this.note})
+      : message = null,
+        cancelled = false,
+        debugDetail = null;
+  const AuthOutcome.failure(this.message, {this.debugDetail})
+      : note = null,
+        cancelled = false;
+  const AuthOutcome.cancelled() : note = null, message = null, cancelled = true, debugDetail = null;
 
   /// Extra information to show after a success (for example "check your email").
   final String? note;
@@ -14,6 +19,11 @@ class AuthOutcome {
   /// Vietnamese error text when the attempt failed.
   final String? message;
   final bool cancelled;
+
+  /// Raw exception code/text for an unmapped failure. Shown in small text next
+  /// to [message] so a report of a generic error still says what actually
+  /// happened, instead of only a vague "try again".
+  final String? debugDetail;
 
   bool get ok => message == null && !cancelled;
 }
@@ -44,9 +54,9 @@ class AuthService {
       await auth.signInWithEmailAndPassword(email: email, password: password);
       return const AuthOutcome.success();
     } on FirebaseAuthException catch (error) {
-      return AuthOutcome.failure(authErrorMessage(error.code));
-    } catch (_) {
-      return AuthOutcome.failure(authErrorMessage(''));
+      return AuthOutcome.failure(authErrorMessage(error.code), debugDetail: error.code);
+    } catch (error) {
+      return AuthOutcome.failure(authErrorMessage(''), debugDetail: '$error');
     }
   }
 
@@ -66,9 +76,9 @@ class AuthService {
       }
       return AuthOutcome.success(note: note);
     } on FirebaseAuthException catch (error) {
-      return AuthOutcome.failure(authErrorMessage(error.code));
-    } catch (_) {
-      return AuthOutcome.failure(authErrorMessage(''));
+      return AuthOutcome.failure(authErrorMessage(error.code), debugDetail: error.code);
+    } catch (error) {
+      return AuthOutcome.failure(authErrorMessage(''), debugDetail: '$error');
     }
   }
 
@@ -82,9 +92,9 @@ class AuthService {
       return const AuthOutcome.success();
     } on FirebaseAuthException catch (error) {
       if (isAuthCancelled(error.code)) return const AuthOutcome.cancelled();
-      return AuthOutcome.failure(authErrorMessage(error.code));
-    } catch (_) {
-      return AuthOutcome.failure(authErrorMessage(''));
+      return AuthOutcome.failure(authErrorMessage(error.code), debugDetail: error.code);
+    } catch (error) {
+      return AuthOutcome.failure(authErrorMessage(''), debugDetail: '$error');
     }
   }
 

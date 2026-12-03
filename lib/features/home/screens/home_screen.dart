@@ -351,6 +351,11 @@ class _HeroCard extends StatelessWidget {
               _Stat(color: GlassColors.neutral, label: 'Chưa làm', value: summary.unseen),
             ],
           ),
+          const SizedBox(height: 4),
+          const Text(
+            'Tính theo lần làm gần nhất của mỗi câu, cộng dồn mọi lần học và thi — khác với điểm của riêng một lần thi.',
+            style: TextStyle(color: GlassColors.neutral, fontSize: 11.5, height: 1.35),
+          ),
           const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,

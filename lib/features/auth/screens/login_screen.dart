@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/glass_theme.dart';
+import '../data/auth_messages.dart';
 import '../data/auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -45,7 +46,9 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = false);
     if (outcome.cancelled) return;
     if (!outcome.ok) {
-      _showMessage(outcome.message ?? 'Không thể đăng nhập.');
+      final message = outcome.message ?? 'Không thể đăng nhập.';
+      final showDetail = message == genericAuthErrorMessage && outcome.debugDetail != null;
+      _showMessage(showDetail ? '$message\n(Chi tiết: ${outcome.debugDetail})' : message);
       return;
     }
     if (outcome.note != null) _showMessage(outcome.note!);

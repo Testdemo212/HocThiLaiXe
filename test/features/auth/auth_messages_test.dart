@@ -29,6 +29,11 @@ void main() {
       expect(message.contains('some-new-firebase-code'), isFalse);
       expect(message.isNotEmpty, isTrue);
     });
+
+    test('the generic message is the one unknown codes return, so callers can tell them apart', () {
+      expect(authErrorMessage('some-new-firebase-code'), genericAuthErrorMessage);
+      expect(authErrorMessage('wrong-password'), isNot(genericAuthErrorMessage));
+    });
   });
 
   test('closing the sign-in window counts as cancelled, not as an error', () {

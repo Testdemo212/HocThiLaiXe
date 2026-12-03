@@ -25,9 +25,15 @@ String authErrorMessage(String code) {
     case 'account-exists-with-different-credential':
       return 'Email này đã đăng ký bằng cách khác. Hãy đăng nhập bằng email và mật khẩu.';
     default:
-      return 'Không thể xác thực lúc này. Kiểm tra mạng và thử lại.';
+      return genericAuthErrorMessage;
   }
 }
+
+/// The fallback text for a code this app does not recognise, or for an
+/// exception that was not a [FirebaseAuthException] at all. Exposed so the UI
+/// can tell this case apart and show the raw code/text alongside it — a
+/// generic message alone would hide what actually went wrong.
+const genericAuthErrorMessage = 'Không thể xác thực lúc này. Kiểm tra mạng và thử lại.';
 
 /// Codes that mean the person closed the sign-in window themselves.
 bool isAuthCancelled(String code) =>
