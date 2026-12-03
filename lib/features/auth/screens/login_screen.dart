@@ -47,16 +47,40 @@ class _LoginScreenState extends State<LoginScreen> {
     if (outcome.cancelled) return;
     if (!outcome.ok) {
       final message = outcome.message ?? 'Không thể đăng nhập.';
-      final showDetail = message == genericAuthErrorMessage && outcome.debugDetail != null;
-      _showMessage(showDetail ? '$message\n(Chi tiết: ${outcome.debugDetail})' : message);
+      final showDetailAction = message == genericAuthErrorMessage && outcome.debugDetail != null;
+      _showMessage(message, detail: showDetailAction ? outcome.debugDetail : null);
       return;
     }
     if (outcome.note != null) _showMessage(outcome.note!);
     Navigator.of(context).pop(true);
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  /// Shows [message] as a plain snackbar. When [detail] is given (an
+  /// unrecognised error), the snackbar also carries a small "Chi tiết" action
+  /// that opens the raw technical text in a dialog — kept out of the main
+  /// message so an ordinary failure never looks like a crash dump.
+  void _showMessage(String message, {String? detail}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        action: detail == null
+            ? null
+            : SnackBarAction(label: 'Chi tiết', onPressed: () => _showDetail(detail)),
+      ),
+    );
+  }
+
+  void _showDetail(String detail) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Thông tin kỹ thuật'),
+        content: SelectableText(detail),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Đóng')),
+        ],
+      ),
+    );
   }
 
   @override

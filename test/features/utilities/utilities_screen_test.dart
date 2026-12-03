@@ -45,7 +45,7 @@ void main() {
     await pump(tester);
 
     expect(find.text('Tiện ích'), findsOneWidget);
-    expect(find.text('HocThiLaiXe.app (Version 1)'), findsOneWidget);
+    expect(find.text('HocThiLaiXe.app (Phiên bản 1.0.0)'), findsOneWidget);
     for (final link in lookupLinks) {
       expect(find.text(link.title), findsOneWidget);
     }
