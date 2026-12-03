@@ -158,9 +158,21 @@ class _NewsTile extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 8),
-              Text(
-                ago.isEmpty ? item.source : '${item.source} · $ago',
-                style: const TextStyle(color: GlassColors.primary, fontSize: 12, fontWeight: FontWeight.w700),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      ago.isEmpty ? item.source : '${item.source} · $ago',
+                      style: const TextStyle(
+                        color: GlassColors.primary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.open_in_new_rounded, color: Colors.white54, size: 18),
+                ],
               ),
             ],
           ),
