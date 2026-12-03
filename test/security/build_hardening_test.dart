@@ -51,8 +51,9 @@ void main() {
   });
 
   group('no secrets in the source', () {
-    // The Supabase publishable (anon) key is public by design and protected by
-    // row level security; a secret or service-role key must never ship.
+    // Firebase's google-services.json and web API key are public identifiers,
+    // protected by security rules and key restrictions; a secret or
+    // service-role key must never ship.
     final forbidden = [
       RegExp(r'sb_secret_[A-Za-z0-9_\-]+'),
       RegExp('service_role'),
@@ -74,10 +75,17 @@ void main() {
       }
     });
 
-    test('Dart code reads the Supabase settings from dart-define, not from literals', () {
+    test('Dart code carries no hard-coded API keys', () {
       final text = [for (final f in filesUnder('lib', extensions: {'.dart'})) f.readAsStringSync()].join('\n');
-      expect(text, contains('String.fromEnvironment'));
       expect(RegExp(r'sb_publishable_[A-Za-z0-9_\-]+').hasMatch(text), isFalse);
+      expect(RegExp(r'AIza[0-9A-Za-z_\-]{35}').hasMatch(text), isFalse);
+    });
+
+    test('google-services.json belongs to this app id', () {
+      final gradle = read('android/app/build.gradle');
+      final id = RegExp(r'applicationId = "([^"]+)"').firstMatch(gradle)!.group(1)!;
+      final services = read('android/app/google-services.json');
+      expect(services, contains('"package_name": "$id"'));
     });
   });
 }

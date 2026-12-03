@@ -4,7 +4,11 @@
 /// drift between tabs, dialogs and the Android launcher label.
 abstract final class Brand {
   static const name = 'HocThiLaiXe.app';
-  static const version = 'Version 1';
+
+  /// Keep this in sync with the `version:` line in pubspec.yaml (the part
+  /// before the build number after `+`). Written in Vietnamese like the rest
+  /// of the app — an English "Version" label stood out next to it.
+  static const version = 'Phiên bản 1.0.0';
 
   /// Full brand line, e.g. in headers and the "About" card.
   static const fullName = '$name ($version)';

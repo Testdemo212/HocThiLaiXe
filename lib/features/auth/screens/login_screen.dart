@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-
 import '../../../core/theme/glass_theme.dart';
+import '../data/auth_messages.dart';
+import '../data/auth_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -18,14 +18,6 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
   bool _obscurePassword = true;
 
-  SupabaseClient? get _client {
-    try {
-      return Supabase.instance.client;
-    } catch (_) {
-      return null;
-    }
-  }
-
   @override
   void dispose() {
     _emailController.dispose();
@@ -35,42 +27,60 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _handleAuth() async {
     if (!_formKey.currentState!.validate()) return;
-    final client = _client;
-    if (client == null) {
-      _showMessage('Ứng dụng chưa được cấu hình Supabase. Vui lòng kiểm tra cấu hình build.');
-      return;
-    }
-
     setState(() => _isLoading = true);
-    try {
-      final email = _emailController.text.trim();
-      final password = _passwordController.text;
-
-      if (_isSignUp) {
-        final response = await client.auth.signUp(email: email, password: password);
-        if (!mounted) return;
-        if (response.session == null) {
-          _showMessage('Đã gửi yêu cầu đăng ký. Hãy xác minh email rồi quay lại đăng nhập.');
-          setState(() => _isSignUp = false);
-          return;
-        }
-      } else {
-        await client.auth.signInWithPassword(email: email, password: password);
-      }
-
-      if (!mounted) return;
-      Navigator.of(context).pop(true);
-    } on AuthException catch (error) {
-      if (mounted) _showMessage(error.message);
-    } catch (_) {
-      if (mounted) _showMessage('Không thể kết nối dịch vụ xác thực. Kiểm tra mạng và thử lại.');
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    final outcome = _isSignUp
+        ? await AuthService.instance.signUpWithEmail(email, password)
+        : await AuthService.instance.signInWithEmail(email, password);
+    await _finish(outcome);
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  Future<void> _handleGoogle() async {
+    setState(() => _isLoading = true);
+    await _finish(await AuthService.instance.signInWithGoogle());
+  }
+
+  Future<void> _finish(AuthOutcome outcome) async {
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+    if (outcome.cancelled) return;
+    if (!outcome.ok) {
+      final message = outcome.message ?? 'Không thể đăng nhập.';
+      final showDetailAction = message == genericAuthErrorMessage && outcome.debugDetail != null;
+      _showMessage(message, detail: showDetailAction ? outcome.debugDetail : null);
+      return;
+    }
+    if (outcome.note != null) _showMessage(outcome.note!);
+    Navigator.of(context).pop(true);
+  }
+
+  /// Shows [message] as a plain snackbar. When [detail] is given (an
+  /// unrecognised error), the snackbar also carries a small "Chi tiết" action
+  /// that opens the raw technical text in a dialog — kept out of the main
+  /// message so an ordinary failure never looks like a crash dump.
+  void _showMessage(String message, {String? detail}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        action: detail == null
+            ? null
+            : SnackBarAction(label: 'Chi tiết', onPressed: () => _showDetail(detail)),
+      ),
+    );
+  }
+
+  void _showDetail(String detail) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Thông tin kỹ thuật'),
+        content: SelectableText(detail),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Đóng')),
+        ],
+      ),
+    );
   }
 
   @override
@@ -154,6 +164,15 @@ class _LoginScreenState extends State<LoginScreen> {
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               )
                             : Text(_isSignUp ? 'ĐĂNG KÝ' : 'ĐĂNG NHẬP'),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      height: 50,
+                      child: OutlinedButton.icon(
+                        onPressed: _isLoading ? null : _handleGoogle,
+                        icon: const Icon(Icons.account_circle_outlined),
+                        label: const Text('TIẾP TỤC VỚI GOOGLE'),
                       ),
                     ),
                     const SizedBox(height: 10),
