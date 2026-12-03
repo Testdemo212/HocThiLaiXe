@@ -327,8 +327,8 @@ class _FriendsRoomCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           const Text(
-            'Cùng một đề, xếp hạng theo điểm rồi thời gian, tối đa 10 người, 5 lượt mỗi ngày. '
-            'Cần đăng nhập.',
+            'Cùng một đề, xếp hạng theo điểm rồi thời gian, từ 2 đến 10 người, 5 lượt mỗi ngày. '
+            'Chỉ vào được phòng cùng hạng bạn đang ôn. Cần đăng nhập.',
             style: TextStyle(color: GlassColors.neutral, fontSize: 12.5, height: 1.4),
           ),
           const SizedBox(height: 10),

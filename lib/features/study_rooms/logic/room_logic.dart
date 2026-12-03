@@ -38,9 +38,11 @@ class RoomRules {
 ///
 /// The exam is derived from [roomId], the leader's licence and the [round], so
 /// every device builds identical questions and two rounds of one room never
-/// repeat the same exam. Members' own licence setting is ignored. The server
-/// stays the authority for online rooms (docs/ONLINE_EXAM_DESIGN.md); this is
-/// the shared, testable rule it and the app both follow.
+/// repeat the same exam. Everybody in a room studies the same licence as the
+/// leader: "học C thi D" is not allowed, so a member of another licence cannot
+/// join (see [canJoin]). The server stays the authority for online rooms
+/// (docs/ONLINE_EXAM_DESIGN.md); this is the shared, testable rule it and the
+/// app both follow.
 @immutable
 class RoomSession {
   const RoomSession({required this.roomId, required this.leaderLicense, this.round = 1})
@@ -49,6 +51,11 @@ class RoomSession {
   /// Rounds a room can play per day (docs/ONLINE_EXAM_DESIGN.md).
   static const maxRounds = 5;
 
+  /// A room needs at least two people to start (the leader and one more), and
+  /// holds at most ten.
+  static const minMembers = 2;
+  static const maxMembers = 10;
+
   final String roomId;
 
   /// Licence the leader is studying, e.g. 'B' or 'D'.
@@ -56,6 +63,28 @@ class RoomSession {
   final int round;
 
   RoomRules? rules(DateTime now) => RoomRules.forLicenseOn(leaderLicense, now);
+
+  /// A member may join only when the licence they study is the room's licence.
+  /// D1, D2 and D share one exam structure but are still different licences.
+  bool canJoin(String memberLicense) => memberLicense == leaderLicense;
+
+  /// Message to show when [canJoin] is false, or null when joining is allowed.
+  String? joinBlockedMessage(String memberLicense) => canJoin(memberLicense)
+      ? null
+      : 'Phòng này thi hạng $leaderLicense, còn bạn đang ôn hạng $memberLicense. '
+          'Đổi hạng đang ôn sang $leaderLicense để vào phòng.';
+
+  /// Whether the leader may start the exam with [memberCount] people inside
+  /// (the leader counts). Fewer than [minMembers] is a solo practice, not a room.
+  bool canStart(int memberCount) => memberCount >= minMembers && memberCount <= maxMembers;
+
+  /// Message to show when [canStart] is false, or null when starting is allowed.
+  String? startBlockedMessage(int memberCount) => memberCount < minMembers
+      ? 'Cần ít nhất $minMembers người cùng hạng $leaderLicense để bắt đầu. '
+          'Mời thêm bạn vào phòng bằng mã phòng.'
+      : memberCount > maxMembers
+          ? 'Phòng chỉ nhận tối đa $maxMembers người.'
+          : null;
 
   /// The exam of [round], or null for an unknown licence. Earlier rounds are
   /// rebuilt first so this round avoids their questions and their exams.
