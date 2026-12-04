@@ -20,9 +20,9 @@ File `android/app/google-services.json` nằm trong repo; nó chỉ chứa đị
 
 ## SHA-1 và lỗi `invalid-cert-hash`
 
-CI không có `android/key.properties` nên bản release ký bằng khóa debug (`android/app/build.gradle`). Mặc định mỗi lần chạy CI, máy ảo tạo khóa debug mới hoàn toàn (SHA-1 đổi liên tục) — nên trước đây đăng nhập Google luôn báo lỗi `invalid-cert-hash`, vì Firebase không nhận ra SHA-1 lạ mỗi lần.
+Trước đây CI không có `android/key.properties` nên bản release ký bằng khóa debug mặc định của máy ảo (`android/app/build.gradle`). Máy ảo GitHub Actions không giữ lại gì giữa các lần chạy, nên mỗi lần CI tạo một khóa debug mới hoàn toàn (SHA-1 đổi liên tục) — nên đăng nhập Google luôn báo lỗi `invalid-cert-hash`, vì Firebase không nhận ra SHA-1 lạ mỗi lần.
 
-Đã sửa: cả hai workflow (`build_apk.yml`, `android-display-uat.yml`) giờ cache `~/.android/debug.keystore` theo khóa cố định `android-debug-keystore-v1`, nên khóa debug không đổi giữa các lần chạy nữa — APK CI dựng ra luôn cùng một SHA-1. Khóa này chỉ dùng để CI build và thử nghiệm, **không phải khóa ký phát hành thật**, không dùng để đăng Google Play.
+Đã sửa: cả hai workflow (`build_apk.yml`, `android-display-uat.yml`) giờ tự tạo một khóa test riêng (`android/app/ci-debug.keystore`, alias `ci-debug-key`) và cache file khóa đó theo khóa cố định `android-ci-debug-keystore-v1`, rồi ghi `android/key.properties` trỏ vào khóa đó trước khi build — nhờ vậy `build.gradle` dùng đúng khóa này làm `signingConfigs.release` thay vì rơi về khóa debug đổi liên tục. Lần đầu cache trống thì tạo khóa mới; mọi lần sau đều lấy lại đúng file đó, nên SHA-1 không đổi. (Tạo khóa mới với cùng alias/mật khẩu mỗi lần KHÔNG cho SHA-1 ổn định — `keytool` sinh cặp khóa RSA ngẫu nhiên bất kể alias/mật khẩu — nên phải giữ nguyên file khóa qua cache, không tạo lại.) Khóa này chỉ dùng để CI build và thử nghiệm, **không phải khóa ký phát hành thật**, không dùng để đăng Google Play.
 
 SHA-1 hiện tại của khóa CI (cần thêm vào Firebase theo bước 2 ở trên): `CHỜ_CẬP_NHẬT_SAU_KHI_CI_CHẠY_ỔN_ĐỊNH`.
 
