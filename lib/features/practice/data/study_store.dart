@@ -288,6 +288,54 @@ class StudyStore extends ChangeNotifier {
     _save();
   }
 
+  /// What is backed up to the learner's account: the licence and the
+  /// per-question statistics (not the exam history or an unfinished session).
+  Map<String, dynamic> cloudSnapshot() => {
+        'license': _license,
+        'stats': {for (final e in _stats.entries) '${e.key}': e.value.toJson()},
+      };
+
+  /// Merges a backup made on another device into this one. Counts take the
+  /// larger value (the same answers are never counted twice), the last-seen
+  /// time the later one, the latest result comes from the side seen last, and
+  /// a question stays bookmarked if either side bookmarked it. The licence of
+  /// the backup is taken only when this device has nothing yet.
+  void mergeCloud(Map<String, dynamic> data) {
+    final remote = <int, QuestionStat>{};
+    try {
+      for (final e in ((data['stats'] as Map?) ?? const {}).entries) {
+        final n = int.tryParse('${e.key}');
+        if (n == null || e.value is! Map) continue;
+        remote[n] = QuestionStat.fromJson(Map<String, dynamic>.from(e.value as Map));
+      }
+    } catch (_) {
+      return; // A broken backup never touches local data.
+    }
+    final hadNothing = _stats.isEmpty && _history.isEmpty;
+    for (final e in remote.entries) {
+      final mine = _stats[e.key];
+      final theirs = e.value;
+      if (mine == null) {
+        _stats[e.key] = theirs;
+        continue;
+      }
+      final theirsNewer = (theirs.lastSeen ?? -1) > (mine.lastSeen ?? -1);
+      _stats[e.key] = QuestionStat(
+        right: mine.right > theirs.right ? mine.right : theirs.right,
+        wrong: mine.wrong > theirs.wrong ? mine.wrong : theirs.wrong,
+        lastCorrect: theirsNewer ? (theirs.lastCorrect ?? mine.lastCorrect) : (mine.lastCorrect ?? theirs.lastCorrect),
+        bookmarked: mine.bookmarked || theirs.bookmarked,
+        lastSeen: theirsNewer ? theirs.lastSeen : mine.lastSeen,
+        taken: mine.timesTaken > theirs.timesTaken ? mine.timesTaken : theirs.timesTaken,
+      );
+    }
+    final lic = data['license'];
+    if (hadNothing && lic is String && PracticeExamConfig.licenseCodes.contains(lic)) {
+      _license = lic;
+    }
+    _changed();
+  }
+
   String get license => _license;
   set license(String value) {
     if (value == _license || !PracticeExamConfig.licenseCodes.contains(value)) return;

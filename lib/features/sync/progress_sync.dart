@@ -1,0 +1,140 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/widgets.dart';
+
+import '../practice/data/study_store.dart';
+
+/// Where an account's backup lives. Abstract so tests run without Firebase.
+abstract class RemoteProgress {
+  Future<Map<String, dynamic>?> read(String uid);
+  Future<void> write(String uid, Map<String, dynamic> snapshot);
+}
+
+/// One document per account: `users/{uid}` (see firestore.rules).
+class FirestoreRemoteProgress implements RemoteProgress {
+  FirestoreRemoteProgress([FirebaseFirestore? db]) : _db = db ?? FirebaseFirestore.instance;
+  final FirebaseFirestore _db;
+
+  @override
+  Future<Map<String, dynamic>?> read(String uid) async {
+    final snap = await _db.collection('users').doc(uid).get();
+    return snap.data();
+  }
+
+  @override
+  Future<void> write(String uid, Map<String, dynamic> snapshot) => _db.collection('users').doc(uid).set({
+        ...snapshot,
+        'updatedAt': FieldValue.serverTimestamp(),
+        'v': 1,
+      });
+}
+
+/// Keeps the learner's progress on this phone and backs it up to their
+/// account, so a new phone or a reinstall continues where they were (and
+/// random exams keep avoiding questions already taken).
+///
+/// The phone stays the source of truth and works offline. To stay inside the
+/// free Firestore quota the backup is written rarely: right after signing in,
+/// when the app goes to the background, and after an exam is submitted, at
+/// most once every [minInterval], and only when something changed.
+class ProgressSync with WidgetsBindingObserver {
+  ProgressSync({
+    required this.store,
+    required this.remote,
+    required Stream<String?> uidChanges,
+    this.minInterval = const Duration(minutes: 2),
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now {
+    _uidSub = uidChanges.listen(_onUid);
+    _lastHistory = store.history.length;
+    store.addListener(_onStoreChanged);
+  }
+
+  final StudyStore store;
+  final RemoteProgress remote;
+  final Duration minInterval;
+  final DateTime Function() _clock;
+
+  late final StreamSubscription<String?> _uidSub;
+  String? _uid;
+  String? _lastPushed;
+  DateTime? _lastPushAt;
+  int _lastHistory = 0;
+  bool _busy = false;
+
+  /// Starts syncing with Firebase. Does nothing when Firebase is not ready.
+  static ProgressSync? start(StudyStore store) {
+    try {
+      final sync = ProgressSync(
+        store: store,
+        remote: FirestoreRemoteProgress(),
+        uidChanges: FirebaseAuth.instance.authStateChanges().map((u) => u?.uid),
+      );
+      WidgetsBinding.instance.addObserver(sync);
+      return sync;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _onUid(String? uid) async {
+    _uid = uid;
+    _lastPushed = null;
+    if (uid == null) return;
+    try {
+      final data = await remote.read(uid);
+      if (data != null && _uid == uid) store.mergeCloud(data);
+    } catch (_) {
+      // Offline or not allowed: keep working on the phone, retry later.
+    }
+    await push(force: true);
+  }
+
+  void _onStoreChanged() {
+    // A submitted exam adds a history record: back up soon after it.
+    final n = store.history.length;
+    final examDone = n > _lastHistory;
+    _lastHistory = n;
+    if (examDone) push();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
+      push(force: true);
+    }
+  }
+
+  /// Writes the backup if signed in, something changed and (unless [force])
+  /// the last write is at least [minInterval] old.
+  Future<void> push({bool force = false}) async {
+    final uid = _uid;
+    if (uid == null || _busy) return;
+    final now = _clock();
+    if (!force && _lastPushAt != null && now.difference(_lastPushAt!) < minInterval) return;
+    final snapshot = store.cloudSnapshot();
+    final encoded = jsonEncode(snapshot);
+    if (encoded == _lastPushed) return;
+    _busy = true;
+    try {
+      await remote.write(uid, snapshot);
+      _lastPushed = encoded;
+      _lastPushAt = now;
+    } catch (_) {
+      // Will try again on the next trigger.
+    } finally {
+      _busy = false;
+    }
+  }
+
+  Future<void> dispose() async {
+    store.removeListener(_onStoreChanged);
+    await _uidSub.cancel();
+    try {
+      WidgetsBinding.instance.removeObserver(this);
+    } catch (_) {}
+  }
+}
