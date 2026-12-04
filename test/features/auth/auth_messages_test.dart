@@ -19,6 +19,7 @@ void main() {
         'network-request-failed',
         'operation-not-allowed',
         'account-exists-with-different-credential',
+        'invalid-cert-hash',
       ]) {
         expect(authErrorMessage(code), isNot(authErrorMessage('unknown-code')), reason: code);
       }

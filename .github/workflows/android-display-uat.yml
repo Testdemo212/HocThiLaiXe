@@ -46,6 +46,15 @@ jobs:
       - name: Flutter tests
         run: flutter test
 
+      # Same stable key as the main build workflow (android-debug-keystore-v1)
+      # so every CI-built APK — this one included — shares one SHA-1. See the
+      # comment in build_apk.yml and docs/FIREBASE_SETUP.md for why.
+      - name: Restore stable CI debug keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore-v1
+
       - name: Build release APK for display UAT
         run: >-
           flutter build apk --release

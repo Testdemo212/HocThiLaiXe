@@ -24,6 +24,8 @@ String authErrorMessage(String code) {
       return 'Hình thức đăng nhập này chưa được bật. Liên hệ hỗ trợ.';
     case 'account-exists-with-different-credential':
       return 'Email này đã đăng ký bằng cách khác. Hãy đăng nhập bằng email và mật khẩu.';
+    case 'invalid-cert-hash':
+      return 'Đăng nhập Google chưa được bật cho bản cài này. Dùng email và mật khẩu, hoặc báo cho người phát triển.';
     default:
       return genericAuthErrorMessage;
   }

@@ -1,6 +1,10 @@
 # HocThiLaiXe.app — Android Release and Signing Checklist
 
-## Latest CI evidence
+## Debug key is now pinned (CI test-signing only)
+
+Both build workflows now cache `~/.android/debug.keystore` under a fixed key (`android-debug-keystore-v1`) so every CI-built APK shares one stable debug certificate instead of a new one per run — needed so Google Sign-In (which checks the APK's SHA-1) keeps working across builds. See `docs/FIREBASE_SETUP.md`. This is still the Android debug certificate, still not a production key, and the fingerprint below is now outdated (recorded before this change; a fresh one has not been re-captured here).
+
+## Latest CI evidence (outdated — predates the pinned debug key above)
 
 - Workflow: Build Android APK.
 - Run: #39 / ID `46423533981`.

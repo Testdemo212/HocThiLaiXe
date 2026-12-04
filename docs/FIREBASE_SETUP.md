@@ -7,15 +7,24 @@ File `android/app/google-services.json` nằm trong repo; nó chỉ chứa đị
 
 1. **Authentication → Sign-in method:** bật **Email/Password** và **Google**.
    - Google: chọn email hỗ trợ dự án, lưu.
-2. **Google Cloud Console → APIs & Services → Credentials:** các khóa API do Firebase tạo đã được giới hạn theo danh sách API (25 API), giữ nguyên.
-   - *Application restrictions* (Android apps) cần **cả tên gói `app.thibanglx.gplx` và SHA-1** của khóa ký. APK do CI dựng hiện ký bằng khóa debug đổi theo từng lần build, nên **chưa bật** giới hạn này, kẻo đăng nhập bị từ chối. Bật sau khi có khóa ký phát hành cố định và thêm SHA-1 của nó.
-3. **Billing:** đặt cảnh báo ngân sách (chưa cần nâng Blaze cho đăng nhập; cần khi thêm Cloud Functions cho phòng thi online).
+2. **Project Settings → General → Your apps → `app.thibanglx.gplx` → Add fingerprint:** thêm SHA-1 của khóa ký CI (xem mục "SHA-1 và lỗi `invalid-cert-hash`" bên dưới). Đây là bước **bắt buộc** để đăng nhập Google chạy được trên APK do CI dựng, không phải tùy chọn.
+3. **Google Cloud Console → APIs & Services → Credentials:** các khóa API do Firebase tạo đã được giới hạn theo danh sách API (25 API), giữ nguyên.
+   - *Application restrictions* (Android apps) cần **cả tên gói `app.thibanglx.gplx` và SHA-1** của khóa ký phát hành thật (không phải khóa CI test ở trên). Chưa bật giới hạn này vì chưa có khóa ký phát hành cố định — bật sau khi có.
+4. **Billing:** đặt cảnh báo ngân sách (chưa cần nâng Blaze cho đăng nhập; cần khi thêm Cloud Functions cho phòng thi online).
 
 ## Cách đăng nhập trong app
 
 - Email và mật khẩu: `AuthService.signInWithEmail` / `signUpWithEmail` (đăng ký gửi email xác minh, người dùng vẫn đăng nhập sau khi tạo).
-- Google: `AuthService.signInWithGoogle` dùng luồng trình duyệt của Firebase (`signInWithProvider`). Luồng này **không cần SHA-1**, nên chạy được cả với APK do CI dựng bằng khóa debug đổi theo từng lần build.
-- Khi có khóa ký phát hành cố định, có thể chuyển sang đăng nhập Google gốc (gói `google_sign_in`): cần thêm SHA-1 vào ứng dụng Android trên Firebase rồi tải lại `google-services.json`.
+- Google: `AuthService.signInWithGoogle` dùng luồng trình duyệt của Firebase (`signInWithProvider`). **Luồng này vẫn cần SHA-1** của khóa ký ứng dụng được đăng ký trên Firebase — ban đầu tưởng không cần, nhưng thực tế thiết bị báo lỗi `invalid-cert-hash` vì Google xác minh SHA-1 của APK gọi đăng nhập trước khi cấp token, kể cả qua trình duyệt.
+- Khi có khóa ký phát hành cố định, nên chuyển hẳn sang dùng đúng khóa đó cho mọi bản phát hành thật và thêm SHA-1 của nó trên Firebase (có thể giữ song song SHA-1 của khóa CI test cho các bản build thử).
+
+## SHA-1 và lỗi `invalid-cert-hash`
+
+CI không có `android/key.properties` nên bản release ký bằng khóa debug (`android/app/build.gradle`). Mặc định mỗi lần chạy CI, máy ảo tạo khóa debug mới hoàn toàn (SHA-1 đổi liên tục) — nên trước đây đăng nhập Google luôn báo lỗi `invalid-cert-hash`, vì Firebase không nhận ra SHA-1 lạ mỗi lần.
+
+Đã sửa: cả hai workflow (`build_apk.yml`, `android-display-uat.yml`) giờ cache `~/.android/debug.keystore` theo khóa cố định `android-debug-keystore-v1`, nên khóa debug không đổi giữa các lần chạy nữa — APK CI dựng ra luôn cùng một SHA-1. Khóa này chỉ dùng để CI build và thử nghiệm, **không phải khóa ký phát hành thật**, không dùng để đăng Google Play.
+
+SHA-1 hiện tại của khóa CI (cần thêm vào Firebase theo bước 2 ở trên): `CHỜ_CẬP_NHẬT_SAU_KHI_CI_CHẠY_ỔN_ĐỊNH`.
 
 ## Lưu ý
 
