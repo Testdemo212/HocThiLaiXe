@@ -58,7 +58,7 @@ class RoomSession {
 
   final String roomId;
 
-  /// Licence the leader is studying, e.g. 'B' or 'D'.
+  /// Licence the leader is studying, e.g. 'C1' or 'D'.
   final String leaderLicense;
   final int round;
 

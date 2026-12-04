@@ -14,8 +14,12 @@ class PracticeExamConfig {
   final int durationMinutes;
   final int passScore;
 
+  /// Licences covered by the app: C1, C, D1, D2, D. Hạng B is out of scope.
+  static const licenseCodes = <String>['C1', 'C', 'D1', 'D2', 'D'];
+
+  /// Structure from 01/03/2027: Thông tư 108/2026/TT-BCA, Phụ lục III mục A
+  /// (số câu, thời gian) and mục A.III (điểm đạt tối thiểu).
   static const supported = <PracticeExamConfig>[
-    PracticeExamConfig(licenseCode: 'B', questionCount: 50, durationMinutes: 33, passScore: 45),
     PracticeExamConfig(licenseCode: 'C1', questionCount: 60, durationMinutes: 40, passScore: 54),
     PracticeExamConfig(licenseCode: 'C', questionCount: 70, durationMinutes: 47, passScore: 63),
     PracticeExamConfig(licenseCode: 'D1', questionCount: 80, durationMinutes: 53, passScore: 72),
@@ -23,10 +27,10 @@ class PracticeExamConfig {
     PracticeExamConfig(licenseCode: 'D', questionCount: 80, durationMinutes: 53, passScore: 72),
   ];
 
-  /// Structure in force until the day before [newRulesFrom] (before
-  /// Thông tư 108/2026/TT-BCA applies to the theory test).
+  /// Structure in force until the day before [newRulesFrom]: Thông tư
+  /// 12/2025/TT-BCA, Phụ lục IV mục A (kept in force until 28/02/2027 by
+  /// Thông tư 108/2026/TT-BCA).
   static const legacy = <PracticeExamConfig>[
-    PracticeExamConfig(licenseCode: 'B', questionCount: 30, durationMinutes: 20, passScore: 27),
     PracticeExamConfig(licenseCode: 'C1', questionCount: 35, durationMinutes: 22, passScore: 32),
     PracticeExamConfig(licenseCode: 'C', questionCount: 40, durationMinutes: 24, passScore: 36),
     PracticeExamConfig(licenseCode: 'D1', questionCount: 45, durationMinutes: 26, passScore: 41),

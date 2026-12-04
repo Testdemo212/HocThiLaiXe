@@ -40,10 +40,11 @@ class FaqAndTermsScreen extends StatelessWidget {
     (
       question: 'Mỗi hạng thi bao nhiêu câu, bao lâu, đạt bao nhiêu?',
       answer:
-          'Đến hết 28/02/2027: hạng B 30 câu/20 phút (đạt từ 27 câu), C1 35 câu/22 phút (32), '
+          'Ứng dụng dành cho các hạng C1, C, D1, D2, D.\n\n'
+              'Đến hết 28/02/2027 (Thông tư 12/2025/TT-BCA, Phụ lục IV): C1 35 câu/22 phút (đạt từ 32 câu), '
               'C 40 câu/24 phút (36), D1, D2, D 45 câu/26 phút (41).\n\n'
-              'Từ 01/03/2027 theo Thông tư 108/2026/TT-BCA: B 50 câu/33 phút (45), C1 60 câu/40 phút (54), '
-              'C 70 câu/47 phút (63), D 80 câu/53 phút (72). Mỗi câu 1 điểm.\n\n'
+              'Từ 01/03/2027 (Thông tư 108/2026/TT-BCA, Phụ lục III): C1 60 câu/40 phút (54), '
+              'C 70 câu/47 phút (63), D1, D2, D 80 câu/53 phút (72). Mỗi câu 1 điểm.\n\n'
               'Phòng thi trong app tự chọn cấu hình theo ngày hiện tại của máy.',
     ),
     (
@@ -52,15 +53,17 @@ class FaqAndTermsScreen extends StatelessWidget {
           'Là 60 câu về tình huống mất an toàn giao thông nghiêm trọng trong bộ 600 câu. Mỗi đề sát hạch '
               'thật có một câu điểm liệt (Công văn 2262/CSGT-P5). Sai hoặc bỏ trống câu này thì bài thi '
               'KHÔNG ĐẠT, dù các câu còn lại đúng hết.\n\n'
-              'Đề thi thử trong app rút ngẫu nhiên từ 600 câu nên có thể chứa nhiều hơn một câu điểm liệt.',
+              'Mỗi đề thi thử trong app cũng có đúng một câu điểm liệt.',
     ),
     (
       question: 'Đề thi thử có giống đề thật không?',
       answer:
-          'Số câu, thời gian làm bài và điểm đạt theo quy định của từng hạng. Đề thật còn chia câu hỏi '
-              'theo nhóm (ví dụ hạng B 30 câu: 8 câu quy tắc giao thông, 9 câu biển báo, 9 câu sa hình và '
-              'mỗi nhóm một câu điểm liệt, văn hóa, kỹ thuật lái, cấu tạo sửa chữa). Đề thi thử trong app '
-              'hiện rút ngẫu nhiên từ bộ 600 câu nên chưa chia nhóm như vậy, hãy xem đây là bài luyện tập.',
+          'Số câu, thời gian làm bài và điểm đạt theo quy định của từng hạng. Đến hết 28/02/2027, đề '
+              'trong app chia câu theo nhóm đúng Công văn 2262/CSGT-P5 (ví dụ hạng C1 35 câu: 10 câu quy '
+              'định chung, 1 câu điểm liệt, 1 câu văn hóa, 2 câu kỹ thuật lái, 1 câu cấu tạo sửa chữa, '
+              '10 câu biển báo, 10 câu sa hình). Cấu trúc từ 01/03/2027 chưa có văn bản hướng dẫn chia '
+              'nhóm; tạm thời đề rút ngẫu nhiên từ 600 câu kèm một câu điểm liệt như cấu trúc hiện hành '
+              'và sẽ cập nhật khi có văn bản.',
     ),
     (
       question: 'Ứng dụng có phần mô phỏng hay thi thực hành không?',

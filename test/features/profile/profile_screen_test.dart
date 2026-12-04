@@ -38,10 +38,10 @@ void main() {
     expect(find.text('Cá nhân'), findsOneWidget);
     expect(find.textContaining('Khách'), findsOneWidget);
 
-    // Solo exam follows the structure of the day (B before 01/03/2027).
-    expect(find.text('Thi đua một mình · Hạng B'), findsOneWidget);
-    expect(find.textContaining('30 câu · 20 phút · đạt từ 27'), findsOneWidget);
-    expect(find.textContaining('Dưới 15 câu (50%)'), findsOneWidget);
+    // Solo exam follows the structure of the day (C1 before 01/03/2027).
+    expect(find.text('Thi đua một mình · Hạng C1'), findsOneWidget);
+    expect(find.textContaining('35 câu · 22 phút · đạt từ 32'), findsOneWidget);
+    expect(find.textContaining('Dưới 18 câu (50%)'), findsOneWidget);
     expect(find.text('Bắt đầu thi'), findsOneWidget);
 
     // Friends room is announced but not available, and needs login.

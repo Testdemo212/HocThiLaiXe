@@ -1,6 +1,6 @@
 # 🚗 HocThiLaiXe.app (Version 1)
 
-Ứng dụng Android ôn luyện lý thuyết Giấy phép lái xe (GPLX) ô tô các hạng **B, C1, C, D1, D2, D**, dùng bộ
+Ứng dụng Android ôn luyện lý thuyết Giấy phép lái xe (GPLX) ô tô các hạng **C1, C, D1, D2, D**, dùng bộ
 **600 câu hỏi sát hạch do Cục Cảnh sát giao thông (Bộ Công an) ban hành năm 2025**
 (Công văn 2262/CSGT-P5 ngày 07/05/2025, áp dụng từ 01/06/2025).
 

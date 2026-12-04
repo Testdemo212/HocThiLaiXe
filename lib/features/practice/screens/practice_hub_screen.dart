@@ -72,7 +72,7 @@ class _HubBody extends StatelessWidget {
   final StudyStore store;
   final DateTime? now;
 
-  static const _licenses = ['B', 'C1', 'C', 'D1', 'D2', 'D'];
+  static const _licenses = PracticeExamConfig.licenseCodes;
 
   PracticeExamConfig get _config =>
       PracticeExamConfig.forLicenseOn(store.license, now ?? DateTime.now())!;

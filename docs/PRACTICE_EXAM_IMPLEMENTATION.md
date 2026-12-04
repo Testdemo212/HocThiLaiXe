@@ -6,7 +6,7 @@
 
 ## Implemented on feature/practice-exam-engine
 
-- Practice exam configuration model for B, C1, C, D1, D2, and D.
+- Practice exam configuration model for C1, C, D1, D2, and D (no B).
 - Exam question model with question identity, prompt, ordered options, critical flag, and optional image URL.
 - Exam question model deliberately excludes `correct_option`.
 - Timed exam screen with question navigation, answer selection, progress, monotonic countdown, lifecycle resume handling, guarded submission, timeout state, and result dialog.
