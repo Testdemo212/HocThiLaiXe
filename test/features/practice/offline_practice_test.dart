@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:convert';
 import 'dart:io';
 
@@ -10,6 +11,7 @@ import 'package:hocthilaixe_app/features/practice/models/practice_exam_config.da
 import 'package:hocthilaixe_app/features/practice/screens/exam_room_screen.dart';
 import 'package:hocthilaixe_app/features/practice/screens/practice_hub_screen.dart';
 import 'package:hocthilaixe_app/features/practice/screens/study_session_screen.dart';
+import 'package:hocthilaixe_app/features/study_rooms/logic/room_logic.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 OfflineBank realBank({Set<int> critical = const {}}) => OfflineBank.parse(
@@ -34,6 +36,21 @@ OfflineBank tinyBank({Set<int> critical = const {}}) => OfflineBank(
 Future<StudyStore> freshStore([Map<String, Object> initial = const {}]) async {
   SharedPreferences.setMockInitialValues(initial);
   return StudyStore.forTest(await SharedPreferences.getInstance());
+}
+
+/// Asserts the round rule inside every chapter: no question left out of
+/// [picked] was taken fewer times than one that was picked.
+void expectLeastTakenFirst(OfflineBank bank, List<BankQuestion> picked, int Function(int) taken, {String? reason}) {
+  final pickedNums = {for (final q in picked) q.number};
+  for (var c = 1; c <= 6; c++) {
+    final group = [for (final q in bank.inChapter(c)) if (!bank.isCritical(q.number)) q.number];
+    final inExam = group.where(pickedNums.contains).toList();
+    final left = group.where((n) => !pickedNums.contains(n)).toList();
+    if (inExam.isEmpty || left.isEmpty) continue;
+    final mostPicked = inExam.map(taken).reduce(max);
+    final leastLeft = left.map(taken).reduce(min);
+    expect(mostPicked <= leastLeft, isTrue, reason: '${reason ?? ''} chương $c lấy câu đã thi nhiều hơn câu còn lại');
+  }
 }
 
 void main() {
@@ -139,28 +156,37 @@ void main() {
       expect(all.length, 385);
     });
 
-    test('prefers never-answered questions, then the longest ago, inside each group', () {
+    test('prefers never-taken questions, then the least taken, inside each group', () {
       final bank = realBank();
-      // 1..300 answered recently, 301..590 answered long ago, 591..595 never.
-      int? seen(int n) => n <= 300 ? 2000 + n : (n <= 590 ? 1000 + n : (n <= 595 ? null : 1000 + n));
-      final picked = ExamBuilder.random(bank, config, lastSeen: seen);
+      // 591..595 never taken; in chapter 1 only 1..20 were taken once, the
+      // rest twice; every other question once.
+      int taken(int n) => n >= 591 && n <= 595 ? 0 : (n <= 180 && n > 20 ? 2 : 1);
+      int? seen(int n) => taken(n) == 0 ? null : n;
+      final picked = ExamBuilder.random(bank, config, lastSeen: seen, timesTaken: taken);
       final nums = {for (final q in picked) q.number};
       expect(nums.containsAll({for (var n = 591; n <= 595; n++) n}), isTrue);
-      // Chapter 1 is all "recent". Without a critical list C1 takes 10 + the
-      // critical slot = 11 questions from it: the 11 oldest are 1..11.
-      expect(nums.where((n) => n <= 180).toSet(), {for (var n = 1; n <= 11; n++) n});
+      // C1 takes 11 questions from chapter 1 (no critical list here): all of
+      // them come from the least taken 1..20, chosen at random.
+      final ch1 = nums.where((n) => n <= 180).toSet();
+      expect(ch1.length, 11);
+      expect(ch1.every((n) => n <= 20), isTrue);
     });
 
-    test('with a critical list it still adds the least recently seen critical question', () {
+    test('with a critical list the critical question is never the one just taken', () {
       final bank = realBank(critical: {10, 20, 30});
-      // Everything except the criticals was never answered; 20 is the oldest critical.
+      // All three criticals were taken once; 30 was in the most recent exam.
       int? seen(int n) => switch (n) { 10 => 500, 20 => 100, 30 => 900, _ => null };
-      for (var i = 0; i < 10; i++) {
+      final chosen = <int>{};
+      for (var i = 0; i < 20; i++) {
         final picked = ExamBuilder.random(bank, config, lastSeen: seen);
-        expect(picked.length, 35);
-        expect({for (final q in picked) q.number}.length, 35);
-        expect(picked.map((q) => q.number), contains(20));
+        final nums = [for (final q in picked) q.number];
+        expect(nums.length, 35);
+        expect(nums.toSet().length, 35);
+        expect(nums, isNot(contains(30)));
+        chosen.addAll(nums.where((n) => n == 10 || n == 20));
       }
+      // 10 and 20 are in the same round, so both get picked over 20 exams.
+      expect(chosen, {10, 20});
     });
 
     test('a fixed set is repeatable and sets differ from each other', () {
@@ -221,6 +247,106 @@ void main() {
     });
   });
 
+
+  group('random exam when unseen questions run out', () {
+    final config = PracticeExamConfig.forLicenseOn('C1', DateTime(2026, 12, 2))!;
+
+    test('goes round by round, always full, never fails or restarts', () {
+      final bank = realBank();
+      final seen = <int, int>{};
+      final taken = <int, int>{};
+      // Chapter 6 holds 115 questions, 10 per C1 exam: unseen ones run out
+      // during exam 12. Go on well past that.
+      for (var i = 1; i <= 40; i++) {
+        final picked = ExamBuilder.random(
+          bank,
+          config,
+          lastSeen: (n) => seen[n],
+          timesTaken: (n) => taken[n] ?? 0,
+        );
+        final nums = [for (final q in picked) q.number];
+        expect(nums.length, 35, reason: 'đề $i phải đủ 35 câu');
+        expect(nums.toSet().length, 35, reason: 'đề $i không lặp câu trong đề');
+        expectLeastTakenFirst(bank, picked, (n) => taken[n] ?? 0, reason: 'đề $i');
+        for (final n in nums) {
+          seen[n] = i;
+          taken[n] = (taken[n] ?? 0) + 1;
+        }
+      }
+    });
+
+    test('the second round is reshuffled, not a replay of the first', () {
+      final bank = realBank();
+      final seen = <int, int>{};
+      final taken = <int, int>{};
+      final rng = Random(7);
+      final examOf = <int, int>{}; // chapter-6 question -> its exam in round 1
+      final ch6 = {for (final q in bank.inChapter(6)) q.number};
+      for (var i = 1; i <= 22; i++) {
+        final picked = ExamBuilder.random(
+          bank,
+          config,
+          random: rng,
+          lastSeen: (n) => seen[n],
+          timesTaken: (n) => taken[n] ?? 0,
+        );
+        final round2 = <int>{};
+        for (final q in picked) {
+          final n = q.number;
+          if (ch6.contains(n)) {
+            if ((taken[n] ?? 0) == 0) {
+              examOf[n] = i;
+            } else {
+              round2.add(examOf[n]!);
+            }
+          }
+          seen[n] = i;
+          taken[n] = (taken[n] ?? 0) + 1;
+        }
+        // From exam 13 on chapter 6 is in its second round: its questions
+        // come from several exams of the first round, not one exam replayed.
+        if (i >= 13) expect(round2.length, greaterThanOrEqualTo(3), reason: 'đề $i');
+      }
+    });
+
+    test('a repeated exam swaps one question, no reshuffle', () {
+      final bank = realBank();
+      int? seen(int n) => n;
+      int taken(int n) => n; // a full order, so the swap is visible
+      final first = ExamBuilder.random(bank, config, random: Random(1), lastSeen: seen, timesTaken: taken);
+      final again = ExamBuilder.random(
+        bank,
+        config,
+        random: Random(1),
+        lastSeen: seen,
+        timesTaken: taken,
+        avoid: {ExamBuilder.signature(first.map((q) => q.number))},
+      );
+      final a = {for (final q in first) q.number};
+      final b = {for (final q in again) q.number};
+      expect(b.length, 35);
+      expect(a.intersection(b).length, 34);
+    });
+
+    test('room rounds take unused questions, then the least used', () {
+      final bank = realBank();
+      final used = {for (final q in bank.questions) q.number: 1 + q.number % 3};
+      final picked = ExamBuilder.seeded(bank, config, 'room|C1|4', usedInRound: used, usedCount: used);
+      expect(picked.length, 35);
+      expectLeastTakenFirst(bank, picked, (n) => used[n]!);
+    });
+
+    test('five rounds of a room are full exams that never repeat an exam', () {
+      final bank = realBank();
+      final sigs = <String>{};
+      for (var r = 1; r <= RoomSession.maxRounds; r++) {
+        final exam = RoomSession(roomId: 'abc', leaderLicense: 'C1', round: r).questions(bank, DateTime(2026, 12, 2))!;
+        expect(exam.length, 35);
+        expect(sigs.add(ExamBuilder.signature(exam.map((q) => q.number))), isTrue);
+      }
+    });
+  });
+
   group('StudyStore', () {
     test('remembers when each question was last answered, across a restart', () async {
       final store = await freshStore();
@@ -236,6 +362,16 @@ void main() {
       final reopened = StudyStore.forTest(prefs);
       expect(reopened.lastSeenAt(5), store.lastSeenAt(5));
       expect(reopened.lastSeenAt(8), isNull);
+    });
+
+    test('a submitted exam marks blank questions as taken, without a score', () async {
+      final store = await freshStore();
+      store.recordAll({6: false, 7: true}, seen: [6, 7, 8]);
+      expect(store.lastSeenAt(8), isNotNull);
+      expect(store.timesTakenOf(8), 1);
+      expect(store.timesTakenOf(6), 1);
+      expect(store.statOf(8).right + store.statOf(8).wrong, 0);
+      expect(store.lastSeenAt(9), isNull);
     });
 
     test('a saved hạng B from an older version falls back to C1', () async {

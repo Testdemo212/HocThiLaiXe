@@ -87,7 +87,7 @@ class _ExamRoomScreenState extends State<ExamRoomScreen> {
     widget.store.recordAll({
       for (final q in widget.questions)
         if (_answers.containsKey(q.number)) q.number: _answers[q.number] == q.answer,
-    });
+    }, seen: widget.questions.map((q) => q.number));
     widget.store.addExam(
       ExamRecord(
         at: DateTime.now(),

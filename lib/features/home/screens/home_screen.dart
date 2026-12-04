@@ -117,6 +117,7 @@ class _HomeBody extends StatelessWidget {
                   bank,
                   config,
                   lastSeen: store.lastSeenAt,
+                  timesTaken: store.timesTakenOf,
                   avoid: store.examSignatures,
                 ),
                 config: config,

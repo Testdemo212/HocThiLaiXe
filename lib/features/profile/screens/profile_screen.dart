@@ -72,6 +72,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         bank,
         rules.config,
         lastSeen: store.lastSeenAt,
+        timesTaken: store.timesTakenOf,
         avoid: store.examSignatures,
       ),
       config: rules.config,

@@ -57,24 +57,27 @@ class ExamBuilder {
   /// group structure is verified, so questions are drawn freely and at least
   /// one critical question is included.
   ///
-  /// When [lastSeen] is given (question number -> time last answered, or null
-  /// if never), questions never answered come first, then the ones answered
-  /// longest ago, so consecutive exams do not repeat the same questions until
-  /// the group has been used up. Ties are broken at random. Exams whose
-  /// [signature] is in [avoid] are never returned.
+  /// Inside each group the draw goes round by round: questions taken the
+  /// fewest times ([timesTaken], 0 = never) come first, so no question comes
+  /// back until every question of its group has been taken as often. Inside
+  /// one round the choice is random, so a second round does not replay the
+  /// first round's exams in the same order. Questions of the most recent exam
+  /// ([lastSeen], time last taken) go last within their round. The exam is
+  /// always full: it never fails and never resets the rounds. When the
+  /// result's [signature] is in [avoid] (the same exam was taken before), the
+  /// next try swaps one question for another of its group.
   static List<BankQuestion> random(
     OfflineBank bank,
     PracticeExamConfig config, {
     Random? random,
     int? Function(int number)? lastSeen,
+    int Function(int number)? timesTaken,
     Set<String> avoid = const {},
   }) {
     final rng = random ?? Random();
     late List<BankQuestion> picked;
     for (var attempt = 0; attempt < 30; attempt++) {
-      // After a few tries drop the recency order: it can be deterministic and
-      // keep proposing the same exam when the learner did not submit it.
-      picked = _pick(bank, config, rng, lastSeen: attempt < 5 ? lastSeen : null);
+      picked = _pick(bank, config, rng, lastSeen: lastSeen, timesTaken: timesTaken, variant: attempt);
       if (!avoid.contains(signature(picked.map((q) => q.number)))) break;
     }
     return picked;
@@ -101,13 +104,16 @@ class ExamBuilder {
 
   /// The exam of a shared room. It depends only on [seedKey] (room id, licence
   /// and round), so every device that builds it gets the same questions.
-  /// Questions in [exclude] (used by earlier rounds) are used last, and exams
+  /// [usedInRound] maps a question to the latest earlier round that used it
+  /// and [usedCount] to how many earlier rounds used it: unused questions come
+  /// first, then the least used at random, the previous round's last. Exams
   /// whose [signature] is in [avoid] are skipped.
   static List<BankQuestion> seeded(
     OfflineBank bank,
     PracticeExamConfig config,
     String seedKey, {
-    Set<int> exclude = const {},
+    Map<int, int> usedInRound = const {},
+    Map<int, int> usedCount = const {},
     Set<String> avoid = const {},
   }) {
     late List<BankQuestion> picked;
@@ -116,7 +122,9 @@ class ExamBuilder {
         bank,
         config,
         Random(stableHash('$seedKey#$attempt')),
-        lastSeen: exclude.isEmpty ? null : (n) => exclude.contains(n) ? 1 : null,
+        lastSeen: usedInRound.isEmpty ? null : (n) => usedInRound[n],
+        timesTaken: usedCount.isEmpty ? null : (n) => usedCount[n] ?? 0,
+        variant: attempt,
       );
       if (!avoid.contains(signature(picked.map((q) => q.number)))) break;
     }
@@ -128,13 +136,37 @@ class ExamBuilder {
     PracticeExamConfig config,
     Random random, {
     int? Function(int number)? lastSeen,
+    int Function(int number)? timesTaken,
+    int variant = 0,
   }) {
+    final order = _Usage(lastSeen, timesTaken);
     final blueprint = ExamBlueprint.forConfig(config);
     if (blueprint != null) {
-      final picked = _pickByBlueprint(bank, blueprint, random, lastSeen);
+      final picked = _pickByBlueprint(bank, blueprint, random, order, variant);
       if (picked != null) return picked;
     }
-    return _pickFree(bank, config, random, lastSeen);
+    return _pickFree(bank, config, random, order, variant);
+  }
+
+  /// The first [count] of [ordered], except that variant v > 0 swaps the last
+  /// of them for a later one, when [poolIndex] is the pool this variant turns
+  /// (pools take turns: variant 1 -> pool 0, 2 -> pool 1, …). The swap takes
+  /// the next candidate in order, so the exam stays as old-first as it can.
+  static List<BankQuestion> _take(
+    List<BankQuestion> ordered,
+    int count,
+    int variant,
+    int poolIndex,
+    int poolCount,
+  ) {
+    final n = min(count, ordered.length);
+    if (variant == 0 || n == 0 || (variant - 1) % poolCount != poolIndex) {
+      return ordered.take(n).toList();
+    }
+    final step = 1 + (variant - 1) ~/ poolCount;
+    final swapAt = n - 1 + step;
+    if (swapAt >= ordered.length) return ordered.take(n).toList();
+    return [...ordered.take(n - 1), ordered[swapAt]];
   }
 
   /// No verified group structure: [config.questionCount] questions drawn at
@@ -146,20 +178,20 @@ class ExamBuilder {
     OfflineBank bank,
     PracticeExamConfig config,
     Random random,
-    int? Function(int number)? lastSeen,
+    _Usage usage,
+    int variant,
   ) {
     final criticals = bank.criticalQuestions;
     if (criticals.isEmpty) {
-      final pool = _byRecency([...bank.questions]..shuffle(random), lastSeen);
-      return pool.take(min(config.questionCount, pool.length)).toList();
+      final pool = usage.order([...bank.questions]..shuffle(random));
+      return _take(pool, config.questionCount, variant, 0, 1);
     }
-    final critical = _byRecency([...criticals]..shuffle(random), lastSeen).first;
-    final others = _byRecency(
+    final critical = _take(usage.order([...criticals]..shuffle(random)), 1, variant, 0, 2);
+    final others = usage.order(
       [for (final q in bank.questions) if (!bank.isCritical(q.number)) q]..shuffle(random),
-      lastSeen,
     );
-    final rest = others.take(min(config.questionCount - 1, others.length));
-    return [critical, ...rest]..shuffle(random);
+    final rest = _take(others, config.questionCount - 1, variant, 1, 2);
+    return [...critical, ...rest]..shuffle(random);
   }
 
   /// Pools of a blueprint: the critical list, then each chapter without its
@@ -194,13 +226,15 @@ class ExamBuilder {
     OfflineBank bank,
     ExamBlueprint blueprint,
     Random random,
-    int? Function(int number)? lastSeen,
+    _Usage usage,
+    int variant,
   ) {
     final pools = _pools(bank, blueprint);
     if (pools == null) return null;
     final result = <BankQuestion>[];
-    for (final (_, pool, quota) in pools) {
-      result.addAll(_byRecency([...pool]..shuffle(random), lastSeen).take(quota));
+    for (var i = 0; i < pools.length; i++) {
+      final (_, pool, quota) = pools[i];
+      result.addAll(_take(usage.order([...pool]..shuffle(random)), quota, variant, i, pools.length));
     }
     return result..shuffle(random);
   }
@@ -226,20 +260,6 @@ class ExamBuilder {
     return result..shuffle(Random(stableHash('${config.licenseCode}|set$setNumber')));
   }
 
-  /// Orders an already shuffled [shuffled] list: never answered first, then
-  /// oldest answer first. The shuffled position breaks ties, so the result is
-  /// random within a group and does not depend on the sort being stable.
-  static List<BankQuestion> _byRecency(
-    List<BankQuestion> shuffled,
-    int? Function(int number)? lastSeen,
-  ) {
-    if (lastSeen == null) return shuffled;
-    final rank = {for (var i = 0; i < shuffled.length; i++) shuffled[i].number: i};
-    return [...shuffled]..sort((a, b) {
-        final byTime = (lastSeen(a.number) ?? -1).compareTo(lastSeen(b.number) ?? -1);
-        return byTime != 0 ? byTime : rank[a.number]!.compareTo(rank[b.number]!);
-      });
-  }
 
   /// Grades [answers] (question number -> chosen option index) on the device.
   static LocalGrade grade(
@@ -272,5 +292,41 @@ class ExamBuilder {
       wrong: wrong,
       unanswered: unanswered,
     );
+  }
+}
+
+/// How a group of questions is ordered for a draw.
+class _Usage {
+  const _Usage(this.lastSeen, this.timesTaken);
+
+  final int? Function(int number)? lastSeen;
+  final int Function(int number)? timesTaken;
+
+  int _count(int n) {
+    final t = timesTaken;
+    if (t != null) return t(n);
+    return lastSeen?.call(n) == null ? 0 : 1;
+  }
+
+  /// Orders an already shuffled list: fewest times taken first; within the
+  /// same count, questions of the most recent exam last; otherwise the
+  /// shuffled position, so the order inside a round is random and does not
+  /// depend on the sort being stable.
+  List<BankQuestion> order(List<BankQuestion> shuffled) {
+    if (lastSeen == null && timesTaken == null) return shuffled;
+    int? newest;
+    for (final q in shuffled) {
+      final s = lastSeen?.call(q.number);
+      if (s != null && (newest == null || s > newest)) newest = s;
+    }
+    final rank = {for (var i = 0; i < shuffled.length; i++) shuffled[i].number: i};
+    int justSeen(int n) => newest != null && lastSeen?.call(n) == newest ? 1 : 0;
+    return [...shuffled]..sort((a, b) {
+        final byCount = _count(a.number).compareTo(_count(b.number));
+        if (byCount != 0) return byCount;
+        final byRecent = justSeen(a.number).compareTo(justSeen(b.number));
+        if (byRecent != 0) return byRecent;
+        return rank[a.number]!.compareTo(rank[b.number]!);
+      });
   }
 }
