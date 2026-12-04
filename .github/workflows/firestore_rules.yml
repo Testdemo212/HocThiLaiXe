@@ -1,0 +1,36 @@
+name: Firestore rules
+
+on:
+  pull_request:
+    paths:
+      - firestore.rules
+      - firebase.json
+      - firestore/**
+      - lib/features/practice/models/practice_exam_config.dart
+      - .github/workflows/firestore_rules.yml
+  push:
+    branches: [main]
+    paths:
+      - firestore.rules
+      - firebase.json
+      - firestore/**
+      - lib/features/practice/models/practice_exam_config.dart
+
+jobs:
+  rules-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install test tools
+        working-directory: firestore
+        run: npm ci --no-audit --no-fund
+      - name: Run Security Rules tests on the Firestore emulator
+        working-directory: firestore
+        run: npx firebase emulators:exec --only firestore --project demo-hocthilaixe --config ../firebase.json "npm test"
