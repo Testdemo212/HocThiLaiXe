@@ -195,7 +195,8 @@ class _LocalDataCard extends StatelessWidget {
         title: const Text('Xóa dữ liệu trên máy?'),
         content: const Text(
           'Tiến độ ôn luyện, câu đã lưu, câu hay sai, lịch sử thi và bài đang làm dở trên máy này '
-          'sẽ bị xóa và không lấy lại được. Bộ 600 câu hỏi và hạng đang ôn vẫn giữ nguyên.',
+          'sẽ bị xóa và không lấy lại được. Nếu đang đăng nhập, bản sao lưu trên tài khoản cũng bị xóa theo. '
+          'Bộ 600 câu hỏi và hạng đang ôn vẫn giữ nguyên.',
         ),
         actions: [
           TextButton(

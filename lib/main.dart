@@ -12,6 +12,7 @@ import 'features/home/screens/home_screen.dart';
 import 'features/practice/data/study_store.dart';
 import 'features/practice/screens/practice_hub_screen.dart';
 import 'features/profile/screens/profile_screen.dart';
+import 'features/sync/progress_sync.dart';
 import 'features/utilities/screens/utilities_screen.dart';
 
 void main() async {
@@ -38,7 +39,9 @@ void main() async {
     await Firebase.initializeApp();
   } catch (_) {}
 
-  await StudyStore.open();
+  final store = await StudyStore.open();
+  // Backs progress up to the learner's account once they sign in.
+  ProgressSync.start(store);
 
   runApp(const MyApp());
 }
