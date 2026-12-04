@@ -122,13 +122,13 @@ void main() {
       final seen = <int, int>{};
       var clock = 0;
       final all = <int>{};
-      // Chapter 6 gives 9 questions per exam out of 115, so 12 exams still
-      // draw only unseen questions in every chapter.
-      for (var i = 0; i < 12; i++) {
+      // C1: chapter 6 gives 10 questions per exam out of 115, so 11 exams
+      // still draw only unseen questions in every chapter.
+      for (var i = 0; i < 11; i++) {
         final picked = ExamBuilder.random(bank, config, lastSeen: (n) => seen[n]);
         final nums = [for (final q in picked) q.number];
-        expect(nums.length, 30);
-        expect(nums.toSet().length, 30);
+        expect(nums.length, 35);
+        expect(nums.toSet().length, 35);
         expect(all.intersection(nums.toSet()), isEmpty, reason: 'đề ${i + 1} lặp câu cũ');
         all.addAll(nums);
         clock++;
@@ -136,7 +136,7 @@ void main() {
           seen[n] = clock;
         }
       }
-      expect(all.length, 360);
+      expect(all.length, 385);
     });
 
     test('prefers never-answered questions, then the longest ago, inside each group', () {
@@ -146,8 +146,9 @@ void main() {
       final picked = ExamBuilder.random(bank, config, lastSeen: seen);
       final nums = {for (final q in picked) q.number};
       expect(nums.containsAll({for (var n = 591; n <= 595; n++) n}), isTrue);
-      // Chapter 1 is all "recent": the 9 oldest of it are 1..9.
-      expect(nums.where((n) => n <= 180).toSet(), {for (var n = 1; n <= 9; n++) n});
+      // Chapter 1 is all "recent". Without a critical list C1 takes 10 + the
+      // critical slot = 11 questions from it: the 11 oldest are 1..11.
+      expect(nums.where((n) => n <= 180).toSet(), {for (var n = 1; n <= 11; n++) n});
     });
 
     test('with a critical list it still adds the least recently seen critical question', () {
@@ -156,8 +157,8 @@ void main() {
       int? seen(int n) => switch (n) { 10 => 500, 20 => 100, 30 => 900, _ => null };
       for (var i = 0; i < 10; i++) {
         final picked = ExamBuilder.random(bank, config, lastSeen: seen);
-        expect(picked.length, 30);
-        expect({for (final q in picked) q.number}.length, 30);
+        expect(picked.length, 35);
+        expect({for (final q in picked) q.number}.length, 35);
         expect(picked.map((q) => q.number), contains(20));
       }
     });
