@@ -24,11 +24,13 @@ Trước đây CI không có `android/key.properties` nên bản release ký b�
 
 Đã sửa: cả hai workflow (`build_apk.yml`, `android-display-uat.yml`) giờ tự tạo một khóa test riêng (`android/app/ci-debug.keystore`, alias `ci-debug-key`) và cache file khóa đó theo khóa cố định `android-ci-debug-keystore-v1`, rồi ghi `android/key.properties` trỏ vào khóa đó trước khi build — nhờ vậy `build.gradle` dùng đúng khóa này làm `signingConfigs.release` thay vì rơi về khóa debug đổi liên tục. Lần đầu cache trống thì tạo khóa mới; mọi lần sau đều lấy lại đúng file đó, nên SHA-1 không đổi. (Tạo khóa mới với cùng alias/mật khẩu mỗi lần KHÔNG cho SHA-1 ổn định — `keytool` sinh cặp khóa RSA ngẫu nhiên bất kể alias/mật khẩu — nên phải giữ nguyên file khóa qua cache, không tạo lại.) Khóa này chỉ dùng để CI build và thử nghiệm, **không phải khóa ký phát hành thật**, không dùng để đăng Google Play.
 
-SHA-1 của khóa CI (cần thêm vào Firebase theo bước 2 ở trên) — đã xác nhận ổn định qua nhiều lần build liên tiếp, kể cả khi hai workflow chạy cùng lúc:
+SHA-1 của khóa CI trên nhánh `main` (cần thêm vào Firebase theo bước 2 ở trên) — đã xác nhận ổn định qua 2 lần build liên tiếp trên `main`, cả hai đều cùng một SHA-1:
 
 ```
-CB:D2:59:25:DF:8A:15:6F:28:64:EF:E5:22:11:12:51:5E:38:8A:F6
+F7:D8:BE:3C:26:A5:B5:A9:C3:C8:1A:99:12:45:98:14:20:E6:26:17
 ```
+
+**Lưu ý kỹ thuật:** GitHub Actions tách riêng bộ nhớ cache theo nhánh/PR (một cache tạo ra khi chạy trên PR không dùng chung với cache của `main`). Vì vậy SHA-1 ở trên chỉ đúng cho APK build **từ nhánh `main`** (`build_apk.yml` chạy khi có commit mới vào `main`) — APK build từ một PR đang mở có thể ra SHA-1 khác, không dùng để test đăng nhập Google được. Luôn lấy SHA-1 từ bản build trên `main`.
 
 ## Lưu ý
 
