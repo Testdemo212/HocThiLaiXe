@@ -163,8 +163,90 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ],
             ),
           ),
+          // Last on the page, under the account, so it is found on purpose.
+          FutureBuilder<(OfflineBank, StudyStore)>(
+            future: _data,
+            builder: (context, snapshot) {
+              final data = snapshot.data;
+              if (data == null) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(top: 20),
+                child: _LocalDataCard(store: data.$2),
+              );
+            },
+          ),
         ],
       ),
+    );
+  }
+}
+
+/// Learning data lives only on this phone. Android asks on uninstall whether
+/// to keep it (android:hasFragileUserData); this card lets the learner wipe
+/// it from inside the app at any time, after a confirmation popup.
+class _LocalDataCard extends StatelessWidget {
+  const _LocalDataCard({required this.store});
+  final StudyStore store;
+
+  Future<void> _confirmAndWipe(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Xóa dữ liệu trên máy?'),
+        content: const Text(
+          'Tiến độ ôn luyện, câu đã lưu, câu hay sai, lịch sử thi và bài đang làm dở trên máy này '
+          'sẽ bị xóa và không lấy lại được. Bộ 600 câu hỏi và hạng đang ôn vẫn giữ nguyên.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Hủy'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Xóa dữ liệu'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    store.resetAll();
+    if (context.mounted) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        const SnackBar(content: Text('Đã xóa dữ liệu ôn luyện trên máy.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SectionTitle('Dữ liệu trên máy'),
+        const SizedBox(height: 10),
+        GlassCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Tiến độ ôn luyện và lịch sử thi chỉ lưu trên máy này. Khi gỡ ứng dụng, Android sẽ hỏi '
+                'bạn có muốn giữ lại dữ liệu hay không.',
+                style: TextStyle(color: GlassColors.neutral, height: 1.45),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => _confirmAndWipe(context),
+                  icon: const Icon(Icons.delete_outline),
+                  label: const Text('Xóa dữ liệu ôn luyện trên máy'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
