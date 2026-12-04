@@ -171,7 +171,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               if (data == null) return const SizedBox.shrink();
               return Padding(
                 padding: const EdgeInsets.only(top: 20),
-                child: _LocalDataCard(store: data.$2),
+                child: _LocalDataCard(store: data.$2, uid: user?.uid),
               );
             },
           ),
@@ -181,12 +181,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 }
 
-/// Learning data lives only on this phone. Android asks on uninstall whether
-/// to keep it (android:hasFragileUserData); this card lets the learner wipe
-/// it from inside the app at any time, after a confirmation popup.
+/// Learning data lives on this phone. When signed in, per-question progress,
+/// bookmarks and the licence are also backed up to the account (ProgressSync);
+/// exam history stays on the phone only. Android asks on uninstall whether to
+/// keep local data (android:hasFragileUserData); this card lets the learner
+/// wipe it from inside the app at any time, after a confirmation popup.
 class _LocalDataCard extends StatelessWidget {
-  const _LocalDataCard({required this.store});
+  const _LocalDataCard({required this.store, required this.uid});
   final StudyStore store;
+
+  /// The signed-in account, or null for a guest.
+  final String? uid;
+
+  bool get signedIn => uid != null;
 
   Future<void> _confirmAndWipe(BuildContext context) async {
     final ok = await showDialog<bool>(
@@ -195,7 +202,8 @@ class _LocalDataCard extends StatelessWidget {
         title: const Text('Xóa dữ liệu trên máy?'),
         content: const Text(
           'Tiến độ ôn luyện, câu đã lưu, câu hay sai, lịch sử thi và bài đang làm dở trên máy này '
-          'sẽ bị xóa và không lấy lại được. Nếu đang đăng nhập, bản sao lưu trên tài khoản cũng bị xóa theo. '
+          'sẽ bị xóa và không lấy lại được. Nếu đang đăng nhập, bản sao lưu trên tài khoản cũng bị xóa theo '
+          '(nếu đang mất mạng, bản sao lưu bị xóa ở lần có mạng kế tiếp). '
           'Bộ 600 câu hỏi và hạng đang ôn vẫn giữ nguyên.',
         ),
         actions: [
@@ -211,7 +219,7 @@ class _LocalDataCard extends StatelessWidget {
       ),
     );
     if (ok != true) return;
-    store.resetAll();
+    store.resetAll(wipeCloudOf: uid);
     if (context.mounted) {
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         const SnackBar(content: Text('Đã xóa dữ liệu ôn luyện trên máy.')),
@@ -230,10 +238,14 @@ class _LocalDataCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Tiến độ ôn luyện và lịch sử thi chỉ lưu trên máy này. Khi gỡ ứng dụng, Android sẽ hỏi '
-                'bạn có muốn giữ lại dữ liệu hay không.',
-                style: TextStyle(color: GlassColors.neutral, height: 1.45),
+              Text(
+                signedIn
+                    ? 'Tiến độ từng câu, câu đã lưu và hạng đang ôn được sao lưu vào tài khoản khi bạn nộp bài '
+                        'hoặc rời ứng dụng, nên cài lại và đăng nhập là lấy lại được. Lịch sử điểm thi chỉ lưu '
+                        'trên máy này. Khi gỡ ứng dụng, Android sẽ hỏi bạn có muốn giữ lại dữ liệu trên máy hay không.'
+                    : 'Tiến độ ôn luyện và lịch sử thi chỉ lưu trên máy này. Đăng nhập để sao lưu tiến độ vào tài '
+                        'khoản. Khi gỡ ứng dụng, Android sẽ hỏi bạn có muốn giữ lại dữ liệu hay không.',
+                style: const TextStyle(color: GlassColors.neutral, height: 1.45),
               ),
               const SizedBox(height: 12),
               SizedBox(

@@ -81,8 +81,10 @@ class FaqAndTermsScreen extends StatelessWidget {
       question: 'Kết quả ôn luyện của tôi được lưu ở đâu?',
       answer:
           'Phần Ôn luyện chấm điểm và lưu lịch sử, câu đánh dấu, tiến độ ngay trên máy của bạn, dùng được khi '
-              'không có mạng và không gửi dữ liệu đi đâu. Xóa dữ liệu ứng dụng hoặc gỡ cài đặt sẽ làm mất các '
-              'dữ liệu này.',
+              'không có mạng. Nếu không đăng nhập, dữ liệu không gửi đi đâu. Nếu đăng nhập, tiến độ từng câu, '
+              'câu đã lưu và hạng đang ôn được sao lưu vào tài khoản (Google Firebase) để cài lại máy vẫn lấy '
+              'lại được; lịch sử điểm thi vẫn chỉ ở trên máy. Nút "Xóa dữ liệu ôn luyện trên máy" ở mục Cá nhân '
+              'xóa cả dữ liệu trên máy lẫn bản sao lưu đó.',
     ),
     (
       question: 'Thi đua một mình khác gì thi thử thường?',
@@ -96,7 +98,7 @@ class FaqAndTermsScreen extends StatelessWidget {
       answer:
           'Phòng thi online cùng một đề, từ 2 đến 10 người cùng hạng, xếp hạng theo điểm rồi thời gian. Cần đăng nhập, '
               'mỗi ngày có 5 lượt, và nếu một lượt thi đúng dưới 50% số câu thì phòng bị khóa cho đến khi bạn '
-              'đạt một bài thi thử. Tính năng này chưa mở vì cần máy chủ.',
+              'đạt một bài thi thử. Tính năng này đang được hoàn thiện.',
     ),
   ];
 

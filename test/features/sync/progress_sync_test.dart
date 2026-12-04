@@ -9,12 +9,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 class FakeRemote implements RemoteProgress {
   final Map<String, Map<String, dynamic>> docs = {};
   int writes = 0;
+  bool offline = false;
 
   @override
-  Future<Map<String, dynamic>?> read(String uid) async => docs[uid];
+  Future<Map<String, dynamic>?> read(String uid) async {
+    if (offline) throw StateError('offline');
+    return docs[uid];
+  }
 
   @override
   Future<void> write(String uid, Map<String, dynamic> snapshot) async {
+    if (offline) throw StateError('offline');
     writes++;
     docs[uid] = snapshot;
   }
@@ -153,6 +158,71 @@ void main() {
       sync.didChangeAppLifecycleState(AppLifecycleState.paused);
       await pumpEventQueue();
       expect(remote.writes, writes);
+    });
+
+    Map<String, dynamic> oldBackup() => {
+          'license': 'C',
+          'stats': {
+            '7': {'r': 2, 'w': 0, 'l': true, 'ls': 1, 'n': 2},
+          },
+        };
+
+    test('a wipe while signed in empties the backup at once', () async {
+      remote.docs['u1'] = oldBackup();
+      uid.add('u1');
+      await pumpEventQueue();
+      expect(store.timesTakenOf(7), 2);
+
+      store.resetAll(wipeCloudOf: 'u1');
+      await pumpEventQueue();
+      expect(remote.docs['u1']!['stats'], isEmpty);
+      expect(store.cloudWipePendingFor('u1'), isFalse);
+    });
+
+    test('an offline wipe is not undone by the next sign-in', () async {
+      remote.docs['u1'] = oldBackup();
+      uid.add('u1');
+      await pumpEventQueue();
+
+      remote.offline = true;
+      store.resetAll(wipeCloudOf: 'u1');
+      await pumpEventQueue();
+      expect(store.cloudWipePendingFor('u1'), isTrue);
+      expect(remote.docs['u1']!['stats'], isNotEmpty); // not reached yet
+
+      // Later, online again, the same account signs in: no merge back.
+      remote.offline = false;
+      uid.add(null);
+      uid.add('u1');
+      await pumpEventQueue();
+      expect(store.timesTakenOf(7), 0);
+      expect(remote.docs['u1']!['stats'], isEmpty);
+      expect(store.cloudWipePendingFor('u1'), isFalse);
+    });
+
+    test('the pending wipe survives an app restart', () async {
+      final prefs = await SharedPreferences.getInstance();
+      store.resetAll(wipeCloudOf: 'u1');
+      await pumpEventQueue();
+      final reopened = StudyStore.forTest(prefs);
+      expect(reopened.cloudWipePendingFor('u1'), isTrue);
+    });
+
+    test('a pending wipe never touches another account', () async {
+      remote.docs['u2'] = oldBackup();
+      remote.offline = true;
+      uid.add('u1');
+      await pumpEventQueue();
+      store.resetAll(wipeCloudOf: 'u1');
+      await pumpEventQueue();
+
+      remote.offline = false;
+      uid.add(null);
+      uid.add('u2');
+      await pumpEventQueue();
+      expect(store.timesTakenOf(7), 2); // u2's progress restored
+      expect(remote.docs['u2']!['stats'], contains('7'));
+      expect(store.cloudWipePendingFor('u1'), isTrue); // still owed to u1
     });
   });
 }
