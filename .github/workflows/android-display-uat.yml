@@ -46,6 +46,38 @@ jobs:
       - name: Flutter tests
         run: flutter test
 
+      # Same cached CI keystore as the main build workflow
+      # (android-ci-debug-keystore-v1) so every CI-built APK — this one
+      # included — shares one SHA-1. See the comment in build_apk.yml and
+      # docs/FIREBASE_SETUP.md for why a plain cache of the runner's default
+      # debug keystore doesn't work: the path it lives at isn't a fixed,
+      # guessable one, and GitHub's cache action silently skips saving a
+      # path that doesn't exist at the end of the job.
+      - name: Restore cached CI debug keystore
+        id: ci-keystore-cache
+        uses: actions/cache@v4
+        with:
+          path: android/app/ci-debug.keystore
+          key: android-ci-debug-keystore-v1
+
+      - name: Generate CI debug keystore (only on cache miss)
+        if: steps.ci-keystore-cache.outputs.cache-hit != 'true'
+        run: |
+          keytool -genkeypair -v \
+            -keystore android/app/ci-debug.keystore \
+            -storepass cidebugkey -keypass cidebugkey \
+            -alias ci-debug-key -keyalg RSA -keysize 2048 -validity 10950 \
+            -dname "CN=CI Test, O=HocThiLaiXe, C=VN"
+
+      - name: Write CI signing config
+        run: |
+          cat > android/key.properties <<EOF
+          storeFile=ci-debug.keystore
+          storePassword=cidebugkey
+          keyAlias=ci-debug-key
+          keyPassword=cidebugkey
+          EOF
+
       - name: Build release APK for display UAT
         run: >-
           flutter build apk --release

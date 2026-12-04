@@ -37,6 +37,45 @@ jobs:
       - name: Run automated tests
         run: flutter test --reporter expanded
 
+      # Without android/key.properties, the release build type falls back to
+      # Android's own debug signing config (see android/app/build.gradle),
+      # and GitHub's runners don't keep that keystore between jobs, so a new
+      # random one (and a new SHA-1) was generated on every build. Google
+      # Sign-In checks that SHA-1 against Firebase and rejects anything
+      # unregistered ("invalid-cert-hash"), so CI needs one stable key
+      # instead. Generating a fresh key with fixed parameters every run does
+      # NOT give a stable SHA-1 either — keytool's RSA generation is random
+      # regardless of alias/password — so the actual keystore file has to be
+      # reused across runs. It's cached at a path under our own control
+      # (android/app/ci-debug.keystore) and only (re)generated on a cache
+      # miss, then referenced from a CI-only key.properties. This is a
+      # test-signing key, never used for Play Store distribution — see
+      # docs/FIREBASE_SETUP.md.
+      - name: Restore cached CI debug keystore
+        id: ci-keystore-cache
+        uses: actions/cache@v4
+        with:
+          path: android/app/ci-debug.keystore
+          key: android-ci-debug-keystore-v1
+
+      - name: Generate CI debug keystore (only on cache miss)
+        if: steps.ci-keystore-cache.outputs.cache-hit != 'true'
+        run: |
+          keytool -genkeypair -v \
+            -keystore android/app/ci-debug.keystore \
+            -storepass cidebugkey -keypass cidebugkey \
+            -alias ci-debug-key -keyalg RSA -keysize 2048 -validity 10950 \
+            -dname "CN=CI Test, O=HocThiLaiXe, C=VN"
+
+      - name: Write CI signing config
+        run: |
+          cat > android/key.properties <<EOF
+          storeFile=ci-debug.keystore
+          storePassword=cidebugkey
+          keyAlias=ci-debug-key
+          keyPassword=cidebugkey
+          EOF
+
       - name: Build release APK
         run: flutter build apk --release --obfuscate --split-debug-info=build/symbols
 
