@@ -88,11 +88,12 @@ class RoomSession {
 
   /// The exam of [round], or null for an unknown licence. Earlier rounds are
   /// rebuilt first so this round avoids their questions and their exams; once
-  /// unused questions run out it takes those of the oldest round first.
+  /// unused questions run out it takes the least used ones at random.
   List<BankQuestion>? questions(OfflineBank bank, DateTime now) {
     final config = rules(now)?.config;
     if (config == null) return null;
     final usedInRound = <int, int>{};
+    final usedCount = <int, int>{};
     final usedExams = <String>{};
     late List<BankQuestion> exam;
     for (var r = 1; r <= round; r++) {
@@ -101,10 +102,12 @@ class RoomSession {
         config,
         '$roomId|${config.licenseCode}|$r',
         usedInRound: usedInRound,
+        usedCount: usedCount,
         avoid: usedExams,
       );
       for (final q in exam) {
         usedInRound[q.number] = r;
+        usedCount[q.number] = (usedCount[q.number] ?? 0) + 1;
       }
       usedExams.add(ExamBuilder.signature(exam.map((q) => q.number)));
     }

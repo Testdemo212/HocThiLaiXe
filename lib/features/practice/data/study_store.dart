@@ -14,6 +14,7 @@ class QuestionStat {
     this.lastCorrect,
     this.bookmarked = false,
     this.lastSeen,
+    this.taken = 0,
   });
 
   final int right;
@@ -27,12 +28,24 @@ class QuestionStat {
   /// never. Random exams use it to prefer questions not seen recently.
   final int? lastSeen;
 
+  /// How many times the question was taken (answered, or shown in a submitted
+  /// exam). Stored from this version on; older data falls back to [timesTaken].
+  final int taken;
+
+  /// Times taken, estimated for data saved before [taken] existed.
+  int get timesTaken {
+    if (taken > 0) return taken;
+    final answered = right + wrong;
+    return answered > 0 ? answered : (lastSeen != null ? 1 : 0);
+  }
+
   QuestionStat copyWith({
     int? right,
     int? wrong,
     bool? lastCorrect,
     bool? bookmarked,
     int? lastSeen,
+    int? taken,
   }) =>
       QuestionStat(
         right: right ?? this.right,
@@ -40,6 +53,7 @@ class QuestionStat {
         lastCorrect: lastCorrect ?? this.lastCorrect,
         bookmarked: bookmarked ?? this.bookmarked,
         lastSeen: lastSeen ?? this.lastSeen,
+        taken: taken ?? this.taken,
       );
 
   Map<String, dynamic> toJson() => {
@@ -48,6 +62,7 @@ class QuestionStat {
         if (lastCorrect != null) 'l': lastCorrect,
         if (bookmarked) 'b': true,
         if (lastSeen != null) 'ls': lastSeen,
+        if (taken > 0) 'n': taken,
       };
 
   factory QuestionStat.fromJson(Map<String, dynamic> json) => QuestionStat(
@@ -56,6 +71,7 @@ class QuestionStat {
         lastCorrect: json['l'] as bool?,
         bookmarked: json['b'] == true,
         lastSeen: (json['ls'] as num?)?.toInt(),
+        taken: (json['n'] as num?)?.toInt() ?? 0,
       );
 }
 
@@ -284,6 +300,9 @@ class StudyStore extends ChangeNotifier {
 
   /// When [number] was last answered, or null if never. Used by random exams.
   int? lastSeenAt(int number) => _stats[number]?.lastSeen;
+
+  /// How many times [number] was taken; 0 if never.
+  int timesTakenOf(int number) => _stats[number]?.timesTaken ?? 0;
   List<ExamRecord> get history => List.unmodifiable(_history);
 
   /// Signatures of the random exams already taken, newest first, so a new
@@ -302,6 +321,7 @@ class StudyStore extends ChangeNotifier {
       wrong: s.wrong + (correct ? 0 : 1),
       lastCorrect: correct,
       lastSeen: DateTime.now().millisecondsSinceEpoch,
+      taken: s.timesTaken + 1,
     );
     _changed();
   }
@@ -316,7 +336,8 @@ class StudyStore extends ChangeNotifier {
     final now = DateTime.now().millisecondsSinceEpoch;
     for (final n in seen) {
       if (results.containsKey(n)) continue;
-      _stats[n] = statOf(n).copyWith(lastSeen: now);
+      final s = statOf(n);
+      _stats[n] = s.copyWith(lastSeen: now, taken: s.timesTaken + 1);
     }
     for (final e in results.entries) {
       final s = statOf(e.key);
@@ -325,6 +346,7 @@ class StudyStore extends ChangeNotifier {
         wrong: s.wrong + (e.value ? 0 : 1),
         lastCorrect: e.value,
         lastSeen: now,
+        taken: s.timesTaken + 1,
       );
     }
     _changed();
