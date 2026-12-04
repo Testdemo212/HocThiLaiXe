@@ -20,3 +20,9 @@ android/key.properties
 .env.*
 *.pem
 build/symbols/
+
+# Firestore rules tests
+firestore/node_modules/
+firestore-debug.log
+firebase-debug.log
+ui-debug.log

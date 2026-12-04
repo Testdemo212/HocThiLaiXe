@@ -1,0 +1,187 @@
+// Firestore Security Rules tests. Run with the emulator:
+//   cd firestore && npx firebase emulators:exec --only firestore --project demo-hocthilaixe "npm test"
+import { after, before, beforeEach, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+} from '@firebase/rules-unit-testing';
+import { doc, getDoc, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+
+const rulesPath = new URL('../../firestore.rules', import.meta.url);
+const rules = readFileSync(rulesPath, 'utf8');
+
+// Today's legal structure, the same switch the rules use (01/03/2027 VN time).
+const NEW_FROM = Date.UTC(2027, 1, 28, 17, 0, 0);
+const isNew = Date.now() >= NEW_FROM;
+const SPEC = isNew
+  ? { C1: [60, 40, 54], C: [70, 47, 63], D1: [80, 53, 72], D2: [80, 53, 72], D: [80, 53, 72] }
+  : { C1: [35, 22, 32], C: [40, 24, 36], D1: [45, 26, 41], D2: [45, 26, 41], D: [45, 26, 41] };
+
+let env;
+
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'demo-hocthilaixe',
+    firestore: { rules, host: '127.0.0.1', port: 8080 },
+  });
+});
+after(async () => env?.cleanup());
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    for (const [uid, license] of [['ana', 'C1'], ['binh', 'C1'], ['chi', 'D']]) {
+      await setDoc(doc(db, 'users', uid), { license, stats: {}, updatedAt: new Date(), v: 1 });
+    }
+  });
+});
+
+const db = (uid) => env.authenticatedContext(uid).firestore();
+const questions = (n) => Array.from({ length: n }, (_, i) => i + 1);
+
+function createRoom(uid, roomId, license = 'C1', overrides = {}) {
+  const d = db(uid);
+  const [count, minutes, pass] = SPEC[license];
+  const batch = writeBatch(d);
+  batch.set(doc(d, 'rooms', roomId), {
+    leader: uid,
+    license,
+    status: 'waiting',
+    members: [uid],
+    questions: questions(count),
+    minutes,
+    pass,
+    createdAt: serverTimestamp(),
+    ...overrides,
+  });
+  return { d, batch };
+}
+
+async function createRoomWithQuota(uid, roomId, license = 'C1', overrides = {}, count = 1) {
+  const { d, batch } = createRoom(uid, roomId, license, overrides);
+  const day = Math.floor(Date.now() / 86400000);
+  batch.set(doc(d, 'roomQuota', uid), { day, count, lastRoom: roomId });
+  return batch.commit();
+}
+
+describe('exam numbers match the app', () => {
+  test('rules table equals practice_exam_config.dart', () => {
+    const dart = readFileSync(
+      new URL('../../lib/features/practice/models/practice_exam_config.dart', import.meta.url),
+      'utf8',
+    );
+    const block = (name) => dart.split(`static const ${name}`)[1].split('];')[0];
+    const parse = (text) => {
+      const out = {};
+      for (const m of text.matchAll(
+        /licenseCode: '(\w+)', questionCount: (\d+), durationMinutes: (\d+), passScore: (\d+)/g,
+      )) {
+        out[m[1]] = [Number(m[2]), Number(m[3]), Number(m[4])];
+      }
+      return out;
+    };
+    const legacy = parse(block('legacy'));
+    const supported = parse(block('supported'));
+    const inRules = (which) => {
+      const re = which === 'new' ? /\? (\{[^}]+\})/ : /: (\{'C1'[^}]+\})/;
+      const obj = rules.match(re)[1].replace(/'/g, '"');
+      return JSON.parse(obj);
+    };
+    assert.deepEqual(inRules('legacy'), legacy);
+    assert.deepEqual(inRules('new'), supported);
+  });
+});
+
+describe('users/{uid}', () => {
+  test('owner reads and writes a valid backup', async () => {
+    await assertSucceeds(
+      setDoc(doc(db('ana'), 'users', 'ana'), { license: 'C', stats: { 12: [1, 0, 1] }, updatedAt: serverTimestamp(), v: 1 }),
+    );
+    await assertSucceeds(getDoc(doc(db('ana'), 'users', 'ana')));
+  });
+  test('nobody else reads it', async () => {
+    await assertFails(getDoc(doc(db('binh'), 'users', 'ana')));
+    await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'users', 'ana')));
+  });
+  test('licence outside C1, C, D1, D2, D is refused', async () => {
+    await assertFails(
+      setDoc(doc(db('ana'), 'users', 'ana'), { license: 'B', stats: {}, updatedAt: serverTimestamp() }),
+    );
+  });
+  test('client clock is refused, server time only', async () => {
+    await assertFails(setDoc(doc(db('ana'), 'users', 'ana'), { license: 'C1', stats: {}, updatedAt: new Date() }));
+  });
+});
+
+describe('rooms', () => {
+  test('leader creates a room with the legal exam of the licence', async () => {
+    await assertSucceeds(createRoomWithQuota('ana', 'r1'));
+  });
+  test('wrong question count, time or pass score is refused', async () => {
+    const [count, minutes, pass] = SPEC.C1;
+    await assertFails(createRoomWithQuota('ana', 'r1', 'C1', { questions: questions(count - 1) }));
+    await assertFails(createRoomWithQuota('ana', 'r2', 'C1', { minutes: minutes + 1 }));
+    await assertFails(createRoomWithQuota('ana', 'r3', 'C1', { pass: pass - 1 }));
+  });
+  test('the leader must study the room licence ("học C1 không thi D")', async () => {
+    await assertFails(createRoomWithQuota('ana', 'r1', 'D'));
+  });
+  test('a room without its quota write is refused', async () => {
+    const { batch } = createRoom('ana', 'r1');
+    await assertFails(batch.commit());
+  });
+  test('at most 5 rooms a day', async () => {
+    for (let i = 1; i <= 5; i++) {
+      await assertSucceeds(createRoomWithQuota('ana', `r${i}`, 'C1', {}, i));
+    }
+    await assertFails(createRoomWithQuota('ana', 'r6', 'C1', {}, 6));
+  });
+
+  test('same licence joins, other licence cannot', async () => {
+    await createRoomWithQuota('ana', 'r1');
+    await assertSucceeds(updateDoc(doc(db('binh'), 'rooms', 'r1'), { members: ['ana', 'binh'] }));
+    await assertFails(updateDoc(doc(db('chi'), 'rooms', 'r1'), { members: ['ana', 'binh', 'chi'] }));
+  });
+  test('nobody adds someone else', async () => {
+    await createRoomWithQuota('ana', 'r1');
+    await assertFails(updateDoc(doc(db('ana'), 'rooms', 'r1'), { members: ['ana', 'binh'] }));
+  });
+  test('start needs the leader and at least 2 people', async () => {
+    await createRoomWithQuota('ana', 'r1');
+    const start = (uid) => updateDoc(doc(db(uid), 'rooms', 'r1'), { status: 'running', startedAt: serverTimestamp() });
+    await assertFails(start('ana'));
+    await updateDoc(doc(db('binh'), 'rooms', 'r1'), { members: ['ana', 'binh'] });
+    await assertFails(start('binh'));
+    await assertSucceeds(start('ana'));
+  });
+
+  test('each member submits once, while the exam runs', async () => {
+    await createRoomWithQuota('ana', 'r1');
+    await updateDoc(doc(db('binh'), 'rooms', 'r1'), { members: ['ana', 'binh'] });
+    const result = (uid, correct = 30) =>
+      setDoc(doc(db(uid), 'rooms', 'r1', 'results', uid), {
+        correct,
+        failedCritical: false,
+        seconds: 600,
+        submittedAt: serverTimestamp(),
+      });
+    await assertFails(result('binh')); // not started yet
+    await updateDoc(doc(db('ana'), 'rooms', 'r1'), { status: 'running', startedAt: serverTimestamp() });
+    await assertFails(result('binh', SPEC.C1[0] + 1)); // more correct than questions
+    await assertSucceeds(result('binh'));
+    await assertFails(result('binh')); // second write
+    await assertFails(result('chi')); // not a member
+    await assertSucceeds(getDoc(doc(db('ana'), 'rooms', 'r1', 'results', 'binh')));
+    await assertFails(getDoc(doc(db('chi'), 'rooms', 'r1', 'results', 'binh')));
+  });
+});
+
+describe('everything else', () => {
+  test('is closed', async () => {
+    await assertFails(setDoc(doc(db('ana'), 'questions', '1'), { p: 'x' }));
+    await assertFails(getDoc(doc(db('ana'), 'app_configs', 'x')));
+  });
+});
