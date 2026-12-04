@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/layout.dart';
 import '../../../core/theme/glass_theme.dart';
-import '../../../core/widgets/common.dart';
 import '../logic/exam_structure_config.dart';
 
 /// Read-only reference: exam structure (số câu, thời gian, điểm đạt) per
