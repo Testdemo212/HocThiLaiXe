@@ -125,8 +125,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       const _FriendsRoomCard(),
                       const SizedBox(height: 20),
                       _SavedSection(bank: bank, store: store),
-                      const SizedBox(height: 20),
-                      _LocalDataCard(store: store),
                     ],
                   );
                 },
@@ -164,6 +162,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ],
             ),
+          ),
+          // Last on the page, under the account, so it is found on purpose.
+          FutureBuilder<(OfflineBank, StudyStore)>(
+            future: _data,
+            builder: (context, snapshot) {
+              final data = snapshot.data;
+              if (data == null) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(top: 20),
+                child: _LocalDataCard(store: data.$2),
+              );
+            },
           ),
         ],
       ),

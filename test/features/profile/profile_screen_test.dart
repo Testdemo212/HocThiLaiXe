@@ -92,7 +92,9 @@ void main() {
     await tester.pumpAndSettle();
 
     final button = find.text('Xóa dữ liệu ôn luyện trên máy');
-    await tester.scrollUntilVisible(button, 200);
+    await tester.scrollUntilVisible(button, 300);
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
     await tester.tap(button);
     await tester.pumpAndSettle();
     expect(find.text('Xóa dữ liệu trên máy?'), findsOneWidget);
@@ -102,6 +104,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.isBookmarked(2), isTrue);
 
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
     await tester.tap(button);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Xóa dữ liệu'));
