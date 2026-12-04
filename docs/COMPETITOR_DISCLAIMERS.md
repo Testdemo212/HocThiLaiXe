@@ -39,11 +39,11 @@ nên không biết bên trong app có FAQ hay miễn trừ nào khác. Trang Goo
 ## Điểm đạt (ảnh chủ dự án gửi 2026-12-02)
 Ảnh chụp một văn bản quy định sát hạch (không thấy tên văn bản trong ảnh), mục 3.1 và III.1:
 
-| | B | C1 | C | D1, D2, D |
-|---|---|---|---|---|
-| Số câu | 50 | 60 | 70 | 80 |
-| Thời gian (phút) | 33 | 40 | 47 | 53 |
-| Điểm đạt tối thiểu | 45 | 54 | 63 | 72 |
+| | C1 | C | D1, D2, D |
+|---|---|---|---|
+| Số câu | 60 | 70 | 80 |
+| Thời gian (phút) | 40 | 47 | 53 |
+| Điểm đạt tối thiểu | 54 | 63 | 72 |
 
 Khớp với `PracticeExamConfig.supported`. Mỗi câu 1 điểm. Đây là xác nhận trực tiếp cho điểm đạt C1, C, D từ 01/03/2027
-(trước đó chỉ có nguồn báo cho hạng B). Mức đạt đến hết 28/02/2027 (27, 32, 36, 41) vẫn **chưa được đối chiếu lại**.
+(trước đó chỉ có nguồn báo cho hạng B). Mức đạt đến hết 28/02/2027 (C1 32, C 36, D 41) đã đối chiếu ngày 04/12/2026 với Phụ lục IV mục A Thông tư 12/2025/TT-BCA (bản PDF trên cổng cơ quan nhà nước). Ứng dụng không có hạng B.

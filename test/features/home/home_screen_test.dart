@@ -45,7 +45,7 @@ void main() {
     expect(find.text('Thi đua một mình'), findsNothing);
     expect(find.byTooltip('Lịch sử điểm thi'), findsNothing);
     expect(find.text('Thi thử ngay'), findsOneWidget);
-    expect(find.text('30 câu · 20 phút · đạt 27'), findsOneWidget);
+    expect(find.text('35 câu · 22 phút · đạt 32'), findsOneWidget);
     expect(find.textContaining('Supabase'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('license-D')));

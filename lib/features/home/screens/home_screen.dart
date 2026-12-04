@@ -26,7 +26,7 @@ class HomeScreen extends StatelessWidget {
   final StudyStore? store;
   final DateTime? now;
 
-  static const licenses = ['B', 'C1', 'C', 'D1', 'D2', 'D'];
+  static const licenses = PracticeExamConfig.licenseCodes;
 
   Future<(OfflineBank, StudyStore)> _load() async {
     final b = bank ?? await OfflineBank.load();

@@ -18,7 +18,7 @@ OfflineBank officialBank() {
   );
 }
 
-const licenses = ['B', 'C1', 'C', 'D1', 'D2', 'D'];
+const licenses = ['C1', 'C', 'D1', 'D2', 'D'];
 
 void main() {
   final legacyDay = DateTime(2026, 12, 2);
@@ -28,7 +28,6 @@ void main() {
     // Thông tư 108/2026/TT-BCA, Phụ lục III: from 01/03/2027.
     test('from 01/03/2027: questions, minutes and pass score', () {
       const expected = {
-        'B': [50, 33, 45],
         'C1': [60, 40, 54],
         'C': [70, 47, 63],
         'D1': [80, 53, 72],
@@ -41,10 +40,9 @@ void main() {
       }
     });
 
-    // Công văn 2262/CSGT-P5: until 28/02/2027.
+    // Thông tư 12/2025/TT-BCA, Phụ lục IV mục A (in force until 28/02/2027).
     test('until 28/02/2027: questions, minutes and pass score', () {
       const expected = {
-        'B': [30, 20, 27],
         'C1': [35, 22, 32],
         'C': [40, 24, 36],
         'D1': [45, 26, 41],
@@ -58,8 +56,16 @@ void main() {
     });
 
     test('the switch happens exactly on 01/03/2027', () {
-      expect(PracticeExamConfig.forLicenseOn('B', DateTime(2027, 2, 28, 23, 59))!.questionCount, 30);
-      expect(PracticeExamConfig.forLicenseOn('B', DateTime(2027, 3, 1))!.questionCount, 50);
+      expect(PracticeExamConfig.forLicenseOn('C1', DateTime(2027, 2, 28, 23, 59))!.questionCount, 35);
+      expect(PracticeExamConfig.forLicenseOn('C1', DateTime(2027, 3, 1))!.questionCount, 60);
+    });
+
+    test('the app covers exactly C1, C, D1, D2, D (no hạng B)', () {
+      expect(PracticeExamConfig.licenseCodes, ['C1', 'C', 'D1', 'D2', 'D']);
+      expect(PracticeExamConfig.forLicenseOn('B', legacyDay), isNull);
+      expect(PracticeExamConfig.forLicenseOn('B', newDay), isNull);
+      expect(PracticeExamConfig.legacy.map((c) => c.licenseCode), PracticeExamConfig.licenseCodes);
+      expect(PracticeExamConfig.supported.map((c) => c.licenseCode), PracticeExamConfig.licenseCodes);
     });
   });
 
@@ -128,7 +134,7 @@ void main() {
 
     test('fixed sets do not share a critical question', () {
       final bank = officialBank();
-      final config = PracticeExamConfig.forLicenseOn('B', legacyDay)!;
+      final config = PracticeExamConfig.forLicenseOn('C1', legacyDay)!;
       final criticals = <int>{};
       for (var set = 1; set <= ExamBuilder.setCount; set++) {
         criticals.addAll(
@@ -164,7 +170,7 @@ void main() {
   group('no duplicate exams', () {
     test('an exam already taken is never offered again', () {
       final bank = officialBank();
-      final config = PracticeExamConfig.forLicenseOn('B', legacyDay)!;
+      final config = PracticeExamConfig.forLicenseOn('C1', legacyDay)!;
       final taken = <String>{};
       final rng = Random(1);
       for (var i = 0; i < 40; i++) {
@@ -187,8 +193,8 @@ void main() {
     List<int> numbers(List<BankQuestion> exam) => [for (final q in exam) q.number];
 
     test('the same room and round give every member the same exam', () {
-      const a = RoomSession(roomId: 'phong-123', leaderLicense: 'B');
-      const b = RoomSession(roomId: 'phong-123', leaderLicense: 'B');
+      const a = RoomSession(roomId: 'phong-123', leaderLicense: 'C1');
+      const b = RoomSession(roomId: 'phong-123', leaderLicense: 'C1');
       expect(numbers(a.questions(bank, legacyDay)!), numbers(b.questions(bank, legacyDay)!));
     });
 
@@ -205,7 +211,7 @@ void main() {
     test('different rooms get different exams', () {
       final signatures = {
         for (var i = 0; i < 30; i++)
-          ExamBuilder.signature(numbers(RoomSession(roomId: 'room-$i', leaderLicense: 'B').questions(bank, legacyDay)!)),
+          ExamBuilder.signature(numbers(RoomSession(roomId: 'room-$i', leaderLicense: 'C1').questions(bank, legacyDay)!)),
       };
       expect(signatures.length, 30);
     });
@@ -214,8 +220,8 @@ void main() {
       final seenQuestions = <int>{};
       final signatures = <String>{};
       for (var round = 1; round <= RoomSession.maxRounds; round++) {
-        final exam = numbers(RoomSession(roomId: 'room-x', leaderLicense: 'B', round: round).questions(bank, legacyDay)!);
-        expect(exam.length, 30);
+        final exam = numbers(RoomSession(roomId: 'room-x', leaderLicense: 'C1', round: round).questions(bank, legacyDay)!);
+        expect(exam.length, 35);
         expect(signatures.add(ExamBuilder.signature(exam)), isTrue, reason: 'vòng $round trùng đề');
         expect(seenQuestions.intersection(exam.toSet()), isEmpty, reason: 'vòng $round lặp câu');
         seenQuestions.addAll(exam);

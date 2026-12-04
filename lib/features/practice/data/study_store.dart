@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/practice_exam_config.dart';
+
 /// Per-question practice statistics kept on the device.
 @immutable
 class QuestionStat {
@@ -207,7 +209,9 @@ class StudyStore extends ChangeNotifier {
   final Map<int, QuestionStat> _stats = {};
   final List<ExamRecord> _history = [];
   SavedSession? _session;
-  String _license = 'B';
+  /// Default licence for a new learner (first licence the app covers).
+  static const defaultLicense = 'C1';
+  String _license = defaultLicense;
 
   static Future<StudyStore> open() async {
     final store = StudyStore._(await SharedPreferences.getInstance());
@@ -228,7 +232,12 @@ class StudyStore extends ChangeNotifier {
     if (raw == null) return;
     try {
       final data = jsonDecode(raw) as Map<String, dynamic>;
-      _license = data['license'] as String? ?? 'B';
+      final saved = data['license'];
+      // Older versions also offered hạng B, which the app no longer covers:
+      // a saved licence outside the covered list falls back to the default.
+      _license = saved is String && PracticeExamConfig.licenseCodes.contains(saved)
+          ? saved
+          : defaultLicense;
       for (final e in ((data['stats'] as Map?) ?? const {}).entries) {
         _stats[int.parse('${e.key}')] =
             QuestionStat.fromJson(Map<String, dynamic>.from(e.value as Map));
@@ -265,7 +274,7 @@ class StudyStore extends ChangeNotifier {
 
   String get license => _license;
   set license(String value) {
-    if (value == _license) return;
+    if (value == _license || !PracticeExamConfig.licenseCodes.contains(value)) return;
     _license = value;
     _changed();
   }

@@ -85,9 +85,8 @@ void main() {
   group('exam structure by date', () {
     test('uses the current structure until the day before 01/03/2027', () {
       final day = DateTime(2027, 2, 28);
-      expect(PracticeExamConfig.forLicenseOn('B', day)!.questionCount, 30);
-      expect(PracticeExamConfig.forLicenseOn('B', day)!.durationMinutes, 20);
-      expect(PracticeExamConfig.forLicenseOn('B', day)!.passScore, 27);
+      expect(PracticeExamConfig.forLicenseOn('C1', day)!.questionCount, 35);
+      expect(PracticeExamConfig.forLicenseOn('C1', day)!.durationMinutes, 22);
       expect(PracticeExamConfig.forLicenseOn('C1', day)!.passScore, 32);
       expect(PracticeExamConfig.forLicenseOn('C', day)!.questionCount, 40);
       for (final code in ['D1', 'D2', 'D']) {
@@ -98,8 +97,8 @@ void main() {
 
     test('switches to the new structure from 01/03/2027', () {
       final day = DateTime(2027, 3, 1);
-      final b = PracticeExamConfig.forLicenseOn('B', day)!;
-      expect([b.questionCount, b.durationMinutes, b.passScore], [50, 33, 45]);
+      final c1 = PracticeExamConfig.forLicenseOn('C1', day)!;
+      expect([c1.questionCount, c1.durationMinutes, c1.passScore], [60, 40, 54]);
       final d = PracticeExamConfig.forLicenseOn('D', day)!;
       expect([d.questionCount, d.durationMinutes, d.passScore], [80, 53, 72]);
     });
@@ -110,12 +109,12 @@ void main() {
   });
 
   group('ExamBuilder', () {
-    final config = PracticeExamConfig.forLicenseOn('B', DateTime(2026, 12, 2))!;
+    final config = PracticeExamConfig.forLicenseOn('C1', DateTime(2026, 12, 2))!;
 
     test('random exam has the configured size and no duplicates', () {
       final picked = ExamBuilder.random(realBank(), config);
-      expect(picked.length, 30);
-      expect({for (final q in picked) q.number}.length, 30);
+      expect(picked.length, 35);
+      expect({for (final q in picked) q.number}.length, 35);
     });
 
     test('consecutive random exams do not repeat questions while a group has unused ones', () {
@@ -123,13 +122,13 @@ void main() {
       final seen = <int, int>{};
       var clock = 0;
       final all = <int>{};
-      // Chapter 6 gives 9 questions per exam out of 115, so 12 exams still
-      // draw only unseen questions in every chapter.
-      for (var i = 0; i < 12; i++) {
+      // C1: chapter 6 gives 10 questions per exam out of 115, so 11 exams
+      // still draw only unseen questions in every chapter.
+      for (var i = 0; i < 11; i++) {
         final picked = ExamBuilder.random(bank, config, lastSeen: (n) => seen[n]);
         final nums = [for (final q in picked) q.number];
-        expect(nums.length, 30);
-        expect(nums.toSet().length, 30);
+        expect(nums.length, 35);
+        expect(nums.toSet().length, 35);
         expect(all.intersection(nums.toSet()), isEmpty, reason: 'đề ${i + 1} lặp câu cũ');
         all.addAll(nums);
         clock++;
@@ -137,7 +136,7 @@ void main() {
           seen[n] = clock;
         }
       }
-      expect(all.length, 360);
+      expect(all.length, 385);
     });
 
     test('prefers never-answered questions, then the longest ago, inside each group', () {
@@ -147,8 +146,9 @@ void main() {
       final picked = ExamBuilder.random(bank, config, lastSeen: seen);
       final nums = {for (final q in picked) q.number};
       expect(nums.containsAll({for (var n = 591; n <= 595; n++) n}), isTrue);
-      // Chapter 1 is all "recent": the 9 oldest of it are 1..9.
-      expect(nums.where((n) => n <= 180).toSet(), {for (var n = 1; n <= 9; n++) n});
+      // Chapter 1 is all "recent". Without a critical list C1 takes 10 + the
+      // critical slot = 11 questions from it: the 11 oldest are 1..11.
+      expect(nums.where((n) => n <= 180).toSet(), {for (var n = 1; n <= 11; n++) n});
     });
 
     test('with a critical list it still adds the least recently seen critical question', () {
@@ -157,8 +157,8 @@ void main() {
       int? seen(int n) => switch (n) { 10 => 500, 20 => 100, 30 => 900, _ => null };
       for (var i = 0; i < 10; i++) {
         final picked = ExamBuilder.random(bank, config, lastSeen: seen);
-        expect(picked.length, 30);
-        expect({for (final q in picked) q.number}.length, 30);
+        expect(picked.length, 35);
+        expect({for (final q in picked) q.number}.length, 35);
         expect(picked.map((q) => q.number), contains(20));
       }
     });
@@ -194,7 +194,7 @@ void main() {
 
     test('passes at the threshold and fails below it', () {
       final bank = tinyBank();
-      const cfg = PracticeExamConfig(licenseCode: 'B', questionCount: 6, durationMinutes: 5, passScore: 5);
+      const cfg = PracticeExamConfig(licenseCode: 'X', questionCount: 6, durationMinutes: 5, passScore: 5);
       final qs = bank.questions;
       final five = ExamBuilder.grade(bank, cfg, qs, {for (final q in qs.take(5)) q.number: 1, 6: 0});
       expect(five.correct, 5);
@@ -206,7 +206,7 @@ void main() {
 
     test('a wrong or blank critical question fails even with a full score', () {
       final bank = tinyBank(critical: {2});
-      const cfg = PracticeExamConfig(licenseCode: 'B', questionCount: 6, durationMinutes: 5, passScore: 4);
+      const cfg = PracticeExamConfig(licenseCode: 'X', questionCount: 6, durationMinutes: 5, passScore: 4);
       final qs = bank.questions;
       final wrongCritical = ExamBuilder.grade(bank, cfg, qs, {
         for (final q in qs) q.number: q.number == 2 ? 0 : 1,
@@ -238,6 +238,17 @@ void main() {
       expect(reopened.lastSeenAt(8), isNull);
     });
 
+    test('a saved hạng B from an older version falls back to C1', () async {
+      final store = await freshStore({
+        'study_store_v1': jsonEncode({'license': 'B'}),
+      });
+      expect(store.license, 'C1');
+      store.license = 'B';
+      expect(store.license, 'C1');
+      store.license = 'D2';
+      expect(store.license, 'D2');
+    });
+
     test('keeps stats, bookmarks, history and session across a restart', () async {
       final store = await freshStore();
       store.record(5, correct: false);
@@ -247,11 +258,11 @@ void main() {
       store.license = 'C1';
       store.addExam(ExamRecord(
         at: DateTime(2026, 12, 2, 9, 30),
-        license: 'B',
+        license: 'C1',
         label: 'Bộ đề 2',
-        total: 30,
-        correct: 28,
-        passScore: 27,
+        total: 35,
+        correct: 33,
+        passScore: 32,
         failedCritical: false,
         timedOut: false,
         seconds: 600,
@@ -349,8 +360,8 @@ void main() {
       expect(find.text('Đúng 1'), findsOneWidget);
       expect(find.text('Sai 1'), findsOneWidget);
       expect(find.text('Chưa làm 4'), findsOneWidget);
-      expect(find.textContaining('30 câu · 20 phút'), findsWidgets);
-      expect(find.textContaining('Từ 01/03/2027: 50 câu'), findsOneWidget);
+      expect(find.textContaining('35 câu · 22 phút'), findsWidgets);
+      expect(find.textContaining('Từ 01/03/2027: 60 câu'), findsOneWidget);
     });
 
     testWidgets('study session reveals the answer and records it', (tester) async {
@@ -377,7 +388,7 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(400, 900));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final store = await freshStore();
-      const cfg = PracticeExamConfig(licenseCode: 'B', questionCount: 2, durationMinutes: 5, passScore: 2);
+      const cfg = PracticeExamConfig(licenseCode: 'X', questionCount: 2, durationMinutes: 5, passScore: 2);
       final bank = tinyBank();
 
       await tester.pumpWidget(MaterialApp(
@@ -411,7 +422,7 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(400, 900));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final store = await freshStore();
-      const cfg = PracticeExamConfig(licenseCode: 'B', questionCount: 1, durationMinutes: 5, passScore: 1);
+      const cfg = PracticeExamConfig(licenseCode: 'X', questionCount: 1, durationMinutes: 5, passScore: 1);
       final bank = tinyBank();
 
       await tester.pumpWidget(MaterialApp(

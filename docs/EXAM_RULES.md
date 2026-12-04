@@ -6,9 +6,9 @@ Tài liệu này ghi lại số câu, thời gian, điểm đạt và cách ghé
 
 Repo GitHub chỉ được tham khảo về cấu trúc mã nguồn. Số liệu thi lấy từ văn bản:
 
-- **Công văn 2262/CSGT-P5 ngày 07/5/2025 (Cục CSGT)**: bộ 600 câu, 60 câu điểm liệt (Phụ lục III), cơ cấu nhóm câu của đề 30/35/40/45. Ghi chú của Công văn: *mỗi đề sát hạch có một câu hỏi về xử lý tình huống mất an toàn giao thông nghiêm trọng; chọn sai câu này là điểm liệt, bài thi lý thuyết không đạt*. Phụ lục I (250 câu, 20 điểm liệt) dành cho hạng A1/A và Phụ lục II (300 câu, 30 điểm liệt) cho hạng B1. Hai bộ này nằm ngoài phạm vi ứng dụng (hạng B, C1, C, D1, D2, D).
-- **Thông tư 12/2025/TT-BCA** (còn hiệu lực với lý thuyết đến hết 28/02/2027): đề 30/35/40/45 câu, đạt 27/32/36/41, trong đó có 01 câu tính là điểm liệt.
-- **Thông tư 108/2026/TT-BCA, Phụ lục III Mục A** (áp dụng từ 01/03/2027): đề 50/60/70/80 câu, 33/40/47/53 phút, đạt tối thiểu 45/54/63/72. Văn bản này không nêu lại số câu từng nhóm hay danh sách điểm liệt; bộ câu hỏi do Cục CSGT ban hành (Điều 36). Báo chí tóm tắt rằng ngoài số câu đúng tối thiểu, thí sinh còn phải đáp ứng điều kiện về câu hỏi tình huống mất an toàn giao thông nghiêm trọng, nên quy tắc "đúng 1 câu điểm liệt mỗi đề" của bộ 600 câu tiếp tục áp dụng.
+- **Công văn 2262/CSGT-P5 ngày 07/5/2025 (Cục CSGT)**: bộ 600 câu, 60 câu điểm liệt (Phụ lục III), cơ cấu nhóm câu của đề 30/35/40/45. Ghi chú của Công văn: *mỗi đề sát hạch có một câu hỏi về xử lý tình huống mất an toàn giao thông nghiêm trọng; chọn sai câu này là điểm liệt, bài thi lý thuyết không đạt*. Phụ lục I (250 câu, 20 điểm liệt) dành cho hạng A1/A và Phụ lục II (300 câu, 30 điểm liệt) cho hạng B1. Hai bộ này nằm ngoài phạm vi ứng dụng. **Phạm vi ứng dụng: chỉ hạng C1, C, D1, D2, D (không có hạng B).**
+- **Thông tư 12/2025/TT-BCA, Phụ lục IV mục A** (Thông tư 108/2026 giữ hiệu lực đến hết 28/02/2027 cho khoản 1–3 Điều 4, Phụ lục II, III, mục A, C Phụ lục IV, V, VI): C1 35 câu/22 phút/đạt 32; C 40/24/36; D1, D2, D 45/26/41; mỗi đề 01 câu điểm liệt. Đã đối chiếu ngày 04/12/2026 với bản PDF trên cổng cơ quan nhà nước: https://storage-vnportal.vnpt.vn/gov-bpc/3167/Images/document/Thong%20tu%2012.2025.TT.BCA.pdf
+- **Thông tư 108/2026/TT-BCA, Phụ lục III Mục A** (áp dụng từ 01/03/2027): C1 60 câu/40 phút/đạt 54; C 70/47/63; D1, D2, D 80/53/72. Văn bản này không nêu lại số câu từng nhóm hay danh sách điểm liệt; bộ câu hỏi do Cục CSGT ban hành (Điều 36). **CHƯA TÌM THẤY CĂN CỨ** cho cơ cấu nhóm câu, bộ câu hỏi và danh sách câu điểm liệt của cấu trúc này. Ứng dụng tạm giữ quy tắc "đúng 1 câu điểm liệt mỗi đề" của bộ 600 câu hiện hành (ghi rõ là tạm thời trong FAQ) và phải cập nhật khi Cục CSGT ban hành hướng dẫn. Không dùng tin báo làm căn cứ.
 
 Danh sách 60 câu điểm liệt trong `assets/questions/critical.json` đã đối chiếu từng số với Phụ lục III Công văn 2262 (giống hệt, cùng thứ tự).
 
@@ -16,16 +16,16 @@ Danh sách 60 câu điểm liệt trong `assets/questions/critical.json` đã đ
 
 Công văn 2262/CSGT-P5, Mục II. Mỗi đề lấy ngẫu nhiên từ bộ 600 câu, theo từng nhóm:
 
-| Nhóm (chương trong bộ 600 câu) | B | C1 | C | D1, D2, D |
-|---|---|---|---|---|
-| Quy định chung và quy tắc giao thông (chương 1) | 8 | 10 | 10 | 10 |
-| Tình huống mất an toàn giao thông nghiêm trọng (câu điểm liệt) | 1 | 1 | 1 | 1 |
-| Văn hóa giao thông, đạo đức, PCCC, cứu hộ (chương 2) | 1 | 1 | 1 | 1 |
-| Kỹ thuật lái xe (chương 3) | 1 | 2 | 2 | 2 |
-| Cấu tạo và sửa chữa (chương 4) | 1 | 1 | 1 | 1 |
-| Báo hiệu đường bộ (chương 5) | 9 | 10 | 14 | 16 |
-| Giải thế sa hình, xử lý tình huống (chương 6) | 9 | 10 | 11 | 14 |
-| **Tổng** | **30** | **35** | **40** | **45** |
+| Nhóm (chương trong bộ 600 câu) | C1 | C | D1, D2, D |
+|---|---|---|---|
+| Quy định chung và quy tắc giao thông (chương 1) | 10 | 10 | 10 |
+| Tình huống mất an toàn giao thông nghiêm trọng (câu điểm liệt) | 1 | 1 | 1 |
+| Văn hóa giao thông, đạo đức, PCCC, cứu hộ (chương 2) | 1 | 1 | 1 |
+| Kỹ thuật lái xe (chương 3) | 2 | 2 | 2 |
+| Cấu tạo và sửa chữa (chương 4) | 1 | 1 | 1 |
+| Báo hiệu đường bộ (chương 5) | 10 | 14 | 16 |
+| Giải thế sa hình, xử lý tình huống (chương 6) | 10 | 11 | 14 |
+| **Tổng** | **35** | **40** | **45** |
 
 Cách ghép trong code (`ExamBlueprint`, `ExamBuilder`):
 
@@ -41,7 +41,7 @@ Thông tư 108/2026 không nêu số câu từng nhóm cho đề 50/60/70/80, n�
 
 - Câu chưa làm được ưu tiên trước, sau đó đến câu làm cách đây lâu nhất, trong từng nhóm. Nhờ vậy đề liên tiếp không lặp câu cho đến khi hết câu của nhóm đó.
 - Mỗi đề có `signature` (số câu đã sắp xếp). Chữ ký lưu cùng kết quả bài thi; đề mới không bao giờ trùng chữ ký của đề đã làm (`ExamBuilder.random(avoid: store.examSignatures)`).
-- 20 bộ đề cố định (`fixedSet`): lặp lại được, khác nhau từng cặp, đi theo một hoán vị cố định của từng nhóm nên các bộ không dùng chung câu cho đến khi hết nhóm. Với nhóm nhỏ (ví dụ chương 2 hạng B chỉ 1 câu mỗi đề) 20 bộ chưa phủ hết nhóm; không thể phủ đủ 600 câu bằng 20 bộ mà vẫn đúng cơ cấu.
+- 20 bộ đề cố định (`fixedSet`): lặp lại được, khác nhau từng cặp, đi theo một hoán vị cố định của từng nhóm nên các bộ không dùng chung câu cho đến khi hết nhóm. Với nhóm nhỏ (ví dụ chương 2 chỉ 1 câu mỗi đề) 20 bộ chưa phủ hết nhóm; không thể phủ đủ 600 câu bằng 20 bộ mà vẫn đúng cơ cấu.
 
 ## 4. Phòng thi: một đề cho cả phòng
 
@@ -57,4 +57,4 @@ Thông tư 108/2026 không nêu số câu từng nhóm cho đề 50/60/70/80, n�
 
 ## 5. Đã rà soát
 
-Số câu, thời gian, điểm đạt hiển thị trên hộp thoại bắt đầu thi, trang Ôn luyện và kết quả đều đọc trực tiếp từ `PracticeExamConfig`, không có số cứng trong màn hình. Test quét mọi hạng (B, C1, C, D1, D2, D) với 60 đề ngẫu nhiên mỗi hạng và toàn bộ 20 bộ cố định mỗi hạng.
+Số câu, thời gian, điểm đạt hiển thị trên hộp thoại bắt đầu thi, trang Ôn luyện và kết quả đều đọc trực tiếp từ `PracticeExamConfig`, không có số cứng trong màn hình. Test quét mọi hạng (C1, C, D1, D2, D) với 60 đề ngẫu nhiên mỗi hạng và toàn bộ 20 bộ cố định mỗi hạng.
