@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:convert';
 import 'dart:io';
 
@@ -10,6 +11,7 @@ import 'package:hocthilaixe_app/features/practice/models/practice_exam_config.da
 import 'package:hocthilaixe_app/features/practice/screens/exam_room_screen.dart';
 import 'package:hocthilaixe_app/features/practice/screens/practice_hub_screen.dart';
 import 'package:hocthilaixe_app/features/practice/screens/study_session_screen.dart';
+import 'package:hocthilaixe_app/features/study_rooms/logic/room_logic.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 OfflineBank realBank({Set<int> critical = const {}}) => OfflineBank.parse(
@@ -34,6 +36,21 @@ OfflineBank tinyBank({Set<int> critical = const {}}) => OfflineBank(
 Future<StudyStore> freshStore([Map<String, Object> initial = const {}]) async {
   SharedPreferences.setMockInitialValues(initial);
   return StudyStore.forTest(await SharedPreferences.getInstance());
+}
+
+/// Asserts the oldest-first rule inside every chapter: no question left out
+/// of [picked] was taken longer ago (or never) than one that was picked.
+void expectOldestFirst(OfflineBank bank, List<BankQuestion> picked, int? Function(int) seen, {String? reason}) {
+  final pickedNums = {for (final q in picked) q.number};
+  for (var c = 1; c <= 6; c++) {
+    final group = [for (final q in bank.inChapter(c)) if (!bank.isCritical(q.number)) q.number];
+    final inExam = group.where(pickedNums.contains).toList();
+    final left = group.where((n) => !pickedNums.contains(n)).toList();
+    if (inExam.isEmpty || left.isEmpty) continue;
+    final newestPicked = inExam.map((n) => seen(n) ?? -1).reduce(max);
+    final oldestLeft = left.map((n) => seen(n) ?? -1).reduce(min);
+    expect(newestPicked <= oldestLeft, isTrue, reason: '${reason ?? ''} chương $c lấy câu mới hơn câu còn lại');
+  }
 }
 
 void main() {
@@ -221,6 +238,63 @@ void main() {
     });
   });
 
+
+  group('random exam when unseen questions run out', () {
+    final config = PracticeExamConfig.forLicenseOn('C1', DateTime(2026, 12, 2))!;
+
+    test('keeps going with the questions taken longest ago, never fails or restarts', () {
+      final bank = realBank();
+      final seen = <int, int>{};
+      // Chapter 6 holds 115 questions, 10 per C1 exam: unseen ones run out
+      // during exam 12. Go on well past that.
+      for (var i = 1; i <= 40; i++) {
+        final picked = ExamBuilder.random(bank, config, lastSeen: (n) => seen[n]);
+        final nums = [for (final q in picked) q.number];
+        expect(nums.length, 35, reason: 'đề $i phải đủ 35 câu');
+        expect(nums.toSet().length, 35, reason: 'đề $i không lặp câu trong đề');
+        expectOldestFirst(bank, picked, (n) => seen[n], reason: 'đề $i');
+        for (final n in nums) {
+          seen[n] = i;
+        }
+      }
+    });
+
+    test('a repeated exam swaps one question for the next oldest, no reshuffle', () {
+      final bank = realBank();
+      int? seen(int n) => n; // every question has its own age
+      final first = ExamBuilder.random(bank, config, random: Random(1), lastSeen: seen);
+      final again = ExamBuilder.random(
+        bank,
+        config,
+        random: Random(1),
+        lastSeen: seen,
+        avoid: {ExamBuilder.signature(first.map((q) => q.number))},
+      );
+      final a = {for (final q in first) q.number};
+      final b = {for (final q in again) q.number};
+      expect(b.length, 35);
+      expect(a.intersection(b).length, 34);
+    });
+
+    test('room rounds take unused questions, then the oldest round', () {
+      final bank = realBank();
+      final used = {for (final q in bank.questions) q.number: 1 + q.number % 3};
+      final picked = ExamBuilder.seeded(bank, config, 'room|C1|4', usedInRound: used);
+      expect(picked.length, 35);
+      expectOldestFirst(bank, picked, (n) => used[n]);
+    });
+
+    test('five rounds of a room are full exams that never repeat an exam', () {
+      final bank = realBank();
+      final sigs = <String>{};
+      for (var r = 1; r <= RoomSession.maxRounds; r++) {
+        final exam = RoomSession(roomId: 'abc', leaderLicense: 'C1', round: r).questions(bank, DateTime(2026, 12, 2))!;
+        expect(exam.length, 35);
+        expect(sigs.add(ExamBuilder.signature(exam.map((q) => q.number))), isTrue);
+      }
+    });
+  });
+
   group('StudyStore', () {
     test('remembers when each question was last answered, across a restart', () async {
       final store = await freshStore();
@@ -236,6 +310,14 @@ void main() {
       final reopened = StudyStore.forTest(prefs);
       expect(reopened.lastSeenAt(5), store.lastSeenAt(5));
       expect(reopened.lastSeenAt(8), isNull);
+    });
+
+    test('a submitted exam marks blank questions as taken, without a score', () async {
+      final store = await freshStore();
+      store.recordAll({6: false, 7: true}, seen: [6, 7, 8]);
+      expect(store.lastSeenAt(8), isNotNull);
+      expect(store.statOf(8).right + store.statOf(8).wrong, 0);
+      expect(store.lastSeenAt(9), isNull);
     });
 
     test('a saved hạng B from an older version falls back to C1', () async {

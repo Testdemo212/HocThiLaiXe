@@ -307,8 +307,17 @@ class StudyStore extends ChangeNotifier {
   }
 
   /// Records many answers at once (exam submission) with a single save.
-  void recordAll(Map<int, bool> results) {
+  ///
+  /// [seen] lists every question shown in the exam. A question left blank was
+  /// still taken in that exam, so it gets the same "last seen" time without a
+  /// right or wrong count. Otherwise it would count as never seen and come
+  /// back first in the next random exam.
+  void recordAll(Map<int, bool> results, {Iterable<int> seen = const []}) {
     final now = DateTime.now().millisecondsSinceEpoch;
+    for (final n in seen) {
+      if (results.containsKey(n)) continue;
+      _stats[n] = statOf(n).copyWith(lastSeen: now);
+    }
     for (final e in results.entries) {
       final s = statOf(e.key);
       _stats[e.key] = s.copyWith(

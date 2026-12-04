@@ -57,11 +57,13 @@ class ExamBuilder {
   /// group structure is verified, so questions are drawn freely and at least
   /// one critical question is included.
   ///
-  /// When [lastSeen] is given (question number -> time last answered, or null
-  /// if never), questions never answered come first, then the ones answered
-  /// longest ago, so consecutive exams do not repeat the same questions until
-  /// the group has been used up. Ties are broken at random. Exams whose
-  /// [signature] is in [avoid] are never returned.
+  /// When [lastSeen] is given (question number -> time last taken, or null if
+  /// never), questions never taken come first, then the ones taken longest
+  /// ago. When a group runs out of unseen questions the exam simply goes on
+  /// with the oldest ones: it never fails and never starts the order over.
+  /// Ties are broken at random. When the result's [signature] is in [avoid]
+  /// (the same exam was taken before), the next try swaps one question for the
+  /// next oldest of its group, keeping the oldest-first order.
   static List<BankQuestion> random(
     OfflineBank bank,
     PracticeExamConfig config, {
@@ -72,9 +74,7 @@ class ExamBuilder {
     final rng = random ?? Random();
     late List<BankQuestion> picked;
     for (var attempt = 0; attempt < 30; attempt++) {
-      // After a few tries drop the recency order: it can be deterministic and
-      // keep proposing the same exam when the learner did not submit it.
-      picked = _pick(bank, config, rng, lastSeen: attempt < 5 ? lastSeen : null);
+      picked = _pick(bank, config, rng, lastSeen: lastSeen, variant: attempt);
       if (!avoid.contains(signature(picked.map((q) => q.number)))) break;
     }
     return picked;
@@ -101,13 +101,14 @@ class ExamBuilder {
 
   /// The exam of a shared room. It depends only on [seedKey] (room id, licence
   /// and round), so every device that builds it gets the same questions.
-  /// Questions in [exclude] (used by earlier rounds) are used last, and exams
-  /// whose [signature] is in [avoid] are skipped.
+  /// [usedInRound] maps a question to the latest earlier round that used it:
+  /// unused questions come first, then those of the oldest round. Exams whose
+  /// [signature] is in [avoid] are skipped.
   static List<BankQuestion> seeded(
     OfflineBank bank,
     PracticeExamConfig config,
     String seedKey, {
-    Set<int> exclude = const {},
+    Map<int, int> usedInRound = const {},
     Set<String> avoid = const {},
   }) {
     late List<BankQuestion> picked;
@@ -116,7 +117,8 @@ class ExamBuilder {
         bank,
         config,
         Random(stableHash('$seedKey#$attempt')),
-        lastSeen: exclude.isEmpty ? null : (n) => exclude.contains(n) ? 1 : null,
+        lastSeen: usedInRound.isEmpty ? null : (n) => usedInRound[n],
+        variant: attempt,
       );
       if (!avoid.contains(signature(picked.map((q) => q.number)))) break;
     }
@@ -128,13 +130,35 @@ class ExamBuilder {
     PracticeExamConfig config,
     Random random, {
     int? Function(int number)? lastSeen,
+    int variant = 0,
   }) {
     final blueprint = ExamBlueprint.forConfig(config);
     if (blueprint != null) {
-      final picked = _pickByBlueprint(bank, blueprint, random, lastSeen);
+      final picked = _pickByBlueprint(bank, blueprint, random, lastSeen, variant);
       if (picked != null) return picked;
     }
-    return _pickFree(bank, config, random, lastSeen);
+    return _pickFree(bank, config, random, lastSeen, variant);
+  }
+
+  /// The first [count] of [ordered], except that variant v > 0 swaps the last
+  /// of them for a later one, when [poolIndex] is the pool this variant turns
+  /// (pools take turns: variant 1 -> pool 0, 2 -> pool 1, …). The swap takes
+  /// the next candidate in order, so the exam stays as old-first as it can.
+  static List<BankQuestion> _take(
+    List<BankQuestion> ordered,
+    int count,
+    int variant,
+    int poolIndex,
+    int poolCount,
+  ) {
+    final n = min(count, ordered.length);
+    if (variant == 0 || n == 0 || (variant - 1) % poolCount != poolIndex) {
+      return ordered.take(n).toList();
+    }
+    final step = 1 + (variant - 1) ~/ poolCount;
+    final swapAt = n - 1 + step;
+    if (swapAt >= ordered.length) return ordered.take(n).toList();
+    return [...ordered.take(n - 1), ordered[swapAt]];
   }
 
   /// No verified group structure: [config.questionCount] questions drawn at
@@ -147,19 +171,20 @@ class ExamBuilder {
     PracticeExamConfig config,
     Random random,
     int? Function(int number)? lastSeen,
+    int variant,
   ) {
     final criticals = bank.criticalQuestions;
     if (criticals.isEmpty) {
       final pool = _byRecency([...bank.questions]..shuffle(random), lastSeen);
-      return pool.take(min(config.questionCount, pool.length)).toList();
+      return _take(pool, config.questionCount, variant, 0, 1);
     }
-    final critical = _byRecency([...criticals]..shuffle(random), lastSeen).first;
+    final critical = _take(_byRecency([...criticals]..shuffle(random), lastSeen), 1, variant, 0, 2);
     final others = _byRecency(
       [for (final q in bank.questions) if (!bank.isCritical(q.number)) q]..shuffle(random),
       lastSeen,
     );
-    final rest = others.take(min(config.questionCount - 1, others.length));
-    return [critical, ...rest]..shuffle(random);
+    final rest = _take(others, config.questionCount - 1, variant, 1, 2);
+    return [...critical, ...rest]..shuffle(random);
   }
 
   /// Pools of a blueprint: the critical list, then each chapter without its
@@ -195,12 +220,14 @@ class ExamBuilder {
     ExamBlueprint blueprint,
     Random random,
     int? Function(int number)? lastSeen,
+    int variant,
   ) {
     final pools = _pools(bank, blueprint);
     if (pools == null) return null;
     final result = <BankQuestion>[];
-    for (final (_, pool, quota) in pools) {
-      result.addAll(_byRecency([...pool]..shuffle(random), lastSeen).take(quota));
+    for (var i = 0; i < pools.length; i++) {
+      final (_, pool, quota) = pools[i];
+      result.addAll(_take(_byRecency([...pool]..shuffle(random), lastSeen), quota, variant, i, pools.length));
     }
     return result..shuffle(random);
   }
