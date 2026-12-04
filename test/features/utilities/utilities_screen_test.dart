@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hocthilaixe_app/features/utilities/data/utility_links.dart';
+import 'package:hocthilaixe_app/features/utilities/logic/exam_structure_config.dart';
 import 'package:hocthilaixe_app/features/utilities/logic/news_feed.dart';
 import 'package:hocthilaixe_app/features/utilities/screens/utilities_screen.dart';
 
@@ -19,6 +20,24 @@ NewsRepository fakeNews({bool offline = false}) => NewsRepository(
       },
     );
 
+const _examStructureResponse = '''
+[
+  {"key": "license_C1_questions_legacy", "value": "35"},
+  {"key": "license_C1_duration_legacy", "value": "22"},
+  {"key": "license_C1_pass_legacy", "value": "32"},
+  {"key": "license_C1_questions_supported", "value": "60"},
+  {"key": "license_C1_duration_supported", "value": "40"},
+  {"key": "license_C1_pass_supported", "value": "54"}
+]
+''';
+
+ExamStructureRepository fakeExamStructure({bool offline = false}) => ExamStructureRepository(
+      fetcher: (_, __) async {
+        if (offline) throw const ExamStructureUnavailable();
+        return _examStructureResponse;
+      },
+    );
+
 void main() {
   late List<Uri> opened;
   Future<bool> opener(Uri uri) async {
@@ -28,14 +47,24 @@ void main() {
 
   setUp(() => opened = []);
 
-  Future<void> pump(WidgetTester tester, {String email = '', NewsRepository? news}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    String email = '',
+    NewsRepository? news,
+    ExamStructureRepository? examStructure,
+  }) async {
     // Tall phone so every row is on screen; the 320x568 case has its own test.
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(400, 2200);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
-        body: UtilitiesScreen(opener: opener, newsRepository: news ?? fakeNews(), supportEmail: email),
+        body: UtilitiesScreen(
+          opener: opener,
+          newsRepository: news ?? fakeNews(),
+          examStructureRepository: examStructure ?? fakeExamStructure(),
+          supportEmail: email,
+        ),
       ),
     ));
     await tester.pumpAndSettle();
@@ -46,6 +75,7 @@ void main() {
 
     expect(find.text('Tiện ích'), findsOneWidget);
     expect(find.text('HocThiLaiXe.app (Phiên bản 1.0.0)'), findsOneWidget);
+    expect(find.text('Cấu trúc đề thi theo hạng'), findsOneWidget);
     for (final link in lookupLinks) {
       expect(find.text(link.title), findsOneWidget);
     }
@@ -102,6 +132,30 @@ void main() {
     expect(find.textContaining('Không tải được tin'), findsOneWidget);
   });
 
+  testWidgets('exam structure tile shows current and upcoming numbers for one licence', (tester) async {
+    await pump(tester);
+    await tester.tap(find.text('Cấu trúc đề thi theo hạng'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hạng C1'), findsOneWidget);
+    expect(find.text('35 câu · 22 phút · đạt từ 32 câu'), findsOneWidget);
+    expect(find.text('60 câu · 40 phút · đạt từ 54 câu'), findsOneWidget);
+    // The rest of the tab, and opening it, never touched the network either.
+    expect(opened, isEmpty);
+  });
+
+  testWidgets('exam structure tile explains itself when Supabase is unreachable, and can retry', (tester) async {
+    await pump(tester, examStructure: fakeExamStructure(offline: true));
+    await tester.tap(find.text('Cấu trúc đề thi theo hạng'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Không tải được dữ liệu'), findsOneWidget);
+    expect(find.text('Thử lại'), findsOneWidget);
+    await tester.tap(find.text('Thử lại'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Không tải được dữ liệu'), findsOneWidget);
+  });
+
   testWidgets('without a support mailbox, feedback goes to the public issue page', (tester) async {
     await pump(tester);
     expect(find.text('Trang hỗ trợ của dự án'), findsOneWidget);
@@ -146,7 +200,13 @@ void main() {
     tester.view.physicalSize = const Size(320, 568);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: UtilitiesScreen(opener: opener, newsRepository: fakeNews())),
+      home: Scaffold(
+        body: UtilitiesScreen(
+          opener: opener,
+          newsRepository: fakeNews(),
+          examStructureRepository: fakeExamStructure(),
+        ),
+      ),
     ));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

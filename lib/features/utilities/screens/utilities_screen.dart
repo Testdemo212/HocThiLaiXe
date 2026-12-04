@@ -7,7 +7,9 @@ import '../../../core/url_opener.dart';
 import '../../../core/widgets/common.dart';
 import '../../profile/screens/faq_screen.dart';
 import '../data/utility_links.dart';
+import '../logic/exam_structure_config.dart';
 import '../logic/news_feed.dart';
+import 'exam_structure_screen.dart';
 import 'feedback_screen.dart';
 import 'news_screen.dart';
 
@@ -19,11 +21,13 @@ class UtilitiesScreen extends StatelessWidget {
     super.key,
     this.opener = openExternal,
     this.newsRepository,
+    this.examStructureRepository,
     this.supportEmail = Brand.supportEmail,
   });
 
   final UrlOpener opener;
   final NewsRepository? newsRepository;
+  final ExamStructureRepository? examStructureRepository;
   final String supportEmail;
 
   Future<void> _open(BuildContext context, String url) async {
@@ -72,6 +76,17 @@ class UtilitiesScreen extends StatelessWidget {
             padding: EdgeInsets.zero,
             child: Column(
               children: [
+                GlassTile(
+                  icon: Icons.rule_rounded,
+                  color: const Color(0xFF22C55E),
+                  title: 'Cấu trúc đề thi theo hạng',
+                  subtitle: 'Số câu, thời gian, điểm đạt — hiện hành và từ 01/03/2027.',
+                  onTap: () => _push(
+                    context,
+                    ExamStructureScreen(repository: examStructureRepository),
+                  ),
+                ),
+                const Divider(height: 1),
                 for (var i = 0; i < lookupLinks.length; i++) ...[
                   if (i > 0) const Divider(height: 1),
                   GlassTile(
