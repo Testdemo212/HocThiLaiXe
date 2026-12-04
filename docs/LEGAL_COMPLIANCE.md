@@ -1,6 +1,6 @@
 # HocThiLaiXe.app — Tài liệu tuân thủ pháp lý (Legal Compliance)
 
-Cập nhật 2026-12-02. Đây là tài liệu kỹ thuật ghi lại căn cứ mà app đang dùng, **không phải ý kiến pháp lý**.
+Cập nhật 2026-12-05. Đây là tài liệu kỹ thuật ghi lại căn cứ mà app đang dùng, **không phải ý kiến pháp lý**.
 Cần luật sư tư vấn trước khi phát hành thương mại.
 
 ## 1. Văn bản và nguồn dữ liệu
@@ -15,25 +15,26 @@ Cần luật sư tư vấn trước khi phát hành thương mại.
 - Dữ liệu cá nhân: Luật Bảo vệ dữ liệu cá nhân 2025 và Nghị định 356/2025/NĐ-CP (hiệu lực 01/01/2026).
 
 ## 2. Thay đổi quan trọng đã phản ánh trong app
+
+Phạm vi: chỉ hạng C1, C, D1, D2, D (không có hạng B).
 - **Bãi bỏ thi mô phỏng:** theo TT 108/2026, phần thi mô phỏng bị loại bỏ. App không có tính năng mô phỏng và không còn
   bảng `simulation_scenarios`.
 - **Cấu trúc đề tự chuyển theo ngày** (`PracticeExamConfig.forLicenseOn`):
 
 | Hạng | Đến hết 28/02/2027 | Từ 01/03/2027 |
 |---|---|---|
-| B | 30 câu / 20 phút / đạt 27 | 50 câu / 33 phút / đạt 45 |
 | C1 | 35 / 22 / 32 | 60 / 40 / 54 |
 | C | 40 / 24 / 36 | 70 / 47 / 63 |
 | D1, D2, D | 45 / 26 / 41 | 80 / 53 / 72 |
 
 ## 3. Điểm còn chưa chắc chắn
-- **Quy tắc câu điểm liệt từ 01/03/2027:** Công văn 2262/CSGT-P5 ghi mỗi đề sát hạch có một câu tình huống mất an toàn
-  giao thông nghiêm trọng, chọn sai là điểm liệt. Thông tư 108/2026 (Phụ lục III) chỉ nêu lại số câu, thời gian, điểm
-  đạt; báo chí tóm tắt rằng thí sinh vẫn phải đáp ứng điều kiện về câu hỏi này. App giữ quy tắc "đúng 1 câu điểm liệt
-  mỗi đề". Chi tiết và nguồn: [`EXAM_RULES.md`](EXAM_RULES.md).
+- **Quy tắc câu điểm liệt từ 01/03/2027: CHƯA TÌM THẤY CĂN CỨ.** Công văn 2262/CSGT-P5 quy định mỗi đề có đúng một câu
+  điểm liệt cho cấu trúc hiện hành. Thông tư 108/2026 (Phụ lục III) chỉ nêu số câu, thời gian, điểm đạt. App **tạm** giữ
+  quy tắc "đúng 1 câu điểm liệt mỗi đề" cho đề từ 01/03/2027, ghi rõ là tạm thời trong mục Hỏi đáp, và sẽ cập nhật khi
+  Cục CSGT ban hành hướng dẫn. Tin báo không được dùng làm căn cứ. Chi tiết: [`EXAM_RULES.md`](EXAM_RULES.md).
 - **Cơ cấu nhóm câu của đề 50/60/70/80:** chưa có văn bản nêu số câu từng nhóm nên app không áp dụng bảng nhóm cho giai
   đoạn này (đề rút ngẫu nhiên từ bộ 600 câu). Đề đến hết 28/02/2027 theo đúng Công văn 2262, Mục II.
-- Công văn 2262 không nêu điểm đạt. Điểm đạt từ 01/03/2027 (45/54/63/72) khớp ảnh văn bản quy định do chủ dự án cung cấp; điểm đạt đến hết 28/02/2027 (27/32/36/41) theo Thông tư 12/2025/TT-BCA.
+- Công văn 2262 không nêu điểm đạt. Điểm đạt từ 01/03/2027 (C1 54, C 63, D1-D2-D 72) theo Thông tư 108/2026/TT-BCA, Phụ lục III; điểm đạt đến hết 28/02/2027 (C1 32, C 36, D1-D2-D 41) theo Thông tư 12/2025/TT-BCA, Phụ lục IV mục A, đã đối chiếu ngày 04/12/2026 với bản PDF trên cổng cơ quan nhà nước.
 
 ## 4. Nguyên tắc bất biến
 - Không tự ý sửa nội dung 600 câu hỏi chuẩn (câu hỏi, thứ tự phương án, đáp án).

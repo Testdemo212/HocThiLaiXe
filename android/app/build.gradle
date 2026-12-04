@@ -15,7 +15,7 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "app.thibanglx.gplx"
-    compileSdk = 34
+    compileSdk = 36
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -23,7 +23,7 @@ android {
     kotlinOptions {
         jvmTarget = JavaVersion.VERSION_17.toString()
     }
-    defaultConfig { applicationId = "app.thibanglx.gplx"; minSdk = 23; targetSdk = 34; versionCode = 1; versionName = "1.0.0" }
+    defaultConfig { applicationId = "app.thibanglx.gplx"; minSdk = 23; targetSdk = 36; versionCode = 1; versionName = "1.0.0" }
     signingConfigs {
         release {
             if (keystorePropertiesFile.exists()) {
