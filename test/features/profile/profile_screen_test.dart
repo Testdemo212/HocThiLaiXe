@@ -83,4 +83,31 @@ void main() {
       expect(tester.takeException(), isNull);
     }
   });
+
+  testWidgets('local data is wiped only after the confirmation popup', (tester) async {
+    final store = await freshStore();
+    store.record(1, correct: false);
+    store.toggleBookmark(2);
+    await tester.pumpWidget(host(store));
+    await tester.pumpAndSettle();
+
+    final button = find.text('Xóa dữ liệu ôn luyện trên máy');
+    await tester.scrollUntilVisible(button, 200);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text('Xóa dữ liệu trên máy?'), findsOneWidget);
+
+    // Cancel keeps everything.
+    await tester.tap(find.text('Hủy'));
+    await tester.pumpAndSettle();
+    expect(store.isBookmarked(2), isTrue);
+
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Xóa dữ liệu'));
+    await tester.pumpAndSettle();
+    expect(store.isBookmarked(2), isFalse);
+    expect(store.lastSeenAt(1), isNull);
+    expect(store.license, 'C1');
+  });
 }
