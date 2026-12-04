@@ -12,7 +12,20 @@
           "package_name": "app.thibanglx.gplx"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "438305859911-kf8b0f6p8r4qjpb7h9ss5kl8m2mkjkr6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.thibanglx.gplx",
+            "certificate_hash": "f7d8be3c26a5b5a9c3c81a991245981420e62617"
+          }
+        },
+        {
+          "client_id": "438305859911-fpkim8rue7d9qb93mbjhmfehu4cdasvo.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyD_ll7h0O32MuMmOM3Q13dZREzpn9MsUuw"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "438305859911-fpkim8rue7d9qb93mbjhmfehu4cdasvo.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
