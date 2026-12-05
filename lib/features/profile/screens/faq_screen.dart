@@ -41,10 +41,11 @@ class FaqAndTermsScreen extends StatelessWidget {
     (
       question: 'Mỗi hạng thi bao nhiêu câu, bao lâu, đạt bao nhiêu?',
       answer:
-          'Ứng dụng dành cho các hạng C1, C, D1, D2, D.\n\n'
-              'Đến hết 28/02/2027 (Thông tư 12/2025/TT-BCA, Phụ lục IV): C1 35 câu/22 phút (đạt từ 32 câu), '
+          'Ứng dụng dành cho các hạng B, C1, C, D1, D2, D.\n\n'
+              'Đến hết 28/02/2027 (Thông tư 12/2025/TT-BCA, Phụ lục IV): B 30 câu/20 phút (đạt từ 27 câu), '
+              'C1 35 câu/22 phút (32), '
               'C 40 câu/24 phút (36), D1, D2, D 45 câu/26 phút (41).\n\n'
-              'Từ 01/03/2027 (Thông tư 108/2026/TT-BCA, Phụ lục III): C1 60 câu/40 phút (54), '
+              'Từ 01/03/2027 (Thông tư 108/2026/TT-BCA, Phụ lục III): B 50 câu/33 phút (45), C1 60 câu/40 phút (54), '
               'C 70 câu/47 phút (63), D1, D2, D 80 câu/53 phút (72). Mỗi câu 1 điểm.\n\n'
               'Phòng thi trong app tự chọn cấu hình theo ngày hiện tại của máy.',
     ),

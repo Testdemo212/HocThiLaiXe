@@ -6,7 +6,7 @@ Tài liệu này ghi lại số câu, thời gian, điểm đạt và cách ghé
 
 Repo GitHub chỉ được tham khảo về cấu trúc mã nguồn. Số liệu thi lấy từ văn bản:
 
-- **Công văn 2262/CSGT-P5 ngày 07/5/2025 (Cục CSGT)**: bộ 600 câu, 60 câu điểm liệt (Phụ lục III), cơ cấu nhóm câu của đề 30/35/40/45. Ghi chú của Công văn: *mỗi đề sát hạch có một câu hỏi về xử lý tình huống mất an toàn giao thông nghiêm trọng; chọn sai câu này là điểm liệt, bài thi lý thuyết không đạt*. Phụ lục I (250 câu, 20 điểm liệt) dành cho hạng A1/A và Phụ lục II (300 câu, 30 điểm liệt) cho hạng B1. Hai bộ này nằm ngoài phạm vi ứng dụng. **Phạm vi ứng dụng: chỉ hạng C1, C, D1, D2, D (không có hạng B).**
+- **Công văn 2262/CSGT-P5 ngày 07/5/2025 (Cục CSGT)**: bộ 600 câu, 60 câu điểm liệt (Phụ lục III), cơ cấu nhóm câu của đề 30/35/40/45. Ghi chú của Công văn: *mỗi đề sát hạch có một câu hỏi về xử lý tình huống mất an toàn giao thông nghiêm trọng; chọn sai câu này là điểm liệt, bài thi lý thuyết không đạt*. Phụ lục I (250 câu, 20 điểm liệt) dành cho hạng A1/A và Phụ lục II (300 câu, 30 điểm liệt) cho hạng B1. Hai bộ này nằm ngoài phạm vi ứng dụng. **Phạm vi ứng dụng: hạng B, C1, C, D1, D2, D.** Hạng B: đề 30 câu = 8 | 1 điểm liệt | 1 | 1 | 1 | 9 | 9.
 - **Thông tư 12/2025/TT-BCA, Phụ lục IV mục A** (Thông tư 108/2026 giữ hiệu lực đến hết 28/02/2027 cho khoản 1–3 Điều 4, Phụ lục II, III, mục A, C Phụ lục IV, V, VI): C1 35 câu/22 phút/đạt 32; C 40/24/36; D1, D2, D 45/26/41; mỗi đề 01 câu điểm liệt. Đã đối chiếu ngày 04/12/2026 với bản PDF trên cổng cơ quan nhà nước: https://storage-vnportal.vnpt.vn/gov-bpc/3167/Images/document/Thong%20tu%2012.2025.TT.BCA.pdf
 - **Thông tư 108/2026/TT-BCA, Phụ lục III Mục A** (áp dụng từ 01/03/2027): C1 60 câu/40 phút/đạt 54; C 70/47/63; D1, D2, D 80/53/72. Văn bản này không nêu lại số câu từng nhóm hay danh sách điểm liệt; bộ câu hỏi do Cục CSGT ban hành (Điều 36). **CHƯA TÌM THẤY CĂN CỨ** cho cơ cấu nhóm câu, bộ câu hỏi và danh sách câu điểm liệt của cấu trúc này. Ứng dụng tạm giữ quy tắc "đúng 1 câu điểm liệt mỗi đề" của bộ 600 câu hiện hành (ghi rõ là tạm thời trong FAQ) và phải cập nhật khi Cục CSGT ban hành hướng dẫn. Không dùng tin báo làm căn cứ.
 
@@ -57,4 +57,4 @@ Thông tư 108/2026 không nêu số câu từng nhóm cho đề 50/60/70/80, n�
 
 ## 5. Đã rà soát
 
-Số câu, thời gian, điểm đạt hiển thị trên hộp thoại bắt đầu thi, trang Ôn luyện và kết quả đều đọc trực tiếp từ `PracticeExamConfig`, không có số cứng trong màn hình. Test quét mọi hạng (C1, C, D1, D2, D) với 60 đề ngẫu nhiên mỗi hạng và toàn bộ 20 bộ cố định mỗi hạng.
+Số câu, thời gian, điểm đạt hiển thị trên hộp thoại bắt đầu thi, trang Ôn luyện và kết quả đều đọc trực tiếp từ `PracticeExamConfig`, không có số cứng trong màn hình. Test quét mọi hạng (B, C1, C, D1, D2, D) với 60 đề ngẫu nhiên mỗi hạng và toàn bộ 20 bộ cố định mỗi hạng.

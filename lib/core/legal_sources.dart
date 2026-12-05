@@ -34,7 +34,7 @@ const legalSources = <LegalSource>[
   ),
   LegalSource(
     title: 'Luật Trật tự, an toàn giao thông đường bộ 2024 (số 36/2024/QH15)',
-    scope: 'Các hạng giấy phép lái xe; ứng dụng dành cho hạng C1, C, D1, D2, D.',
+    scope: 'Các hạng giấy phép lái xe; ứng dụng dành cho hạng B, C1, C, D1, D2, D.',
     url: 'https://hethongphapluat.com/luat-trat-tu-an-toan-giao-thong-duong-bo-2024/khoan-1-dieu-57',
   ),
   LegalSource(

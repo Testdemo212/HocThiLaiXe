@@ -15,7 +15,7 @@ service cloud.firestore {
     }
 
     function licenses() {
-      return ['C1', 'C', 'D1', 'D2', 'D'];
+      return ['B', 'C1', 'C', 'D1', 'D2', 'D'];
     }
 
     // 01/03/2027 00:00 Vietnam time (UTC+7) = 2027-02-28T17:00:00Z.
@@ -26,8 +26,8 @@ service cloud.firestore {
     // [question count, minutes, pass score] of a licence on today's structure.
     function spec(lic) {
       return newStructure()
-        ? {'C1': [60, 40, 54], 'C': [70, 47, 63], 'D1': [80, 53, 72], 'D2': [80, 53, 72], 'D': [80, 53, 72]}[lic]
-        : {'C1': [35, 22, 32], 'C': [40, 24, 36], 'D1': [45, 26, 41], 'D2': [45, 26, 41], 'D': [45, 26, 41]}[lic];
+        ? {'B': [50, 33, 45], 'C1': [60, 40, 54], 'C': [70, 47, 63], 'D1': [80, 53, 72], 'D2': [80, 53, 72], 'D': [80, 53, 72]}[lic]
+        : {'B': [30, 20, 27], 'C1': [35, 22, 32], 'C': [40, 24, 36], 'D1': [45, 26, 41], 'D2': [45, 26, 41], 'D': [45, 26, 41]}[lic];
     }
 
     function today() {

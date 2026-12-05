@@ -374,15 +374,19 @@ void main() {
       expect(store.lastSeenAt(9), isNull);
     });
 
-    test('a saved hạng B from an older version falls back to C1', () async {
+    test('a saved hạng B is kept; an unknown licence falls back to C1', () async {
       final store = await freshStore({
         'study_store_v1': jsonEncode({'license': 'B'}),
       });
-      expect(store.license, 'C1');
-      store.license = 'B';
-      expect(store.license, 'C1');
+      expect(store.license, 'B');
+      store.license = 'BE';
+      expect(store.license, 'B');
       store.license = 'D2';
       expect(store.license, 'D2');
+      final old = await freshStore({
+        'study_store_v1': jsonEncode({'license': 'B2'}),
+      });
+      expect(old.license, 'C1');
     });
 
     test('keeps stats, bookmarks, history and session across a restart', () async {
