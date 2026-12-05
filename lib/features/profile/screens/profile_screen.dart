@@ -62,6 +62,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  bool _isDeleting = false;
+
+  Future<void> _deleteAccount() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Xóa tài khoản?'),
+        content: const Text(
+          'Tài khoản đăng nhập và bản sao lưu tiến độ trên máy chủ sẽ bị xóa vĩnh viễn, không lấy lại được. '
+          'Dữ liệu ôn luyện trên máy này vẫn giữ; muốn xóa luôn, dùng nút "Xóa dữ liệu ôn luyện trên máy".',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Hủy')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Xóa tài khoản'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _isDeleting = true);
+    final outcome = await AuthService.instance.deleteAccount();
+    if (!mounted) return;
+    setState(() => _isDeleting = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(outcome.ok ? (outcome.note ?? 'Đã xóa tài khoản.') : (outcome.message ?? 'Chưa xóa được.'))),
+    );
+  }
+
   Future<void> _startSolo(OfflineBank bank, StudyStore store, RoomRules rules) async {
     final startedAt = DateTime.now();
     await launchExam(
@@ -160,6 +191,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           label: const Text('Đăng xuất'),
                         ),
                 ),
+                if (user != null) ...[
+                  const SizedBox(height: 4),
+                  SizedBox(
+                    width: double.infinity,
+                    child: TextButton.icon(
+                      onPressed: _isDeleting ? null : _deleteAccount,
+                      style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+                      icon: const Icon(Icons.person_remove_outlined),
+                      label: const Text('Xóa tài khoản'),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

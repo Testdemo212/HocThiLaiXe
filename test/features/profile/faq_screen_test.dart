@@ -27,8 +27,17 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.textContaining('KHÔNG ĐẠT'), findsNothing);
+    // Fully inside the list viewport (not half under the app bar) before tapping.
+    await tester.ensureVisible(find.text(question));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(question));
     await tester.pumpAndSettle();
+    // The opened answer may sit just below the fold of the lazy list.
+    await tester.scrollUntilVisible(
+      find.textContaining('KHÔNG ĐẠT'),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.textContaining('KHÔNG ĐẠT'), findsOneWidget);
   });
 

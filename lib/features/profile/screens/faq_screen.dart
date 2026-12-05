@@ -89,6 +89,13 @@ class FaqAndTermsScreen extends StatelessWidget {
               'báo cáo không chứa câu trả lời hay tiến độ học của bạn.',
     ),
     (
+      question: 'Xóa tài khoản thế nào?',
+      answer:
+          'Vào Cá nhân → Tài khoản → Xóa tài khoản. Tài khoản và bản sao lưu trên máy chủ bị xóa vĩnh viễn; '
+              'dữ liệu trên máy vẫn giữ cho đến khi bạn bấm "Xóa dữ liệu ôn luyện trên máy". Chính sách quyền riêng '
+              'tư và cách xóa qua email: testdemo212.github.io/HocThiLaiXe',
+    ),
+    (
       question: 'Thi đua một mình khác gì thi thử thường?',
       answer:
           'Thi đua một mình dùng đúng cách chấm của phòng thi bạn bè: số câu và thời gian như thi thật, '

@@ -8,7 +8,7 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { doc, getDoc, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 
 const rulesPath = new URL('../../firestore.rules', import.meta.url);
 const rules = readFileSync(rulesPath, 'utf8');
@@ -138,6 +138,14 @@ describe('rooms', () => {
       await assertSucceeds(createRoomWithQuota('ana', `r${i}`, 'C1', {}, i));
     }
     await assertFails(createRoomWithQuota('ana', 'r6', 'C1', {}, 6));
+  });
+  test('quota of today cannot be deleted to reset the limit; an old one can', async () => {
+    await assertSucceeds(createRoomWithQuota('ana', 'r1', 'C1', {}, 1));
+    await assertFails(deleteDoc(doc(db('ana'), 'roomQuota', 'ana')));
+    await env.withSecurityRulesDisabled((ctx) =>
+      setDoc(doc(ctx.firestore(), 'roomQuota', 'binh'), { day: 1, count: 3, lastRoom: 'x' }));
+    await assertFails(deleteDoc(doc(db('ana'), 'roomQuota', 'binh')));
+    await assertSucceeds(deleteDoc(doc(db('binh'), 'roomQuota', 'binh')));
   });
 
   test('same licence joins, other licence cannot', async () => {
