@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
 
 import 'core/brand.dart';
@@ -37,6 +38,15 @@ void main() async {
   // only the account features report that sign-in is not ready.
   try {
     await Firebase.initializeApp();
+    // Crash reports (Firebase Crashlytics): only from release builds, so
+    // testing on a debug build never fills the dashboard.
+    final crashlytics = FirebaseCrashlytics.instance;
+    await crashlytics.setCrashlyticsCollectionEnabled(const bool.fromEnvironment('dart.vm.product'));
+    FlutterError.onError = crashlytics.recordFlutterFatalError;
+    PlatformDispatcher.instance.onError = (error, stack) {
+      crashlytics.recordError(error, stack, fatal: true);
+      return true;
+    };
   } catch (_) {}
 
   final store = await StudyStore.open();
