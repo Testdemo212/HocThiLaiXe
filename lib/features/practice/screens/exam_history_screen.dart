@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/glass_theme.dart';
+import '../../../core/widgets/common.dart';
 import '../data/study_store.dart';
 import 'exam_room_screen.dart';
 import '../../../core/layout.dart';
@@ -143,11 +144,7 @@ class ExamHistoryScreen extends StatelessWidget {
                     ),
                   ),
                 const SizedBox(height: 8),
-                const Text(
-                  examDisclaimer,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: GlassColors.neutral, fontSize: 12),
-                ),
+                const DisclaimerNote(examDisclaimer),
               ],
             );
           },

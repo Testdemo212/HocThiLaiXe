@@ -101,7 +101,7 @@ class _UtilitiesScreenState extends State<UtilitiesScreen> {
           const SizedBox(height: 2),
           const Text(Brand.fullName, style: TextStyle(color: GlassColors.neutral, fontSize: 13)),
           const SizedBox(height: 18),
-          const SectionTitle('Tin mới'),
+          const SectionTitle('Tin mới', icon: Icons.newspaper_rounded, color: Color(0xFFEF4444)),
           const SizedBox(height: 10),
           _TopicSwitch(
             value: _topic,
@@ -121,7 +121,7 @@ class _UtilitiesScreenState extends State<UtilitiesScreen> {
             onMore: () => _push(NewsScreen(topic: _topic, repository: _news, opener: widget.opener)),
           ),
           const SizedBox(height: 20),
-          const SectionTitle('Hỏi đáp nhanh'),
+          const SectionTitle('Hỏi đáp nhanh', icon: Icons.quiz_rounded),
           const SizedBox(height: 10),
           GlassCard(
             padding: EdgeInsets.zero,
@@ -152,7 +152,7 @@ class _UtilitiesScreenState extends State<UtilitiesScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          const SectionTitle('Tra cứu'),
+          const SectionTitle('Tra cứu', icon: Icons.manage_search_rounded, color: Color(0xFF14B8A6)),
           const SizedBox(height: 10),
           GlassCard(
             padding: EdgeInsets.zero,
@@ -172,7 +172,7 @@ class _UtilitiesScreenState extends State<UtilitiesScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          const SectionTitle('Góp ý & hỗ trợ'),
+          const SectionTitle('Góp ý & hỗ trợ', icon: Icons.support_agent_rounded, color: Color(0xFFA855F7)),
           const SizedBox(height: 10),
           GlassCard(
             padding: EdgeInsets.zero,
@@ -207,10 +207,10 @@ class _UtilitiesScreenState extends State<UtilitiesScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
+          const DisclaimerNote(
             '${Brand.name} là công cụ ôn luyện độc lập, không phải ứng dụng chính thức của '
             'Cục Cảnh sát giao thông. Tin và trang tra cứu thuộc về bên thứ ba, mở ngay trong ứng dụng.',
-            style: TextStyle(color: GlassColors.neutral, fontSize: 12, height: 1.4),
+            icon: Icons.gpp_maybe_rounded,
           ),
         ],
       ),

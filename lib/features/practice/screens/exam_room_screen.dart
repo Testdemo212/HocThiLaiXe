@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/glass_theme.dart';
+import '../../../core/widgets/common.dart';
 import '../../../data/offline_bank.dart';
 import '../data/study_store.dart';
 import '../logic/exam_builder.dart';
@@ -391,11 +392,7 @@ class _ExamRoomScreenState extends State<ExamRoomScreen> {
             child: const Text('Đóng'),
           ),
           const SizedBox(height: 16),
-          const Text(
-            examDisclaimer,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: GlassColors.neutral, fontSize: 12),
-          ),
+          const DisclaimerNote(examDisclaimer),
         ],
       ),
     );

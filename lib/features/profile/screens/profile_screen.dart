@@ -163,7 +163,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             },
           ),
           const SizedBox(height: 20),
-          const SectionTitle('Tài khoản'),
+          const SectionTitle('Tài khoản', icon: Icons.account_circle_rounded),
           const SizedBox(height: 10),
           GlassCard(
             child: Column(
@@ -275,7 +275,7 @@ class _LocalDataCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionTitle('Dữ liệu trên máy'),
+        const SectionTitle('Dữ liệu trên máy', icon: Icons.phone_android_rounded, color: Color(0xFF94A3B8)),
         const SizedBox(height: 10),
         GlassCard(
           child: Column(
@@ -478,7 +478,7 @@ class _SavedSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionTitle('Bài đã lưu'),
+        const SectionTitle('Bài đã lưu', icon: Icons.bookmarks_rounded, color: Color(0xFFA855F7)),
         const SizedBox(height: 4),
         Text(
           'Đã làm ${summary.answered}/${summary.total} câu · đúng ${summary.correct} · sai ${summary.wrong}',
@@ -569,7 +569,7 @@ class _SoloResultDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final below = rules.isBelowHalf(record.correct);
     return AlertDialog(
-      title: const Text('Kết quả theo luật phòng thi'),
+      title: const Text('Kết quả thi đua một mình'),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -582,10 +582,12 @@ class _SoloResultDialog extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               record.passed
-                  ? 'Đạt.'
-                  : record.failedCritical
-                      ? 'Không đạt: sai hoặc bỏ trống câu điểm liệt.'
-                      : 'Không đạt: cần từ ${record.passScore} câu.',
+                  ? 'ĐẠT'
+                  : [
+                      'KHÔNG ĐẠT',
+                      if (record.failedCritical) 'Câu điểm liệt bị sai hoặc bỏ trống.',
+                      if (record.correct < record.passScore) 'Đúng ${record.correct} câu, cần từ ${record.passScore} câu.',
+                    ].join('\n'),
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 color: record.passed ? GlassColors.success : GlassColors.danger,
@@ -594,16 +596,13 @@ class _SoloResultDialog extends StatelessWidget {
             if (below) ...[
               const SizedBox(height: 10),
               Text(
-                'Dưới ${rules.halfThreshold} câu (50%). Ở phòng bạn bè online, kết quả này sẽ khóa '
-                'phòng cho đến khi bạn đạt một bài thi thử. Hãy ôn lại ở mục Câu bạn hay sai.',
+                'Bạn đúng dưới 50% số câu (dưới ${rules.halfThreshold} câu). Nên ôn lại mục '
+                '"Câu bạn hay sai" rồi thi tiếp.',
                 style: const TextStyle(color: GlassColors.warning, height: 1.4),
               ),
             ],
             const SizedBox(height: 10),
-            const Text(
-              'Kết quả thi thử không có giá trị thay thế kỳ sát hạch chính thức.',
-              style: TextStyle(fontSize: 12, color: GlassColors.neutral),
-            ),
+            const DisclaimerNote('Kết quả thi thử không có giá trị thay thế kỳ sát hạch chính thức.'),
           ],
         ),
       ),

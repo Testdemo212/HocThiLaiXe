@@ -48,6 +48,12 @@ void main() {
     expect(find.text('35 câu · 22 phút · đạt 32'), findsOneWidget);
     expect(find.textContaining('Supabase'), findsNothing);
 
+    // One compact button instead of a long row of chips; the sheet lists all licences.
+    await tester.tap(find.byKey(const ValueKey('license-picker')));
+    await tester.pumpAndSettle();
+    for (final code in ['B', 'C1', 'C', 'D1', 'D2', 'D']) {
+      expect(find.byKey(ValueKey('license-$code')), findsOneWidget);
+    }
     await tester.tap(find.byKey(const ValueKey('license-D')));
     await tester.pumpAndSettle();
 

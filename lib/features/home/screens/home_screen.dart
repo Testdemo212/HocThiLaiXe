@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/brand.dart';
 import '../../../core/theme/glass_theme.dart';
 import '../../../core/widgets/brand_hero.dart';
+import '../../../core/widgets/license_picker.dart';
 import '../../../core/widgets/common.dart';
 import '../../../data/offline_bank.dart';
 import '../../practice/data/study_store.dart';
@@ -101,8 +102,9 @@ class _HomeBody extends StatelessWidget {
           children: [
             const _Header(),
             const SizedBox(height: 14),
-            _LicenseChips(
+            LicensePickerButton(
               selected: store.license,
+              now: now ?? DateTime.now(),
               onSelected: (value) => store.license = value,
             ),
             const SizedBox(height: 14),
@@ -154,7 +156,7 @@ class _HomeBody extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            const SectionTitle('Học nhanh'),
+            const SectionTitle('Học nhanh', icon: Icons.bolt_rounded, color: Color(0xFFF59E0B)),
             const SizedBox(height: 10),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -207,33 +209,6 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       const BrandHero(subtitle: '${Brand.version} · ${Brand.tagline}');
-}
-
-class _LicenseChips extends StatelessWidget {
-  const _LicenseChips({required this.selected, required this.onSelected});
-  final String selected;
-  final ValueChanged<String> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final code in HomeScreen.licenses)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: ChoiceChip(
-                key: ValueKey('license-$code'),
-                label: Text('Hạng $code'),
-                selected: selected == code,
-                onSelected: (_) => onSelected(code),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 }
 
 class _HeroCard extends StatelessWidget {
