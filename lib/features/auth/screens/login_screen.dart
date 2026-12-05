@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../../core/brand.dart';
 import '../../../core/theme/glass_theme.dart';
+import '../../../core/widgets/brand_hero.dart';
 import '../data/auth_messages.dart';
 import '../data/auth_service.dart';
 
@@ -104,10 +106,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Icon(Icons.directions_car, size: 58, color: GlassColors.primary),
+                    const Center(child: BrandBadge(size: 64)),
                     const SizedBox(height: 14),
                     Text(
-                      _isSignUp ? 'Tạo tài khoản học viên' : 'Đăng nhập học viên',
+                      _isSignUp ? 'Tạo tài khoản ${Brand.name}' : 'Đăng nhập ${Brand.name}',
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                     ),
@@ -184,7 +186,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 4),
                     const Text(
-                      'Bạn có thể xem nội dung Bài học mà không cần đăng nhập. Tài khoản cần thiết để dùng các chức năng cá nhân và Lớp Thi Đua.',
+                      'Học, thi thử và thi đua một mình không cần tài khoản. Đăng nhập để sao lưu tiến độ và vào phòng thi cùng bạn bè.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: GlassColors.neutral, fontSize: 12, height: 1.4),
                     ),
