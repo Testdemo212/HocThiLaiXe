@@ -16,7 +16,7 @@ Cần luật sư tư vấn trước khi phát hành thương mại.
 
 ## 2. Thay đổi quan trọng đã phản ánh trong app
 
-Phạm vi: chỉ hạng C1, C, D1, D2, D (không có hạng B).
+Phạm vi: hạng B, C1, C, D1, D2, D. Hạng B: 30 câu/20 phút/đạt 27 (TT 12/2025 PL IV mục A, đến 28/02/2027), cơ cấu 8|1|1|1|1|9|9 (CV 2262); từ 01/03/2027: 50 câu/33 phút/đạt 45 (TT 108/2026 PL III).
 - **Bãi bỏ thi mô phỏng:** theo TT 108/2026, phần thi mô phỏng bị loại bỏ. App không có tính năng mô phỏng và không còn
   bảng `simulation_scenarios`.
 - **Cấu trúc đề tự chuyển theo ngày** (`PracticeExamConfig.forLicenseOn`):

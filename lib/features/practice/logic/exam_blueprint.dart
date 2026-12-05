@@ -24,6 +24,11 @@ class ExamBlueprint {
 
   // chapter: 1 quy định chung + quy tắc, 2 văn hóa/đạo đức/PCCC,
   //          3 kỹ thuật lái xe, 4 cấu tạo + sửa chữa, 5 báo hiệu, 6 sa hình.
+  // Công văn 2262/CSGT-P5: hạng B 30 câu = 8 | 1 điểm liệt | 1 | 1 | 1 | 9 | 9.
+  static const _b = ExamBlueprint(
+    critical: 1,
+    perChapter: {1: 8, 2: 1, 3: 1, 4: 1, 5: 9, 6: 9},
+  );
   static const _c1 = ExamBlueprint(
     critical: 1,
     perChapter: {1: 10, 2: 1, 3: 2, 4: 1, 5: 10, 6: 10},
@@ -38,6 +43,7 @@ class ExamBlueprint {
   );
 
   static const _byLicense = <String, ExamBlueprint>{
+    'B': _b,
     'C1': _c1,
     'C': _c,
     'D1': _d,

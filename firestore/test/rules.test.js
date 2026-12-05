@@ -17,8 +17,8 @@ const rules = readFileSync(rulesPath, 'utf8');
 const NEW_FROM = Date.UTC(2027, 1, 28, 17, 0, 0);
 const isNew = Date.now() >= NEW_FROM;
 const SPEC = isNew
-  ? { C1: [60, 40, 54], C: [70, 47, 63], D1: [80, 53, 72], D2: [80, 53, 72], D: [80, 53, 72] }
-  : { C1: [35, 22, 32], C: [40, 24, 36], D1: [45, 26, 41], D2: [45, 26, 41], D: [45, 26, 41] };
+  ? { B: [50, 33, 45], C1: [60, 40, 54], C: [70, 47, 63], D1: [80, 53, 72], D2: [80, 53, 72], D: [80, 53, 72] }
+  : { B: [30, 20, 27], C1: [35, 22, 32], C: [40, 24, 36], D1: [45, 26, 41], D2: [45, 26, 41], D: [45, 26, 41] };
 
 let env;
 
@@ -106,9 +106,9 @@ describe('users/{uid}', () => {
     await assertFails(getDoc(doc(db('binh'), 'users', 'ana')));
     await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'users', 'ana')));
   });
-  test('licence outside C1, C, D1, D2, D is refused', async () => {
+  test('licence outside B, C1, C, D1, D2, D is refused', async () => {
     await assertFails(
-      setDoc(doc(db('ana'), 'users', 'ana'), { license: 'B', stats: {}, updatedAt: serverTimestamp() }),
+      setDoc(doc(db('ana'), 'users', 'ana'), { license: 'BE', stats: {}, updatedAt: serverTimestamp() }),
     );
   });
   test('client clock is refused, server time only', async () => {

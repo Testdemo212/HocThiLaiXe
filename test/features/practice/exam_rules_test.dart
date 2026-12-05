@@ -18,7 +18,7 @@ OfflineBank officialBank() {
   );
 }
 
-const licenses = ['C1', 'C', 'D1', 'D2', 'D'];
+const licenses = ['B', 'C1', 'C', 'D1', 'D2', 'D'];
 
 void main() {
   final legacyDay = DateTime(2026, 12, 2);
@@ -60,10 +60,12 @@ void main() {
       expect(PracticeExamConfig.forLicenseOn('C1', DateTime(2027, 3, 1))!.questionCount, 60);
     });
 
-    test('the app covers exactly C1, C, D1, D2, D (no hạng B)', () {
-      expect(PracticeExamConfig.licenseCodes, ['C1', 'C', 'D1', 'D2', 'D']);
-      expect(PracticeExamConfig.forLicenseOn('B', legacyDay), isNull);
-      expect(PracticeExamConfig.forLicenseOn('B', newDay), isNull);
+    test('the app covers exactly B, C1, C, D1, D2, D', () {
+      expect(PracticeExamConfig.licenseCodes, ['B', 'C1', 'C', 'D1', 'D2', 'D']);
+      final bOld = PracticeExamConfig.forLicenseOn('B', legacyDay)!;
+      expect([bOld.questionCount, bOld.durationMinutes, bOld.passScore], [30, 20, 27]);
+      final bNew = PracticeExamConfig.forLicenseOn('B', newDay)!;
+      expect([bNew.questionCount, bNew.durationMinutes, bNew.passScore], [50, 33, 45]);
       expect(PracticeExamConfig.legacy.map((c) => c.licenseCode), PracticeExamConfig.licenseCodes);
       expect(PracticeExamConfig.supported.map((c) => c.licenseCode), PracticeExamConfig.licenseCodes);
     });

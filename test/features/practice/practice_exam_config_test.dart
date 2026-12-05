@@ -6,8 +6,9 @@ import 'package:hocthilaixe_app/features/practice/models/question.dart';
 void main() {
   group('PracticeExamConfig', () {
     test('matches the documented exam structures', () {
-      // Hạng B is outside the app's scope.
-      expect(PracticeExamConfig.forLicense('B'), isNull);
+      expect(PracticeExamConfig.forLicense('B')?.questionCount, 50);
+      expect(PracticeExamConfig.forLicense('B')?.durationMinutes, 33);
+      expect(PracticeExamConfig.forLicense('B')?.passScore, 45);
 
       expect(PracticeExamConfig.forLicense('C1')?.questionCount, 60);
       expect(PracticeExamConfig.forLicense('C1')?.durationMinutes, 40);

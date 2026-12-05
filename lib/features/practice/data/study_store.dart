@@ -225,7 +225,7 @@ class StudyStore extends ChangeNotifier {
   final Map<int, QuestionStat> _stats = {};
   final List<ExamRecord> _history = [];
   SavedSession? _session;
-  /// Default licence for a new learner (first licence the app covers).
+  /// Default licence for a new learner.
   static const defaultLicense = 'C1';
   String _license = defaultLicense;
 
@@ -249,8 +249,7 @@ class StudyStore extends ChangeNotifier {
     try {
       final data = jsonDecode(raw) as Map<String, dynamic>;
       final saved = data['license'];
-      // Older versions also offered hạng B, which the app no longer covers:
-      // a saved licence outside the covered list falls back to the default.
+      // A saved licence outside the covered list falls back to the default.
       _license = saved is String && PracticeExamConfig.licenseCodes.contains(saved)
           ? saved
           : defaultLicense;

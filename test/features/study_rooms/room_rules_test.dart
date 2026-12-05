@@ -13,8 +13,8 @@ void main() {
       expect(after.halfThreshold, 30);
       expect(RoomRules.forLicenseOn('D', DateTime(2027, 3, 1))!.halfThreshold, 40);
       expect(RoomRules.forLicenseOn('A', DateTime(2026, 12, 2)), isNull);
-      // Hạng B is outside the app's scope (C1, C, D1, D2, D only).
-      expect(RoomRules.forLicenseOn('B', DateTime(2026, 12, 2)), isNull);
+      expect(RoomRules.forLicenseOn('B', DateTime(2026, 12, 2))!.halfThreshold, 15);
+      expect(RoomRules.forLicenseOn('B', DateTime(2027, 3, 1))!.halfThreshold, 25);
     });
 
     test('half threshold rounds up and flags scores below it', () {
