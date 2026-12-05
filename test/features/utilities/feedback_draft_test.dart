@@ -6,9 +6,9 @@ void main() {
   const draft = FeedbackDraft(kind: FeedbackKind.wrongQuestion, message: '  Câu 12 sai đáp án & thiếu ảnh  ');
 
   test('subject and body carry the brand and the trimmed message', () {
-    expect(draft.subject, '[HocThiLaiXe.app] Báo lỗi câu hỏi');
+    expect(draft.subject, '[thibanglx.app] Báo lỗi câu hỏi');
     expect(draft.body, startsWith('Câu 12 sai đáp án & thiếu ảnh\n'));
-    expect(draft.body, endsWith('Ứng dụng: HocThiLaiXe.app (Phiên bản 1.0.0)'));
+    expect(draft.body, endsWith('Ứng dụng: thibanglx.app (Phiên bản 1.0.0)'));
     expect(draft.isEmpty, isFalse);
     expect(const FeedbackDraft(kind: FeedbackKind.idea, message: '   ').isEmpty, isTrue);
   });

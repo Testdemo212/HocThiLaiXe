@@ -184,7 +184,7 @@ typedef FeedFetcher = Future<String> Function(Uri url);
 
 Future<String> httpFeedFetcher(Uri url) async {
   final response = await http
-      .get(url, headers: const {'User-Agent': 'HocThiLaiXe/1 (Android)'})
+      .get(url, headers: const {'User-Agent': 'thibanglx.app/1 (Android)'})
       .timeout(const Duration(seconds: 12));
   if (response.statusCode != 200) {
     throw http.ClientException('HTTP ${response.statusCode}', url);

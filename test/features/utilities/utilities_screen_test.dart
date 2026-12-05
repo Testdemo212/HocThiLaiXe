@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hocthilaixe_app/features/profile/screens/faq_screen.dart';
 import 'package:hocthilaixe_app/features/utilities/data/utility_links.dart';
 import 'package:hocthilaixe_app/features/utilities/logic/news_feed.dart';
 import 'package:hocthilaixe_app/features/utilities/screens/utilities_screen.dart';
@@ -41,20 +42,40 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('shows brand, lookups, news, feedback and information in one place', (tester) async {
+  testWidgets('shows brand, news, questions, lookups and feedback on the page itself', (tester) async {
     await pump(tester);
 
     expect(find.text('Tiện ích'), findsOneWidget);
-    expect(find.text('HocThiLaiXe.app (Phiên bản 1.0.0)'), findsOneWidget);
+    expect(find.text('thibanglx.app (Phiên bản 1.0.0)'), findsOneWidget);
+    // Headlines and answers are on the page, no extra screen needed.
+    expect(find.text('CSGT xử phạt nồng độ cồn dịp cuối năm'), findsOneWidget);
+    expect(find.textContaining('Báo thử'), findsWidgets);
+    expect(find.text(FaqAndTermsScreen.faqs.first.question), findsOneWidget);
     for (final link in lookupLinks) {
       expect(find.text(link.title), findsOneWidget);
     }
-    expect(find.text('Tin giao thông'), findsOneWidget);
-    expect(find.text('Tin sát hạch & đào tạo lái xe'), findsOneWidget);
     expect(find.text('Gửi góp ý, báo lỗi câu hỏi'), findsOneWidget);
-    expect(find.text('Câu hỏi thường gặp & Trách nhiệm'), findsOneWidget);
-    // Opening the tab never hits the network or the browser.
+    expect(find.text('Tất cả câu hỏi, căn cứ pháp lý & trách nhiệm'), findsOneWidget);
+    // Nothing was opened just by looking.
     expect(opened, isEmpty);
+  });
+
+  testWidgets('a hidden tab does not fetch news', (tester) async {
+    var fetches = 0;
+    final repo = NewsRepository(
+      sources: const [NewsSource('Báo thử', 'https://a.example/rss')],
+      fetcher: (_) async {
+        fetches++;
+        return _feed;
+      },
+    );
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: TickerMode(enabled: false, child: UtilitiesScreen(opener: opener, newsRepository: repo)),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(fetches, 0);
   });
 
   testWidgets('every lookup row opens its own address', (tester) async {
@@ -67,15 +88,8 @@ void main() {
     expect(lookupLinks.every((l) => Uri.parse(l.url).scheme == 'https'), isTrue);
   });
 
-  testWidgets('news lists matching headlines with their source and opens the original', (tester) async {
+  testWidgets('a headline opens the original article', (tester) async {
     await pump(tester);
-    await tester.tap(find.text('Tin giao thông'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('CSGT xử phạt nồng độ cồn dịp cuối năm'), findsOneWidget);
-    expect(find.textContaining('Báo thử'), findsWidgets);
-    expect(find.textContaining('Đã đọc 1/1 nguồn'), findsOneWidget);
-
     await tester.tap(find.text('CSGT xử phạt nồng độ cồn dịp cuối năm'));
     await tester.pump();
     expect(opened.single.toString(), 'https://a.example/bai-1');
@@ -83,7 +97,7 @@ void main() {
 
   testWidgets('driver-training news shows only its own topic', (tester) async {
     await pump(tester);
-    await tester.tap(find.text('Tin sát hạch & đào tạo lái xe'));
+    await tester.tap(find.text('Sát hạch & đào tạo'));
     await tester.pumpAndSettle();
 
     expect(find.text('Thi sát hạch lái xe từ 01/03/2027 có gì mới'), findsOneWidget);
@@ -92,11 +106,7 @@ void main() {
 
   testWidgets('offline news explains itself and can retry', (tester) async {
     await pump(tester, news: fakeNews(offline: true));
-    await tester.tap(find.text('Tin giao thông'));
-    await tester.pumpAndSettle();
-
     expect(find.textContaining('Không tải được tin'), findsOneWidget);
-    expect(find.text('Thử lại'), findsOneWidget);
     await tester.tap(find.text('Thử lại'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Không tải được tin'), findsOneWidget);
@@ -121,7 +131,7 @@ void main() {
     await tester.pump();
 
     expect(opened.single.host, 'github.com');
-    expect(opened.single.queryParameters['title'], '[HocThiLaiXe.app] Báo lỗi câu hỏi');
+    expect(opened.single.queryParameters['title'], '[thibanglx.app] Báo lỗi câu hỏi');
     expect(opened.single.queryParameters['body'], contains('Câu 12 sai đáp án'));
   });
 

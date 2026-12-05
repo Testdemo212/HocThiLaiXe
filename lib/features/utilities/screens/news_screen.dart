@@ -112,7 +112,7 @@ class _NewsScreenState extends State<NewsScreen> {
                     );
                   }
                   final item = result.items[index];
-                  return _NewsTile(item: item, now: now, onTap: () => _open(item.link));
+                  return NewsTile(item: item, now: now, onTap: () => _open(item.link));
                 },
               ),
             );
@@ -123,8 +123,8 @@ class _NewsScreenState extends State<NewsScreen> {
   }
 }
 
-class _NewsTile extends StatelessWidget {
-  const _NewsTile({required this.item, required this.now, required this.onTap});
+class NewsTile extends StatelessWidget {
+  const NewsTile({required this.item, required this.now, required this.onTap});
   final NewsItem item;
   final DateTime now;
   final VoidCallback onTap;
