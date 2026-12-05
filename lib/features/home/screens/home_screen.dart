@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/brand.dart';
 import '../../../core/theme/glass_theme.dart';
+import '../../../core/widgets/brand_hero.dart';
 import '../../../core/widgets/common.dart';
 import '../../../data/offline_bank.dart';
 import '../../practice/data/study_store.dart';
@@ -204,49 +205,8 @@ class _Header extends StatelessWidget {
   const _Header();
 
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 46,
-          height: 46,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            gradient: const LinearGradient(
-              colors: [GlassColors.primary, Color(0xFF0F4C81)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-          child: const Icon(Icons.directions_car_filled_rounded, color: Colors.white),
-        ),
-        const SizedBox(width: 12),
-        const Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Scales down instead of truncating so the brand is always complete.
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  Brand.name,
-                  maxLines: 1,
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
-                ),
-              ),
-              Text(
-                '${Brand.version} · ${Brand.tagline}',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: GlassColors.neutral, fontSize: 12.5),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) =>
+      const BrandHero(subtitle: '${Brand.version} · ${Brand.tagline}');
 }
 
 class _LicenseChips extends StatelessWidget {
@@ -468,13 +428,14 @@ class _Banner extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
                     Text(
                       subtitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: GlassColors.neutral, fontSize: 12),
+                      // Warnings stay readable: the banner colour, not grey.
+                      style: TextStyle(color: color, fontSize: 12.5, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -502,37 +463,6 @@ class _QuickAction extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-          child: Column(
-            children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: color.withValues(alpha: 0.55)),
-                ),
-                child: Icon(icon, color: color, size: 28),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                label,
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      Expanded(child: GlassOrbButton(icon: icon, label: label, color: color, onTap: onTap, size: 56));
 }

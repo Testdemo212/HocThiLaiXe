@@ -487,7 +487,7 @@ void main() {
         'Câu bạn hay sai',
         'Ôn theo chương',
         'Câu điểm liệt',
-        'Top 50 cần chú ý',
+        'Câu dễ nhầm',
         'Các biển báo',
         'Câu đã lưu',
       ]) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/glass_theme.dart';
+import '../../../core/widgets/brand_hero.dart';
 import '../../../data/offline_bank.dart';
 import '../data/study_store.dart';
 import '../logic/exam_builder.dart';
@@ -191,12 +192,12 @@ class _HubBody extends StatelessWidget {
           ),
           _Tile(
             icon: Icons.bar_chart_rounded,
-            label: 'Top 50 cần chú ý',
-            hint: 'Câu bạn sai nhiều nhất',
+            label: 'Câu dễ nhầm',
+            hint: 'Sai nhiều nhất',
             color: const Color(0xFF64748B),
             onTap: () => _openSession(
               context,
-              'Top 50 cần chú ý',
+              'Câu dễ nhầm',
               store.mostMissed(),
               emptyMessage: 'Chưa có dữ liệu. Làm vài câu rồi quay lại nhé.',
             ),
@@ -287,14 +288,31 @@ class _HubBody extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 12),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 1.25,
-              children: [for (final t in tiles) _TileView(tile: t)],
+            GlassCard(
+              padding: const EdgeInsets.fromLTRB(6, 14, 6, 10),
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  final perRow = c.maxWidth >= 260 ? 4 : 3;
+                  final w = c.maxWidth / perRow;
+                  return Wrap(
+                    runSpacing: 8,
+                    children: [
+                      for (final t in tiles)
+                        SizedBox(
+                          width: w,
+                          child: GlassOrbButton(
+                            icon: t.icon,
+                            label: t.label,
+                            hint: t.hint,
+                            color: t.color,
+                            onTap: t.onTap,
+                            size: w >= 84 ? 58 : 50,
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
             ),
             const SizedBox(height: 14),
             ExamNote(license: store.license, now: now ?? DateTime.now()),
@@ -454,63 +472,6 @@ class _Tile {
   final String hint;
   final Color color;
   final VoidCallback onTap;
-}
-
-class _TileView extends StatelessWidget {
-  const _TileView({required this.tile});
-  final _Tile tile;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: tile.onTap,
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            color: Colors.white.withValues(alpha: 0.07),
-            border: Border.all(color: tile.color.withValues(alpha: 0.55), width: 1.4),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: tile.color.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(tile.icon, color: tile.color),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    tile.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    tile.hint,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: GlassColors.neutral, fontSize: 12),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// Current exam structure, the 01/03/2027 change and the disclaimer.

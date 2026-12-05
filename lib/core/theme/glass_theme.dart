@@ -49,19 +49,36 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const radius = BorderRadius.all(Radius.circular(24));
+    // Mirror-like glass: brighter at the top-left, a thin light rim on top.
     final panel = Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: opacity),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: GlassColors.glassBorder, width: 1.5),
+        borderRadius: radius,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.white.withValues(alpha: opacity + 0.08),
+            Colors.white.withValues(alpha: opacity * 0.45),
+          ],
+        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.22), width: 1.2),
+      ),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: radius,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: const Alignment(0, -0.6),
+          colors: [Colors.white.withValues(alpha: 0.10), Colors.white.withValues(alpha: 0)],
+        ),
       ),
       child: child,
     );
     return Container(
       margin: margin,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: radius,
         // A backdrop filter forces an extra offscreen pass on every frame, even
         // at sigma 0, so it is skipped when no blur is wanted (long lists).
         child: blur > 0

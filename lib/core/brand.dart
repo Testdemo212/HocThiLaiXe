@@ -3,7 +3,7 @@
 /// Every screen that prints the app name must use [Brand] so the name cannot
 /// drift between tabs, dialogs and the Android launcher label.
 abstract final class Brand {
-  static const name = 'thibanglx.app';
+  static const name = 'thibanglx';
 
   /// Keep this in sync with the `version:` line in pubspec.yaml (the part
   /// before the build number after `+`). Written in Vietnamese like the rest
