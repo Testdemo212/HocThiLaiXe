@@ -86,7 +86,7 @@ describe('exam numbers match the app', () => {
     const legacy = parse(block('legacy'));
     const supported = parse(block('supported'));
     const inRules = (which) => {
-      const re = which === 'new' ? /\? (\{[^}]+\})/ : /: (\{'C1'[^}]+\})/;
+      const re = which === 'new' ? /\? (\{'B'[^}]+\})/ : /: (\{'B'[^}]+\})/;
       const obj = rules.match(re)[1].replace(/'/g, '"');
       return JSON.parse(obj);
     };
