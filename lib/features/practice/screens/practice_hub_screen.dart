@@ -109,7 +109,7 @@ class _HubBody extends StatelessWidget {
           _Tile(
             icon: Icons.shuffle_rounded,
             label: 'Đề ngẫu nhiên',
-            hint: '${config.questionCount} câu · ${config.durationMinutes} phút',
+            hint: '${config.questionCount} câu · ${config.durationMinutes}\'',
             color: const Color(0xFFF59E0B),
             onTap: () => launchExam(
               context,
@@ -129,7 +129,7 @@ class _HubBody extends StatelessWidget {
           _Tile(
             icon: Icons.fact_check_outlined,
             label: 'Thi theo bộ đề',
-            hint: '${ExamBuilder.setCount} bộ đề cố định',
+            hint: '${ExamBuilder.setCount} bộ đề',
             color: const Color(0xFFEF4444),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(
@@ -152,7 +152,7 @@ class _HubBody extends StatelessWidget {
           _Tile(
             icon: Icons.menu_book_outlined,
             label: 'Ôn theo chương',
-            hint: '6 chương · ${bank.questions.length} câu',
+            hint: '6 chương',
             color: const Color(0xFF14B8A6),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(
@@ -205,7 +205,7 @@ class _HubBody extends StatelessWidget {
           _Tile(
             icon: Icons.traffic_outlined,
             label: 'Các biển báo',
-            hint: '${bank.inChapter(5).length} câu có hình',
+            hint: '${bank.inChapter(5).length} câu',
             color: const Color(0xFF3B82F6),
             onTap: () {
               final numbers = [for (final q in bank.inChapter(5)) q.number];
