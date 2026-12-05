@@ -65,6 +65,22 @@ void main() {
       expect(items.first.source, 'Báo A');
     });
 
+    test('takes the article picture from enclosure, media or the first img', () {
+      const feed = '''<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel>
+<item><title>A</title><link>https://x.vn/a</link><enclosure url="https://cdn.x.vn/a.jpg" type="image/jpeg"/></item>
+<item><title>B</title><link>https://x.vn/b</link><media:content url="https://cdn.x.vn/b.jpg"/></item>
+<item><title>C</title><link>https://x.vn/c</link><description><![CDATA[<img src="https://cdn.x.vn/c.jpg?w=1&amp;s=2">C]]></description></item>
+<item><title>D</title><link>https://x.vn/d</link><description><![CDATA[<img src="http://cdn.x.vn/d.jpg">D]]></description></item>
+</channel></rss>''';
+      final items = parseRss(feed, 'X');
+      expect(items.map((i) => i.imageUrl), [
+        'https://cdn.x.vn/a.jpg',
+        'https://cdn.x.vn/b.jpg',
+        'https://cdn.x.vn/c.jpg?w=1&s=2',
+        null, // not https
+      ]);
+    });
+
     test('malformed XML yields an empty list', () {
       expect(parseRss('<rss><channel><item>', 'X'), isEmpty);
       expect(parseRss('không phải xml', 'X'), isEmpty);

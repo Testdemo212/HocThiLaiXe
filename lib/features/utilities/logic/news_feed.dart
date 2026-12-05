@@ -26,6 +26,7 @@ class NewsItem {
     required this.link,
     required this.source,
     this.published,
+    this.imageUrl,
   });
 
   final String title;
@@ -33,6 +34,9 @@ class NewsItem {
   final String link;
   final String source;
   final DateTime? published;
+
+  /// Picture the publisher attaches to the article in its feed, if any.
+  final String? imageUrl;
 }
 
 /// Public RSS feeds the app reads. The app only shows the headline, a short
@@ -159,6 +163,30 @@ String sourceDomain(String link) {
   return host.startsWith('www.') ? host.substring(4) : host;
 }
 
+/// The article picture: <enclosure>, <media:content>/<media:thumbnail>, or the
+/// first <img> in the description. Only https addresses are kept.
+String? _imageOf(XmlElement item, String rawDescription) {
+  String? pick(String? url) {
+    final u = url?.trim().replaceAll('&amp;', '&');
+    return (u != null && u.startsWith('https://')) ? u : null;
+  }
+
+  for (final e in item.childElements) {
+    final name = e.name.local;
+    if (name == 'enclosure') {
+      final type = e.getAttribute('type') ?? '';
+      final url = pick(e.getAttribute('url'));
+      if (url != null && (type.isEmpty || type.startsWith('image'))) return url;
+    }
+    if ((name == 'content' || name == 'thumbnail') && e.name.prefix == 'media') {
+      final url = pick(e.getAttribute('url'));
+      if (url != null) return url;
+    }
+  }
+  final m = RegExp(r'''<img[^>]+src=["']([^"']+)["']''', caseSensitive: false).firstMatch(rawDescription);
+  return pick(m?.group(1));
+}
+
 /// Parses an RSS 2.0 document. Malformed XML yields an empty list.
 List<NewsItem> parseRss(String body, String sourceName) {
   final XmlDocument doc;
@@ -172,7 +200,8 @@ List<NewsItem> parseRss(String body, String sourceName) {
     final title = plainText(node.getElement('title')?.innerText ?? '');
     final link = (node.getElement('link')?.innerText ?? '').trim();
     if (title.isEmpty || !link.startsWith('http')) continue;
-    var summary = plainText(node.getElement('description')?.innerText ?? '');
+    final rawDescription = node.getElement('description')?.innerText ?? '';
+    var summary = plainText(rawDescription);
     if (summary.length > 180) summary = '${summary.substring(0, 177).trimRight()}…';
     items.add(NewsItem(
       title: title,
@@ -180,6 +209,7 @@ List<NewsItem> parseRss(String body, String sourceName) {
       link: link,
       source: sourceName,
       published: parseFeedDate(node.getElement('pubDate')?.innerText),
+      imageUrl: _imageOf(node, rawDescription),
     ));
   }
   return items;

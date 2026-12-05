@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/glass_theme.dart';
 import '../../../core/widgets/brand_hero.dart';
+import '../../../core/widgets/common.dart';
+import '../../../core/widgets/license_picker.dart';
 import '../../../data/offline_bank.dart';
 import '../data/study_store.dart';
 import '../logic/exam_builder.dart';
@@ -73,7 +75,6 @@ class _HubBody extends StatelessWidget {
   final StudyStore store;
   final DateTime? now;
 
-  static const _licenses = PracticeExamConfig.licenseCodes;
 
   PracticeExamConfig get _config =>
       PracticeExamConfig.forLicenseOn(store.license, now ?? DateTime.now())!;
@@ -238,14 +239,13 @@ class _HubBody extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: PopupMenuButton<String>(
-                    tooltip: 'Chọn hạng bằng',
-                    initialValue: store.license,
-                    onSelected: (v) => store.license = v,
-                    itemBuilder: (_) => [
-                      for (final l in _licenses)
-                        PopupMenuItem(value: l, child: Text('Hạng $l')),
-                    ],
+                  child: InkWell(
+                    key: const ValueKey('hub-license-picker'),
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: () async {
+                      final code = await showLicenseSheet(context, selected: store.license, now: now ?? DateTime.now());
+                      if (code != null) store.license = code;
+                    },
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       child: Row(
@@ -258,7 +258,7 @@ class _HubBody extends StatelessWidget {
                               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
                             ),
                           ),
-                          const Icon(Icons.arrow_drop_down),
+                          const Icon(Icons.expand_more_rounded),
                         ],
                       ),
                     ),
@@ -504,12 +504,8 @@ class ExamNote extends StatelessWidget {
               style: const TextStyle(color: GlassColors.neutral, fontSize: 12),
             ),
           ),
-        const SizedBox(height: 6),
-        const Text(
-          examDisclaimer,
-          textAlign: TextAlign.center,
-          style: TextStyle(color: GlassColors.neutral, fontSize: 12),
-        ),
+        const SizedBox(height: 10),
+        const DisclaimerNote(examDisclaimer),
       ],
     );
   }

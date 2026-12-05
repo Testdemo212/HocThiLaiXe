@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/common.dart';
 import '../../../data/offline_bank.dart';
 import '../data/study_store.dart';
 import '../models/practice_exam_config.dart';
@@ -28,10 +29,10 @@ Future<void> launchExam(
           Text('Hạng ${config.licenseCode}: ${config.questionCount} câu, '
               '${config.durationMinutes} phút, đạt từ ${config.passScore} câu.'),
           const SizedBox(height: 8),
-          const Text('Sai câu điểm liệt hoặc hết giờ chưa nộp sẽ không đạt. '
-              'Đáp án chỉ hiện sau khi nộp bài.'),
+          const Text('Sai câu điểm liệt là không đạt. Câu bỏ trống tính là sai. '
+              'Hết giờ, bài tự nộp với các câu đã làm. Đáp án chỉ hiện sau khi nộp bài.'),
           const SizedBox(height: 8),
-          const Text(examDisclaimer, style: TextStyle(fontSize: 12)),
+          const DisclaimerNote(examDisclaimer),
         ],
       ),
       actions: [

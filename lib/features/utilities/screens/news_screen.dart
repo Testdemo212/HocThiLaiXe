@@ -175,6 +175,29 @@ class NewsTile extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
+              if (item.imageUrl != null) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: AspectRatio(
+                    aspectRatio: 16 / 9,
+                    child: Image.network(
+                      item.imageUrl!,
+                      fit: BoxFit.cover,
+                      cacheWidth: 720,
+                      loadingBuilder: (context, child, progress) => progress == null
+                          ? child
+                          : Container(color: Colors.white10),
+                      // A broken or blocked picture just disappears.
+                      errorBuilder: (context, error, stack) => Container(
+                        color: Colors.white10,
+                        alignment: Alignment.center,
+                        child: const Icon(Icons.image_not_supported_outlined, color: Colors.white38),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
               Text(
                 item.title,
                 maxLines: 3,
