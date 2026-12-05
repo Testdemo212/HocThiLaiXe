@@ -15,6 +15,7 @@ class QuestionStat {
     this.bookmarked = false,
     this.lastSeen,
     this.taken = 0,
+    this.savedUntil,
   });
 
   final int right;
@@ -31,6 +32,14 @@ class QuestionStat {
   /// How many times the question was taken (answered, or shown in a submitted
   /// exam). Stored from this version on; older data falls back to [timesTaken].
   final int taken;
+
+  /// End of the 48-hour keep for a question saved while studying
+  /// (milliseconds since epoch). Null while [bookmarked] means kept for good
+  /// (saved before the 48-hour rule existed, or earned as a reward).
+  final int? savedUntil;
+
+  /// Bookmarked and not yet past its 48-hour keep at [nowMs].
+  bool savedAt(int nowMs) => bookmarked && (savedUntil == null || savedUntil! > nowMs);
 
   /// Times taken, estimated for data saved before [taken] existed.
   int get timesTaken {
@@ -54,6 +63,7 @@ class QuestionStat {
         bookmarked: bookmarked ?? this.bookmarked,
         lastSeen: lastSeen ?? this.lastSeen,
         taken: taken ?? this.taken,
+        savedUntil: savedUntil,
       );
 
   Map<String, dynamic> toJson() => {
@@ -63,6 +73,7 @@ class QuestionStat {
         if (bookmarked) 'b': true,
         if (lastSeen != null) 'ls': lastSeen,
         if (taken > 0) 'n': taken,
+        if (bookmarked && savedUntil != null) 'bu': savedUntil,
       };
 
   factory QuestionStat.fromJson(Map<String, dynamic> json) => QuestionStat(
@@ -72,6 +83,19 @@ class QuestionStat {
         bookmarked: json['b'] == true,
         lastSeen: (json['ls'] as num?)?.toInt(),
         taken: (json['n'] as num?)?.toInt() ?? 0,
+        savedUntil: json['b'] == true ? (json['bu'] as num?)?.toInt() : null,
+      );
+}
+
+extension on QuestionStat {
+  QuestionStat withKeep(int? until) => QuestionStat(
+        right: right,
+        wrong: wrong,
+        lastCorrect: lastCorrect,
+        bookmarked: bookmarked,
+        lastSeen: lastSeen,
+        taken: taken,
+        savedUntil: bookmarked ? until : null,
       );
 }
 
@@ -329,6 +353,7 @@ class StudyStore extends ChangeNotifier {
         bookmarked: mine.bookmarked || theirs.bookmarked,
         lastSeen: theirsNewer ? theirs.lastSeen : mine.lastSeen,
         taken: mine.timesTaken > theirs.timesTaken ? mine.timesTaken : theirs.timesTaken,
+        savedUntil: _mergeKeep(mine, theirs),
       );
     }
     final lic = data['license'];
@@ -346,7 +371,7 @@ class StudyStore extends ChangeNotifier {
   }
 
   QuestionStat statOf(int number) => _stats[number] ?? const QuestionStat();
-  bool isBookmarked(int number) => statOf(number).bookmarked;
+  bool isBookmarked(int number) => statOf(number).savedAt(_nowMs);
 
   /// When [number] was last answered, or null if never. Used by random exams.
   int? lastSeenAt(int number) => _stats[number]?.lastSeen;
@@ -402,10 +427,48 @@ class StudyStore extends ChangeNotifier {
     _changed();
   }
 
+  /// How long a question saved while studying is kept.
+  static const saveKeep = Duration(hours: 48);
+
+  /// Clock, replaceable in tests.
+  @visibleForTesting
+  static DateTime Function() clock = DateTime.now;
+
+  int get _nowMs => clock().millisecondsSinceEpoch;
+
+  /// Saves a question for [saveKeep] (48 hours), or removes it if it is
+  /// currently saved. Saving again restarts the 48 hours.
   void toggleBookmark(int number) {
     final s = statOf(number);
-    _stats[number] = s.copyWith(bookmarked: !s.bookmarked);
+    if (s.savedAt(_nowMs)) {
+      _stats[number] = s.copyWith(bookmarked: false).withKeep(null);
+    } else {
+      _stats[number] = s.copyWith(bookmarked: true).withKeep(_nowMs + saveKeep.inMilliseconds);
+    }
     _changed();
+  }
+
+  /// Saves a question with no time limit (reward from an exam room).
+  void savePermanently(int number) {
+    _stats[number] = statOf(number).copyWith(bookmarked: true).withKeep(null);
+    _changed();
+  }
+
+  /// When a saved question's 48 hours end; null if kept for good or not saved.
+  DateTime? savedUntilOf(int number) {
+    final s = statOf(number);
+    if (!s.savedAt(_nowMs) || s.savedUntil == null) return null;
+    return DateTime.fromMillisecondsSinceEpoch(s.savedUntil!);
+  }
+
+  static int? _mergeKeep(QuestionStat a, QuestionStat b) {
+    final forGood = (a.bookmarked && a.savedUntil == null) || (b.bookmarked && b.savedUntil == null);
+    if (forGood) return null;
+    final x = a.bookmarked ? a.savedUntil : null;
+    final y = b.bookmarked ? b.savedUntil : null;
+    if (x == null) return y;
+    if (y == null) return x;
+    return x > y ? x : y;
   }
 
   void addExam(ExamRecord record) {
@@ -482,7 +545,7 @@ class StudyStore extends ChangeNotifier {
   List<int> bookmarks() {
     final list = [
       for (final e in _stats.entries)
-        if (e.value.bookmarked) e.key,
+        if (e.value.savedAt(_nowMs)) e.key,
     ]..sort();
     return list;
   }

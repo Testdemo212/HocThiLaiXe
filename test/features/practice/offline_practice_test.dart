@@ -389,6 +389,62 @@ void main() {
       expect(old.license, 'C1');
     });
 
+    test('a question saved while studying is kept 48 hours', () async {
+      var now = DateTime(2026, 12, 5, 10);
+      StudyStore.clock = () => now;
+      addTearDown(() => StudyStore.clock = DateTime.now);
+      final store = await freshStore();
+
+      store.toggleBookmark(7);
+      expect(store.bookmarks(), [7]);
+      expect(store.savedUntilOf(7), DateTime(2026, 12, 7, 10));
+
+      now = DateTime(2026, 12, 7, 9, 59);
+      expect(store.isBookmarked(7), isTrue);
+      now = DateTime(2026, 12, 7, 10);
+      expect(store.isBookmarked(7), isFalse);
+      expect(store.bookmarks(), isEmpty);
+
+      // Saving again starts a new 48 hours.
+      store.toggleBookmark(7);
+      expect(store.savedUntilOf(7), DateTime(2026, 12, 9, 10));
+      store.toggleBookmark(7);
+      expect(store.bookmarks(), isEmpty);
+    });
+
+    test('older saves and rewards stay for good', () async {
+      StudyStore.clock = () => DateTime(2030);
+      addTearDown(() => StudyStore.clock = DateTime.now);
+      final store = await freshStore({
+        'study_store_v1': jsonEncode({
+          'stats': {
+            '3': {'r': 0, 'w': 0, 'b': true},
+          },
+        }),
+      });
+      expect(store.bookmarks(), [3]);
+      expect(store.savedUntilOf(3), isNull);
+      store.savePermanently(9);
+      expect(store.bookmarks(), [3, 9]);
+    });
+
+    test('merging backups keeps the longer save', () async {
+      StudyStore.clock = () => DateTime(2026, 12, 5);
+      addTearDown(() => StudyStore.clock = DateTime.now);
+      final store = await freshStore();
+      store.toggleBookmark(4);
+      final later = DateTime(2026, 12, 9).millisecondsSinceEpoch;
+      store.mergeCloud({
+        'stats': {
+          '4': {'r': 0, 'w': 0, 'b': true, 'bu': later},
+          '5': {'r': 0, 'w': 0, 'b': true},
+        },
+      });
+      expect(store.savedUntilOf(4), DateTime(2026, 12, 9));
+      expect(store.savedUntilOf(5), isNull);
+      expect(store.bookmarks(), [4, 5]);
+    });
+
     test('keeps stats, bookmarks, history and session across a restart', () async {
       final store = await freshStore();
       store.record(5, correct: false);

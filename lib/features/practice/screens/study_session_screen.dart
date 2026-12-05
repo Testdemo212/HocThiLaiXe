@@ -163,11 +163,25 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
               animation: widget.store,
               builder: (context, _) {
                 final saved = widget.store.isBookmarked(q.number);
+                final until = widget.store.savedUntilOf(q.number);
                 return IconButton(
-                  tooltip: saved ? 'Bỏ đánh dấu' : 'Đánh dấu câu hỏi',
+                  tooltip: saved
+                      ? (until == null ? 'Bỏ lưu câu này' : 'Đã lưu đến ${_hhmm(until)}. Bấm để bỏ lưu')
+                      : 'Lưu câu này 48 giờ',
                   icon: Icon(saved ? Icons.bookmark : Icons.bookmark_border),
                   color: saved ? GlassColors.warning : null,
-                  onPressed: () => widget.store.toggleBookmark(q.number),
+                  onPressed: () {
+                    widget.store.toggleBookmark(q.number);
+                    final nowSaved = widget.store.isBookmarked(q.number);
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(SnackBar(
+                        duration: const Duration(seconds: 2),
+                        content: Text(nowSaved
+                            ? 'Đã lưu câu ${q.number}, giữ 48 giờ trong mục Câu đã lưu.'
+                            : 'Đã bỏ lưu câu ${q.number}.'),
+                      ));
+                  },
                 );
               },
             ),
@@ -231,4 +245,9 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
       ),
     );
   }
+}
+
+String _hhmm(DateTime t) {
+  String two(int v) => v.toString().padLeft(2, '0');
+  return '${two(t.hour)}:${two(t.minute)} ${two(t.day)}/${two(t.month)}';
 }
