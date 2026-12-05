@@ -72,7 +72,19 @@ jobs:
           STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
         run: |
-          echo "$KEYSTORE_B64" | base64 -d > android/app/upload-keystore.jks
+          # Pasting on a phone often adds spaces or line breaks: keep only base64 characters.
+          printf '%s' "$KEYSTORE_B64" | tr -cd 'A-Za-z0-9+/=' > keystore.b64
+          if ! base64 -d keystore.b64 > android/app/upload-keystore.jks 2>/dev/null; then
+            echo "::error::RELEASE_KEYSTORE_BASE64 không phải chuỗi base64 hợp lệ. Dán lại đúng dòng dài trong file 'Khoa upload thibanglx.txt'."
+            exit 1
+          fi
+          rm keystore.b64
+          STORE_PASSWORD="$(printf '%s' "$STORE_PASSWORD" | tr -d '\r\n')"
+          KEY_ALIAS="$(printf '%s' "$KEY_ALIAS" | tr -d ' \r\n')"
+          if ! keytool -list -keystore android/app/upload-keystore.jks -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null 2>&1; then
+            echo "::error::Mở khóa không được: kiểm tra RELEASE_STORE_PASSWORD (mật khẩu) và RELEASE_KEY_ALIAS (upload)."
+            exit 1
+          fi
           {
             echo "storeFile=upload-keystore.jks"
             echo "storePassword=$STORE_PASSWORD"
