@@ -51,7 +51,7 @@ jobs:
       # miss, then referenced from a CI-only key.properties. This is a
       # test-signing key, never used for Play Store distribution — see
       # docs/FIREBASE_SETUP.md.
-      # Pushes to main with the release secrets set are signed with the real
+      # Builds of main (push or "Run workflow") with the release secrets set are signed with the real
       # upload key (Google Play). Everything else (pull requests, branches, or
       # no secrets yet) uses the cached CI test key, so CI never breaks.
       - name: Choose signing key
@@ -59,7 +59,7 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
         run: |
-          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ] && [ -n "$KEYSTORE_B64" ]; then
+          if [ "${{ github.event_name }}" != "pull_request" ] && [ "${{ github.ref }}" = "refs/heads/main" ] && [ -n "$KEYSTORE_B64" ]; then
             echo "kind=release" >> "$GITHUB_OUTPUT"
           else
             echo "kind=ci" >> "$GITHUB_OUTPUT"
