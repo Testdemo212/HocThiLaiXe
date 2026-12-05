@@ -511,6 +511,7 @@ class _SavedSection extends StatelessWidget {
                 icon: Icons.bookmark_rounded,
                 color: const Color(0xFFA855F7),
                 title: 'Câu đã lưu',
+                subtitle: 'Câu lưu khi học được giữ 48 giờ',
                 trailing: '${saved.length} câu',
                 onTap: () => openStudySession(
                   context,
@@ -518,7 +519,7 @@ class _SavedSection extends StatelessWidget {
                   store: store,
                   title: 'Câu đã lưu',
                   numbers: saved,
-                  emptyMessage: 'Chưa có câu nào được lưu. Bấm biểu tượng đánh dấu khi làm bài.',
+                  emptyMessage: 'Chưa có câu nào được lưu. Bấm biểu tượng đánh dấu khi học: câu được giữ 48 giờ để ôn lại.',
                 ),
               ),
               const Divider(height: 1),

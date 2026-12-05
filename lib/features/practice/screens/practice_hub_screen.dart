@@ -227,7 +227,7 @@ class _HubBody extends StatelessWidget {
               context,
               'Câu đã lưu',
               store.bookmarks(),
-              emptyMessage: 'Chưa có câu nào được lưu. Bấm biểu tượng đánh dấu khi làm bài.',
+              emptyMessage: 'Chưa có câu nào được lưu. Bấm biểu tượng đánh dấu khi học: câu được giữ 48 giờ để ôn lại.',
             ),
           ),
         ];
