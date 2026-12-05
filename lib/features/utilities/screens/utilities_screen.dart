@@ -49,7 +49,7 @@ class _UtilitiesScreenState extends State<UtilitiesScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Hidden tabs of the shell's IndexedStack run with tickers off.
-    final visible = TickerMode.valuesOf(context).enabled;
+    final visible = TickerMode.of(context);
     if (visible && !_visible) _ensureLoaded(_topic);
     _visible = visible;
   }
