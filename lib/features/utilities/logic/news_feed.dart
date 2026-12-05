@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:xml/xml.dart';
 
@@ -38,8 +39,11 @@ class NewsItem {
 /// excerpt and the publisher's name, and opens the original article in the
 /// browser; it never copies full articles.
 const newsSources = <NewsSource>[
-  NewsSource('VnExpress', 'https://vnexpress.net/rss/thoi-su.rss'),
-  NewsSource('VnExpress', 'https://vnexpress.net/rss/oto-xe-may.rss'),
+  // Checked 06/12/2026: each answers 200 with fresh items. VnExpress feeds
+  // were dropped (404).
+  NewsSource('VietNamNet', 'https://vietnamnet.vn/rss/oto-xe-may.rss'),
+  NewsSource('Báo Xây dựng', 'https://baoxaydung.vn/rss/giao-thong.rss'),
+  NewsSource('Thanh Niên', 'https://thanhnien.vn/rss/xe.rss'),
   NewsSource('Tuổi Trẻ', 'https://tuoitre.vn/rss/xe.rss'),
   NewsSource('Tuổi Trẻ', 'https://tuoitre.vn/rss/phap-luat.rss'),
   NewsSource('Báo Chính phủ', 'https://baochinhphu.vn/rss'),
@@ -60,8 +64,11 @@ const _trafficKeywords = <String>[
 ];
 
 const _trainingKeywords = <String>[
-  'giấy phép lái xe',
+  'giấy phép lái',
   'bằng lái',
+  'thi bằng',
+  'lái xe ô tô',
+  'trung tâm sát hạch',
   'gplx',
   'sát hạch',
   'đào tạo lái xe',
@@ -101,7 +108,7 @@ DateTime? parseFeedDate(String? raw) {
   if (raw == null) return null;
   final text = raw.trim();
   final rfc = RegExp(
-    r'(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([+-]\d{4}|GMT|UTC)?',
+    r'(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([+-]\d{2}:?(?:\d{2})?|GMT|UTC)?',
   ).firstMatch(text);
   if (rfc != null) {
     final month = _months[rfc.group(2)!.toLowerCase()];
@@ -110,7 +117,10 @@ DateTime? parseFeedDate(String? raw) {
     var minutes = 0;
     if (offset != null && (offset.startsWith('+') || offset.startsWith('-'))) {
       final sign = offset.startsWith('-') ? -1 : 1;
-      minutes = sign * (int.parse(offset.substring(1, 3)) * 60 + int.parse(offset.substring(3, 5)));
+      // "+0700", "+07:00" and "+07" (Báo Xây dựng) all mean UTC+7.
+      final digits = offset.substring(1).replaceAll(':', '');
+      final mm = digits.length >= 4 ? int.parse(digits.substring(2, 4)) : 0;
+      minutes = sign * (int.parse(digits.substring(0, 2)) * 60 + mm);
     }
     final utc = DateTime.utc(
       int.parse(rfc.group(3)!),
@@ -139,6 +149,14 @@ DateTime? parseFeedDate(String? raw) {
     ).subtract(const Duration(hours: 7));
   }
   return null;
+}
+
+List<NewsItem> _parseJob((String, String) job) => parseRss(job.$1, job.$2);
+
+/// The publisher's web address shown under a headline, e.g. "vietnamnet.vn".
+String sourceDomain(String link) {
+  final host = Uri.tryParse(link)?.host ?? '';
+  return host.startsWith('www.') ? host.substring(4) : host;
 }
 
 /// Parses an RSS 2.0 document. Malformed XML yields an empty list.
@@ -193,8 +211,16 @@ Future<String> httpFeedFetcher(Uri url) async {
 }
 
 class NewsResult {
-  const NewsResult({required this.items, required this.reachedSources, required this.totalSources});
+  const NewsResult({
+    required this.items,
+    required this.reachedSources,
+    required this.totalSources,
+    this.fetchedAt,
+  });
   final List<NewsItem> items;
+
+  /// When the feeds were read.
+  final DateTime? fetchedAt;
   final int reachedSources;
   final int totalSources;
 }
@@ -216,6 +242,8 @@ class NewsRepository {
     final results = await Future.wait(_sources.map((source) async {
       try {
         final body = await _fetch(Uri.parse(source.url));
+        // Some feeds are over 1 MB: parse those off the UI thread.
+        if (body.length > 200000) return await compute(_parseJob, (body, source.name));
         return parseRss(body, source.name);
       } catch (_) {
         return null;
@@ -243,6 +271,7 @@ class NewsRepository {
       items: items.take(limit).toList(),
       reachedSources: reached.length,
       totalSources: _sources.length,
+      fetchedAt: DateTime.now(),
     );
   }
 }

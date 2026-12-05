@@ -275,11 +275,37 @@ class _InlineNews extends StatelessWidget {
         if (snapshot.hasError) {
           return _note('Không tải được tin. Kiểm tra kết nối mạng rồi thử lại.', retry: true);
         }
-        final items = snapshot.data!.items;
+        final result = snapshot.data!;
+        final items = result.items;
         if (items.isEmpty) return _note('Chưa có bài mới về chủ đề này.', retry: true);
+        final at = result.fetchedAt;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Row(
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(color: Color(0xFF22C55E), shape: BoxShape.circle),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Tin trực tiếp từ ${result.reachedSources} báo'
+                    '${at == null ? '' : ' · cập nhật ${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}'}',
+                    style: const TextStyle(color: GlassColors.neutral, fontSize: 12.5),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Tải tin mới',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh_rounded, size: 20),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
             for (final item in items.take(UtilitiesScreen.inlineNews)) ...[
               NewsTile(item: item, now: now, onTap: () => onOpen(item.link)),
               const SizedBox(height: 10),

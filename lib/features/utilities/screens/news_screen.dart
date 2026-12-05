@@ -124,29 +124,62 @@ class _NewsScreenState extends State<NewsScreen> {
 }
 
 class NewsTile extends StatelessWidget {
-  const NewsTile({required this.item, required this.now, required this.onTap});
+  const NewsTile({super.key, required this.item, required this.now, required this.onTap});
   final NewsItem item;
   final DateTime now;
   final VoidCallback onTap;
 
+  static const _palette = [
+    Color(0xFFEF4444), Color(0xFF3B82F6), Color(0xFF14B8A6),
+    Color(0xFFF59E0B), Color(0xFFA855F7), Color(0xFF22C55E),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final ago = timeAgo(item.published, now);
+    final domain = sourceDomain(item.link);
+    final color = _palette[item.source.codeUnits.fold<int>(0, (a, b) => a + b) % _palette.length];
+    final initials = item.source.split(' ').where((w) => w.isNotEmpty).take(2).map((w) => w[0]).join();
     return GlassCard(
       padding: EdgeInsets.zero,
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Publisher first, like a news reader: who wrote it and when.
+              Row(
+                children: [
+                  Container(
+                    width: 26,
+                    height: 26,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(8)),
+                    child: Text(initials,
+                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      item.source,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                    ),
+                  ),
+                  if (ago.isNotEmpty)
+                    Text(ago, style: const TextStyle(color: GlassColors.neutral, fontSize: 12)),
+                ],
+              ),
+              const SizedBox(height: 10),
               Text(
                 item.title,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w800, height: 1.3),
+                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5, height: 1.3),
               ),
               if (item.summary.isNotEmpty) ...[
                 const SizedBox(height: 6),
@@ -154,24 +187,23 @@ class NewsTile extends StatelessWidget {
                   item.summary,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: GlassColors.neutral, fontSize: 13, height: 1.35),
+                  style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
                 ),
               ],
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Row(
                 children: [
+                  const Icon(Icons.public_rounded, size: 15, color: GlassColors.primary),
+                  const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      ago.isEmpty ? item.source : '${item.source} · $ago',
-                      style: const TextStyle(
-                        color: GlassColors.primary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      domain.isEmpty ? 'Đọc bài gốc' : 'Đọc bài gốc trên $domain',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: GlassColors.primary, fontSize: 12.5, fontWeight: FontWeight.w700),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  const Icon(Icons.open_in_new_rounded, color: Colors.white54, size: 18),
+                  const Icon(Icons.open_in_new_rounded, color: Colors.white54, size: 17),
                 ],
               ),
             ],
