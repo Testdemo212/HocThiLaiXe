@@ -8,10 +8,13 @@ import '../theme/glass_theme.dart';
 Future<String?> showLicenseSheet(BuildContext context, {required String selected, required DateTime now}) {
   return showModalBottomSheet<String>(
     context: context,
+    // Let the sheet grow to its content (two rows of licences) on short screens.
+    isScrollControlled: true,
     backgroundColor: const Color(0xFF14233A),
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
     builder: (context) => SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
+       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -32,13 +35,16 @@ Future<String?> showLicenseSheet(BuildContext context, {required String selected
               style: TextStyle(color: GlassColors.neutral, fontSize: 12.5),
             ),
             const SizedBox(height: 14),
-            GridView.count(
-              crossAxisCount: 3,
+            GridView(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 1.05,
+              // Fixed tile height so the sheet stays short on any screen width.
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                mainAxisExtent: 92,
+              ),
               children: [
                 for (final code in PracticeExamConfig.licenseCodes)
                   _LicenseTile(
@@ -52,6 +58,7 @@ Future<String?> showLicenseSheet(BuildContext context, {required String selected
             ),
           ],
         ),
+       ),
       ),
     ),
   );
