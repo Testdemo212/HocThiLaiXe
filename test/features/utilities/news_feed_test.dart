@@ -31,6 +31,16 @@ void main() {
       expect(parseFeedDate('Wed, 02 Dec 2026 14:41:00 +0700'), DateTime.utc(2026, 12, 2, 7, 41));
     });
 
+    test('short +07 and +07:00 offsets (Báo Xây dựng) are Vietnam time too', () {
+      expect(parseFeedDate('Sun, 06 Dec 2026 00:30:01 +07'), DateTime.utc(2026, 12, 5, 17, 30, 1));
+      expect(parseFeedDate('Sun, 06 Dec 2026 00:30:01 +07:00'), DateTime.utc(2026, 12, 5, 17, 30, 1));
+    });
+
+    test('sourceDomain shows the publisher address', () {
+      expect(sourceDomain('https://www.vietnamnet.vn/bai-1.html'), 'vietnamnet.vn');
+      expect(sourceDomain('https://baoxaydung.vn/a'), 'baoxaydung.vn');
+    });
+
     test('month/day/year with AM/PM is read as Vietnam time', () {
       expect(parseFeedDate('12/2/2026 2:41:00 PM'), DateTime.utc(2026, 12, 2, 7, 41));
       expect(parseFeedDate('12/2/2026 12:05:00 AM'), DateTime.utc(2026, 12, 1, 17, 5));
