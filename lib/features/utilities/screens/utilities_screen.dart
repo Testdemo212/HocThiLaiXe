@@ -115,7 +115,9 @@ class _UtilitiesScreenState extends State<UtilitiesScreen> {
             future: _loads[_topic],
             now: widget.now ?? DateTime.now(),
             onOpen: _open,
-            onRetry: () => setState(() => _ensureLoaded(_topic, reload: true)),
+            onRetry: () => setState(() {
+              _ensureLoaded(_topic, reload: true);
+            }),
             onMore: () => _push(NewsScreen(topic: _topic, repository: _news, opener: widget.opener)),
           ),
           const SizedBox(height: 20),
