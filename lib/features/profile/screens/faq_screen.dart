@@ -84,7 +84,9 @@ class FaqAndTermsScreen extends StatelessWidget {
               'không có mạng. Nếu không đăng nhập, dữ liệu không gửi đi đâu. Nếu đăng nhập, tiến độ từng câu, '
               'câu đã lưu và hạng đang ôn được sao lưu vào tài khoản (Google Firebase) để cài lại máy vẫn lấy '
               'lại được; lịch sử điểm thi vẫn chỉ ở trên máy. Nút "Xóa dữ liệu ôn luyện trên máy" ở mục Cá nhân '
-              'xóa cả dữ liệu trên máy lẫn bản sao lưu đó.',
+              'xóa cả dữ liệu trên máy lẫn bản sao lưu đó. Khi ứng dụng bị dừng đột ngột, một báo cáo lỗi kỹ thuật '
+              '(loại máy, phiên bản Android, vị trí lỗi trong mã) được gửi qua Firebase Crashlytics để sửa lỗi; '
+              'báo cáo không chứa câu trả lời hay tiến độ học của bạn.',
     ),
     (
       question: 'Thi đua một mình khác gì thi thử thường?',
