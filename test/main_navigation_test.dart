@@ -29,8 +29,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // The full brand name is printed on the utilities tab.
-    expect(find.text('HocThiLaiXe.app (Phiên bản 1.0.0)'), findsOneWidget);
-    expect(find.text('Tra cứu'), findsOneWidget);
-    expect(find.text('Tin tức'), findsOneWidget);
+    expect(find.text('thibanglx (Phiên bản 1.0.0)'), findsOneWidget);
+    expect(find.text('Tin mới'), findsOneWidget);
+    expect(find.text('Hỏi đáp nhanh'), findsOneWidget);
   });
 }

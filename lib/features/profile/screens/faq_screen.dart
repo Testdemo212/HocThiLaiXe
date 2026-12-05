@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/brand.dart';
 import '../../../core/layout.dart';
 import '../../../core/legal_sources.dart';
 import '../../../core/theme/glass_theme.dart';
@@ -112,7 +113,7 @@ class FaqAndTermsScreen extends StatelessWidget {
   ];
 
   static const disclaimerPoints = <String>[
-    'HocThiLaiXe.app là công cụ học tập và ôn luyện độc lập, KHÔNG phải ứng dụng chính thức của Cục Cảnh sát '
+    '${Brand.name} là công cụ học tập và ôn luyện độc lập, KHÔNG phải ứng dụng chính thức của Cục Cảnh sát '
         'giao thông hay Bộ Công an.',
     'Kết quả thi thử chỉ mang tính tham khảo, không có giá trị thay thế kết quả sát hạch chính thức.',
     'Chúng tôi căn cứ vào các văn bản nêu ở mục Căn cứ pháp lý, rà soát ngày $legalReviewedOn. Quy định có thể '

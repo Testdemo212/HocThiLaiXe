@@ -100,21 +100,113 @@ class _MainShellState extends State<MainShell> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: IndexedStack(index: _index, children: _screens),
-        bottomNavigationBar: ClipRRect(
+        bottomNavigationBar: _FloatingNav(index: _index, onSelect: _selectDestination),
+      ),
+    );
+  }
+}
+
+/// Floating glass pill with the four tabs as icons, hovering above the page
+/// instead of a bar glued to the bottom edge.
+class _FloatingNav extends StatelessWidget {
+  const _FloatingNav({required this.index, required this.onSelect});
+  final int index;
+  final ValueChanged<int> onSelect;
+
+  static const _items = [
+    (Icons.home_rounded, 'Trang chủ'),
+    (Icons.edit_note_rounded, 'Ôn luyện'),
+    (Icons.person_rounded, 'Cá nhân'),
+    (Icons.apps_rounded, 'Tiện ích'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.only(bottom: 10),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(32),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: NavigationBar(
-              backgroundColor: Colors.black.withValues(alpha: 0.3),
-              indicatorColor: GlassColors.primary.withValues(alpha: 0.3),
-              selectedIndex: _index,
-              onDestinationSelected: _selectDestination,
-              destinations: const [
-                NavigationDestination(icon: Icon(Icons.home_rounded), label: 'Trang chủ'),
-                NavigationDestination(icon: Icon(Icons.edit_note_rounded), label: 'Ôn luyện'),
-                NavigationDestination(icon: Icon(Icons.person_rounded), label: 'Cá nhân'),
-                NavigationDestination(icon: Icon(Icons.apps_rounded), label: 'Tiện ích'),
-              ],
+            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(32),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.white.withValues(alpha: 0.20), Colors.white.withValues(alpha: 0.07)],
+                ),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+              ),
+              child: Row(
+                children: [
+                  for (var i = 0; i < _items.length; i++)
+                    Expanded(
+                      child: _NavItem(
+                        icon: _items[i].$1,
+                        label: _items[i].$2,
+                        selected: i == index,
+                        onTap: () => onSelect(i),
+                      ),
+                    ),
+                ],
+              ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem({required this.icon, required this.label, required this.selected, required this.onTap});
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(26),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(26),
+            gradient: selected
+                ? const LinearGradient(
+                    colors: [Color(0xFF5EEAD4), GlassColors.primary],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                : null,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 24, color: selected ? const Color(0xFF04121C) : Colors.white),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: selected ? const Color(0xFF04121C) : Colors.white70,
+                ),
+              ),
+            ],
           ),
         ),
       ),
