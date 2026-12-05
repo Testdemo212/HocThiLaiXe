@@ -85,7 +85,9 @@ class ProgressSync with WidgetsBindingObserver {
     _lastPushed = null;
     if (uid == null) return;
     try {
-      final data = await remote.read(uid);
+      // After a wipe that has not reached the account yet, the old backup must
+      // not come back: skip the merge, the push below overwrites it.
+      final data = store.cloudWipePendingFor(uid) ? null : await remote.read(uid);
       if (data != null && _uid == uid) store.mergeCloud(data);
     } catch (_) {
       // Offline or not allowed: keep working on the phone, retry later.
@@ -98,7 +100,12 @@ class ProgressSync with WidgetsBindingObserver {
     final n = store.history.length;
     final examDone = n > _lastHistory;
     _lastHistory = n;
-    if (examDone) push();
+    final uid = _uid;
+    if (uid != null && store.cloudWipePendingFor(uid)) {
+      push(force: true);
+    } else if (examDone) {
+      push();
+    }
   }
 
   @override
@@ -117,12 +124,15 @@ class ProgressSync with WidgetsBindingObserver {
     if (!force && _lastPushAt != null && now.difference(_lastPushAt!) < minInterval) return;
     final snapshot = store.cloudSnapshot();
     final encoded = jsonEncode(snapshot);
-    if (encoded == _lastPushed) return;
+    final wiping = store.cloudWipePendingFor(uid);
+    if (encoded == _lastPushed && !wiping) return;
     _busy = true;
     try {
       await remote.write(uid, snapshot);
       _lastPushed = encoded;
       _lastPushAt = now;
+      // The written snapshot is the wiped state or newer: the old backup is gone.
+      if (wiping) store.markCloudWiped(uid);
     } catch (_) {
       // Will try again on the next trigger.
     } finally {

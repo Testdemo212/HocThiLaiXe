@@ -520,6 +520,33 @@ void main() {
       expect(store.session!.remaining, 1);
     });
 
+    testWidgets('review retry includes skipped questions, not only wrong ones', (tester) async {
+      final store = await freshStore();
+      await tester.pumpWidget(MaterialApp(
+        home: StudySessionScreen(
+          title: 'Ôn lại câu sai',
+          bank: tinyBank(),
+          store: store,
+          numbers: const [1, 2, 3],
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Hai')); // 1 right
+      await tester.pump();
+      await tester.tap(find.text('Câu tiếp theo')); // 2 skipped
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Câu tiếp theo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Một')); // 3 wrong
+      await tester.pump();
+      await tester.tap(find.text('Xem kết quả'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Đúng 1/3 câu · sai 1 · bỏ qua 1.'), findsOneWidget);
+      expect(find.text('Làm lại 2 câu sai, bỏ qua'), findsOneWidget);
+    });
+
     testWidgets('exam room grades on submit and stores the result', (tester) async {
       await tester.binding.setSurfaceSize(const Size(400, 900));
       addTearDown(() => tester.binding.setSurfaceSize(null));

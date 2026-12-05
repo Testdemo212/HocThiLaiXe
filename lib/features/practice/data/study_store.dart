@@ -261,6 +261,8 @@ class StudyStore extends ChangeNotifier {
       for (final h in (data['history'] as List? ?? const [])) {
         _history.add(ExamRecord.fromJson(Map<String, dynamic>.from(h as Map)));
       }
+      final wipe = data['wipeCloudOf'];
+      _cloudWipeUid = wipe is String ? wipe : null;
       final s = data['session'];
       if (s is Map) {
         _session = SavedSession.fromJson(Map<String, dynamic>.from(s));
@@ -279,6 +281,7 @@ class StudyStore extends ChangeNotifier {
       'stats': {for (final e in _stats.entries) '${e.key}': e.value.toJson()},
       'history': [for (final h in _history) h.toJson()],
       if (_session != null) 'session': _session!.toJson(),
+      if (_cloudWipeUid != null) 'wipeCloudOf': _cloudWipeUid,
     };
     await _prefs.setString(_key, jsonEncode(data));
   }
@@ -425,11 +428,30 @@ class StudyStore extends ChangeNotifier {
   }
 
   /// Wipes statistics, history and the saved session. Keeps the licence.
-  void resetAll() {
+  /// Wipes everything learnt on this phone. With [wipeCloudOf] (the account
+  /// signed in at the time) that account's backup must be emptied too. The
+  /// account id is saved so that, even if the phone is offline now, the next
+  /// sign-in to that same account overwrites the backup instead of merging the
+  /// old progress back, while another account's backup is never touched.
+  void resetAll({String? wipeCloudOf}) {
     _stats.clear();
     _history.clear();
     _session = null;
+    if (wipeCloudOf != null) _cloudWipeUid = wipeCloudOf;
     _changed();
+  }
+
+  String? _cloudWipeUid;
+
+  /// Whether account [uid] still has a backup that a wipe on this phone has
+  /// not reached yet.
+  bool cloudWipePendingFor(String uid) => _cloudWipeUid == uid;
+
+  /// Called once the emptied backup of [uid] has been written.
+  void markCloudWiped(String uid) {
+    if (_cloudWipeUid != uid) return;
+    _cloudWipeUid = null;
+    _save();
   }
 
   /// Question numbers whose latest attempt was wrong, most-missed first.

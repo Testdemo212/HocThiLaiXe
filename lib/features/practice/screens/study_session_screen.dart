@@ -79,9 +79,17 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
 
   Future<void> _finish() async {
     final correct = _questions.where((q) => _answers[q.number] == q.answer).length;
+    // Questions answered wrong AND questions skipped both need another try:
+    // a skipped question is not learned yet. Counting only the wrong ones made
+    // "Đúng 4/30" sit next to "Làm lại 19 câu sai", with 7 skipped questions
+    // silently dropped.
+    final wrongCount = _questions
+        .where((q) => _answers.containsKey(q.number) && _answers[q.number] != q.answer)
+        .length;
+    final skippedCount = _questions.where((q) => !_answers.containsKey(q.number)).length;
     final wrong = [
       for (final q in _questions)
-        if (_answers.containsKey(q.number) && _answers[q.number] != q.answer) q.number,
+        if (_answers[q.number] != q.answer) q.number,
     ];
     widget.store.saveSession(null);
     final retry = await showDialog<bool>(
@@ -89,7 +97,9 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Hoàn thành'),
         content: Text(
-          'Đúng $correct/${_questions.length} câu.'
+          'Đúng $correct/${_questions.length} câu'
+          '${wrongCount > 0 ? ' · sai $wrongCount' : ''}'
+          '${skippedCount > 0 ? ' · bỏ qua $skippedCount' : ''}.'
           '${wrong.isEmpty ? '\nKhông có câu sai nào, làm tốt lắm!' : ''}',
         ),
         actions: [
@@ -100,7 +110,7 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
           if (wrong.isNotEmpty)
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: Text('Làm lại ${wrong.length} câu sai'),
+              child: Text(skippedCount > 0 ? 'Làm lại ${wrong.length} câu sai, bỏ qua' : 'Làm lại ${wrong.length} câu sai'),
             ),
         ],
       ),
