@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'auth_messages.dart';
@@ -106,6 +109,45 @@ class AuthService {
       return const AuthOutcome.success();
     } catch (_) {
       return const AuthOutcome.failure('Không thể đăng xuất. Vui lòng thử lại.');
+    }
+  }
+
+  /// Deletes the account and everything stored for it on the server: the
+  /// study backup (`users/{uid}`), an old room quota, then the sign-in itself.
+  /// Data on this phone stays (the learner keeps practising as a guest; the
+  /// "Xóa dữ liệu ôn luyện trên máy" button removes it).
+  ///
+  /// Firebase asks for a recent sign-in before deleting an account. In that
+  /// case the backup is already gone; the person is signed out (so nothing is
+  /// written back) and asked to sign in again and repeat.
+  Future<AuthOutcome> deleteAccount() async {
+    final auth = _auth;
+    final user = auth?.currentUser;
+    if (auth == null || user == null) return const AuthOutcome.failure('Bạn chưa đăng nhập.');
+    try {
+      final db = FirebaseFirestore.instance;
+      await db.collection('users').doc(user.uid).delete().timeout(const Duration(seconds: 20));
+      try {
+        await db.collection('roomQuota').doc(user.uid).delete().timeout(const Duration(seconds: 10));
+      } catch (_) {
+        // None, or today's (kept so the daily limit cannot be reset).
+      }
+      await user.delete();
+      return const AuthOutcome.success(note: 'Đã xóa tài khoản và bản sao lưu trên máy chủ.');
+    } on FirebaseAuthException catch (error) {
+      if (error.code == 'requires-recent-login') {
+        try {
+          await auth.signOut();
+        } catch (_) {}
+        return const AuthOutcome.failure(
+          'Đã xóa bản sao lưu. Vì bảo mật, hãy đăng nhập lại rồi bấm "Xóa tài khoản" lần nữa để xóa hẳn tài khoản.',
+        );
+      }
+      return AuthOutcome.failure(authErrorMessage(error.code), debugDetail: error.code);
+    } on TimeoutException {
+      return const AuthOutcome.failure('Cần có mạng để xóa tài khoản. Kiểm tra kết nối rồi thử lại.');
+    } catch (error) {
+      return AuthOutcome.failure('Chưa xóa được tài khoản. Vui lòng thử lại.', debugDetail: '$error');
     }
   }
 
