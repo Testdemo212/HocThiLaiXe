@@ -1,9 +1,12 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 
 import 'core/brand.dart';
@@ -49,11 +52,30 @@ void main() async {
     };
   } catch (_) {}
 
+  await _forgetSignInAfterReinstallOnIOS();
+
   final store = await StudyStore.open();
   // Backs progress up to the learner's account once they sign in.
   ProgressSync.start(store);
 
   runApp(const MyApp());
+}
+
+/// Uninstalling the app must wipe the learner's data on the device. Android
+/// does that by itself (allowBackup=false), and on iOS the app's own files and
+/// settings go too, but iOS keeps the Keychain, where Firebase stores the
+/// signed-in account. Without this, reinstalling on an iPhone would silently
+/// sign the old account back in. A settings flag disappears on uninstall, so a
+/// missing flag means a fresh install: sign out once, then set the flag.
+Future<void> _forgetSignInAfterReinstallOnIOS() async {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) return;
+  const flag = 'ios_install_marker_v1';
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(flag) == true) return;
+    if (Firebase.apps.isNotEmpty) await FirebaseAuth.instance.signOut();
+    await prefs.setBool(flag, true);
+  } catch (_) {}
 }
 
 class MyApp extends StatelessWidget {

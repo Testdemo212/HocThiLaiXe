@@ -1,0 +1,71 @@
+name: Build iOS
+
+# Builds the iPhone app on a GitHub macOS runner (free for public repos).
+# Without an Apple Developer account the build is NOT code-signed: it proves the
+# app compiles and links for iOS and produces an unsigned .ipa, but that file
+# cannot be installed on a normal iPhone. Signing / TestFlight is a later step,
+# see docs/IOS_BUILD.md.
+on:
+  push:
+    branches: ["main", "feature/**"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.29.0"
+          channel: "stable"
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Firebase config present?
+        run: |
+          if [ -f ios/Runner/GoogleService-Info.plist ]; then
+            echo "GoogleService-Info.plist: có — đăng nhập và phòng online sẽ hoạt động trên iOS."
+          else
+            echo "::warning::Chưa có ios/Runner/GoogleService-Info.plist — bản iOS chạy offline (học, ôn, thi thử), đăng nhập/phòng online chưa hoạt động. Xem docs/IOS_BUILD.md."
+          fi
+
+      - name: Build iOS (release, unsigned)
+        run: |
+          flutter build ios --release --no-codesign \
+            --obfuscate --split-debug-info=build/ios-symbols \
+            --build-number=${{ github.run_number }}
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/ipa/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
+          cd build/ipa && zip -qry thibanglx-unsigned.ipa Payload
+          ls -lh thibanglx-unsigned.ipa
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: iOS-IPA-unsigned
+          path: build/ipa/thibanglx-unsigned.ipa
+
+      # Needed to read obfuscated Dart stack traces from iOS crash reports.
+      - name: Upload Dart symbols (iOS)
+        uses: actions/upload-artifact@v4
+        with:
+          name: iOS-Dart-symbols-${{ github.run_number }}
+          path: build/ios-symbols
+          retention-days: 90
