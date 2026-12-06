@@ -35,8 +35,8 @@ class _NewsScreenState extends State<NewsScreen> {
     _future = _start();
   }
 
-  Future<NewsResult> _start() {
-    final future = _repository.load(widget.topic);
+  Future<NewsResult> _start({bool force = false}) {
+    final future = _repository.load(widget.topic, force: force);
     // A new future can fail before the next frame attaches the FutureBuilder;
     // ignore() marks the error as handled here, the builder still sees it.
     future.ignore();
@@ -46,7 +46,7 @@ class _NewsScreenState extends State<NewsScreen> {
   void _reload() {
     // Block body on purpose: an arrow would return the Future to setState.
     setState(() {
-      _future = _start();
+      _future = _start(force: true);
     });
   }
 

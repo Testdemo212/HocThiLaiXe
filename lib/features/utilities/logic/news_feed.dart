@@ -268,8 +268,34 @@ class NewsRepository {
   final FeedFetcher _fetch;
   final List<NewsSource> _sources;
 
-  Future<NewsResult> load(NewsTopic topic, {int limit = 30}) async {
-    final results = await Future.wait(_sources.map((source) async {
+  /// Feeds are read once and shared by both topics and the full-list screen
+  /// for [cacheFor], so switching topic or opening "Xem thêm" is instant.
+  static const cacheFor = Duration(minutes: 10);
+  Future<List<List<NewsItem>?>>? _feeds;
+  DateTime? _feedsAt;
+
+  Future<List<List<NewsItem>?>> _readFeeds({required bool force}) {
+    final at = _feedsAt;
+    if (!force && _feeds != null && at != null && DateTime.now().difference(at) < cacheFor) {
+      return _feeds!;
+    }
+    _feedsAt = DateTime.now();
+    final future = _fetchAll();
+    _feeds = future;
+    // A failed round must not be served from the cache.
+    future.then((r) {
+      if (r.every((x) => x == null)) _feeds = null;
+    }, onError: (_) => _feeds = null);
+    return future;
+  }
+
+  Future<NewsResult> load(NewsTopic topic, {int limit = 30, bool force = false}) async {
+    final results = await _readFeeds(force: force);
+    return _select(topic, results, limit);
+  }
+
+  Future<List<List<NewsItem>?>> _fetchAll() {
+    return Future.wait(_sources.map((source) async {
       try {
         final body = await _fetch(Uri.parse(source.url));
         // Some feeds are over 1 MB: parse those off the UI thread.
@@ -279,6 +305,9 @@ class NewsRepository {
         return null;
       }
     }));
+  }
+
+  NewsResult _select(NewsTopic topic, List<List<NewsItem>?> results, int limit) {
     final reached = results.whereType<List<NewsItem>>().toList();
     if (reached.isEmpty) throw const NewsUnavailable();
 
@@ -301,7 +330,7 @@ class NewsRepository {
       items: items.take(limit).toList(),
       reachedSources: reached.length,
       totalSources: _sources.length,
-      fetchedAt: DateTime.now(),
+      fetchedAt: _feedsAt ?? DateTime.now(),
     );
   }
 }

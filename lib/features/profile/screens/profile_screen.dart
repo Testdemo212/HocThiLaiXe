@@ -374,8 +374,8 @@ class _SoloCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Dưới ${rules.halfThreshold} câu (50%): ở phòng bạn bè, kết quả này sẽ khóa phòng '
-            'cho đến khi bạn đạt một bài thi thử.',
+            'Dưới ${rules.halfThreshold} câu (50%) nghĩa là cần ôn thêm. Luật này chỉ áp dụng cho '
+            'phòng thi bạn bè khi phòng mở; thi một mình không bị khóa.',
             style: const TextStyle(color: GlassColors.neutral, fontSize: 12.5, height: 1.4),
           ),
           const SizedBox(height: 12),
