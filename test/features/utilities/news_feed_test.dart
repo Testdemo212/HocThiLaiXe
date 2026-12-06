@@ -142,6 +142,23 @@ void main() {
       expect(result.totalSources, 2);
     });
 
+    test('feeds are read once for both topics; force reads again', () async {
+      var calls = 0;
+      final repo = NewsRepository(
+        sources: const [NewsSource('Báo A', 'https://a.example/rss')],
+        fetcher: (_) async {
+          calls++;
+          return _feedA;
+        },
+      );
+      await repo.load(NewsTopic.traffic);
+      await repo.load(NewsTopic.training);
+      await repo.load(NewsTopic.traffic);
+      expect(calls, 1);
+      await repo.load(NewsTopic.traffic, force: true);
+      expect(calls, 2);
+    });
+
     test('every source failing raises NewsUnavailable', () async {
       await expectLater(
         repo({'https://down.example/rss': null}).load(NewsTopic.traffic),

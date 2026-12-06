@@ -56,7 +56,7 @@ class _UtilitiesScreenState extends State<UtilitiesScreen> {
 
   Future<NewsResult> _ensureLoaded(NewsTopic topic, {bool reload = false}) {
     if (reload || !_loads.containsKey(topic)) {
-      final future = _news.load(topic);
+      final future = _news.load(topic, force: reload);
       future.ignore();
       _loads[topic] = future;
     }
