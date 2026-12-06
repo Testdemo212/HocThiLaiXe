@@ -87,5 +87,18 @@ void main() {
       final services = read('android/app/google-services.json');
       expect(services, contains('"package_name": "$id"'));
     });
+
+    test('GoogleService-Info.plist belongs to the iOS bundle id', () {
+      final project = read('ios/Runner.xcodeproj/project.pbxproj');
+      final ids = RegExp(r'PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);')
+          .allMatches(project)
+          .map((m) => m.group(1)!)
+          .where((id) => !id.endsWith('.RunnerTests'))
+          .toSet();
+      expect(ids, hasLength(1));
+      final plist = read('ios/Runner/GoogleService-Info.plist');
+      expect(plist, contains('<string>${ids.single}</string>'));
+      expect(plist, contains('<string>pyincc-thigplx</string>'));
+    });
   });
 }

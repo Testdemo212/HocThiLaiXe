@@ -49,6 +49,20 @@ jobs:
             --obfuscate --split-debug-info=build/ios-symbols \
             --build-number=${{ github.run_number }}
 
+      # Proves the "Firebase config" build phase really ran: the built app must
+      # carry GoogleService-Info.plist and the Google sign-in URL scheme.
+      - name: Verify Firebase config inside the app
+        if: hashFiles('ios/Runner/GoogleService-Info.plist') != ''
+        run: |
+          APP=build/ios/iphoneos/Runner.app
+          PB=/usr/libexec/PlistBuddy
+          test -f "$APP/GoogleService-Info.plist" || { echo "::error::Runner.app thiếu GoogleService-Info.plist"; exit 1; }
+          WANT=$($PB -c "Print :REVERSED_CLIENT_ID" ios/Runner/GoogleService-Info.plist)
+          GOT=$($PB -c "Print :CFBundleURLTypes:0:CFBundleURLSchemes" "$APP/Info.plist")
+          echo "URL schemes trong app: $GOT"
+          echo "$GOT" | grep -q "$WANT" || { echo "::error::Info.plist thiếu URL scheme đăng nhập Google ($WANT)"; exit 1; }
+          echo "OK: app có file Firebase và URL scheme đăng nhập Google."
+
       - name: Package unsigned IPA
         run: |
           mkdir -p build/ipa/Payload
