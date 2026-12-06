@@ -24,7 +24,7 @@ Cập nhật: 2026-12-07. Nhánh: `feature/ios-build`.
 
 ## Việc chủ dự án cần làm
 
-1. **Đăng ký app iOS trong Firebase (miễn phí).** Firebase Console → project **Pyincc-Thigplx** → Thêm ứng dụng → iOS → Bundle ID `app.thibanglx.gplx` → tải **GoogleService-Info.plist** và gửi cho Claude. File này không phải bí mật (giống `google-services.json` đã có trong repo), Claude sẽ đặt vào `ios/Runner/`.
+1. ~~Đăng ký app iOS trong Firebase~~ — **đã xong 2026-12-07**: app iOS `app.thibanglx.gplx` đã đăng ký trong project **Pyincc-Thigplx**, file `ios/Runner/GoogleService-Info.plist` đã có trong repo (không phải bí mật, giống `google-services.json`).
 2. **Tài khoản Apple Developer Program (99 USD/năm) — cần quyết định chi phí.** Không có tài khoản thì file `.ipa` chưa ký **không cài được lên iPhone bình thường**, không lên được TestFlight hay App Store. Bản build hiện tại dùng để kiểm chứng code chạy được trên iOS.
 3. **Trước khi nộp App Store: thêm "Đăng nhập bằng Apple".** App có đăng nhập Google, nên theo quy định 4.8 của Apple phải có thêm một cách đăng nhập bảo vệ quyền riêng tư; Sign in with Apple đáp ứng quy định này. Việc này làm sau khi có tài khoản Apple Developer (cần bật capability và cấu hình nhà cung cấp Apple trong Firebase).
 
