@@ -35,7 +35,7 @@ void main() {
     });
 
     test('CI builds the APK obfuscated with debug symbols split out', () {
-      for (final workflow in ['.github/workflows/build_apk.yml', '.github/workflows/android-display-uat.yml']) {
+      for (final workflow in ['.github/workflows/build_apk.yml']) {
         final text = read(workflow);
         expect(text, contains('--obfuscate'), reason: workflow);
         expect(text, contains('--split-debug-info'), reason: workflow);

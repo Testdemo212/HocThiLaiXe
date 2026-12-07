@@ -1,4 +1,4 @@
-# HocThiLaiXe.app — Tài liệu tuân thủ pháp lý (Legal Compliance)
+# thibanglx — Tài liệu tuân thủ pháp lý (Legal Compliance)
 
 Cập nhật 2026-12-05. Đây là tài liệu kỹ thuật ghi lại căn cứ mà app đang dùng, **không phải ý kiến pháp lý**.
 Cần luật sư tư vấn trước khi phát hành thương mại.
@@ -43,11 +43,12 @@ Phạm vi: hạng B, C1, C, D1, D2, D. Hạng B: 30 câu/20 phút/đạt 27 (TT 
 - App ghi rõ không phải ứng dụng chính thức của Cục CSGT / Bộ Công an.
 
 ## 4b. Nội dung và liên kết của bên thứ ba (tab Tiện ích)
-- **Tin tức:** app đọc RSS công khai của VnExpress, Tuổi Trẻ và Báo Chính phủ, chỉ hiển thị tiêu đề, trích đoạn tối đa
-  khoảng 180 ký tự, tên báo và thời gian; bấm vào mở bài gốc trên trình duyệt. Không lưu hay chép toàn văn. VnExpress ghi
-  rõ nguồn cấp tin miễn phí cho cá nhân và tổ chức phi lợi nhuận, yêu cầu nêu đầy đủ nguồn, và có quyền yêu cầu ngừng
-  bất cứ lúc nào. Nếu phát hành thương mại, cần xin phép hoặc bỏ nguồn đó. Danh sách nguồn nằm ở `newsSources`
-  (`lib/features/utilities/logic/news_feed.dart`).
+- **Tin tức (cập nhật 08/12/2026):** app đọc RSS công khai của VietNamNet, Báo Xây dựng, Thanh Niên, Tuổi Trẻ và Báo
+  Chính phủ (VnExpress đã bỏ vì RSS trả 404). Hiển thị tên báo, thời gian, tiêu đề, trích đoạn và **ảnh đại diện mà báo tự
+  đưa vào RSS**, luôn kèm dòng "Đọc bài gốc trên <tên miền>"; bấm vào mở bài gốc. Không lưu hay chép toàn văn.
+  **Chưa kiểm tra điều khoản sử dụng RSS của từng báo** cho mục đích thương mại (hiển thị ảnh trong app có quảng cáo hoặc
+  thu phí). Trước khi phát hành thương mại cần đọc điều khoản hoặc xin phép từng báo, nếu không thì bỏ ảnh hoặc bỏ nguồn.
+  Danh sách nguồn nằm ở `newsSources` (`lib/features/utilities/logic/news_feed.dart`).
 - **Liên kết tra cứu:** chỉ mở trang của cơ quan hoặc bên thứ ba, app không thu thập hay truyền biển số, số hồ sơ, số
   giấy phép lái xe. Danh sách nằm ở `lookupLinks`; xem giới hạn xác minh trong [`UTILITIES_TAB.md`](UTILITIES_TAB.md).
 - **Góp ý:** app không tự gửi gì. Nội dung được chuyển cho ứng dụng thư (hoặc trang góp ý công khai) để người dùng tự
