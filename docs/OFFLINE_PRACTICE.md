@@ -1,9 +1,9 @@
-# HocThiLaiXe.app — Ôn luyện offline — quyết định và phạm vi (2026-12-02)
+# thibanglx — Ôn luyện offline — quyết định và phạm vi (2026-12-02)
 
 ## Quyết định của chủ dự án (2026-12-02)
 - **Chấm điểm tại máy cho Ôn luyện cá nhân**, như các app ôn thi hiện hành: bộ 600 câu **và đáp án** được đóng gói
   trong app (`assets/questions/bank.json`) để chạy không cần mạng.
-  Điều này thay thế ghi chú trong `PROJECT_HANDOFF_2026-11-30.md` ("không chấm bằng đáp án lưu ở client") **chỉ cho
+  Điều này thay thế ghi chú trong `archive/PROJECT_HANDOFF_2026-11-30.md` ("không chấm bằng đáp án lưu ở client") **chỉ cho
   phần Ôn luyện cá nhân**. Lớp Thi Đua (nhiều người) vẫn phải chấm phía server.
 - Cấu trúc đề **tự chuyển theo ngày** (xem `PracticeExamConfig.forLicenseOn`):
   - đến hết 28/02/2027: B 30 câu/20 phút/đạt 27; C1 35/22/32; C 40/24/36; D1, D2, D 45/26/41;
@@ -21,11 +21,11 @@
 ## Chức năng (tab Ôn luyện)
 Thanh tiến độ Đúng / Sai / Đang làm / Chưa làm và 8 chế độ:
 Đề ngẫu nhiên · Thi theo bộ đề (20 bộ cố định mỗi hạng) · Câu bạn hay sai · Ôn theo chương · Câu điểm liệt ·
-Top 50 cần chú ý · Các biển báo · Câu đã lưu. Có phòng thi đếm giờ, nộp bài, chấm Đạt/Không đạt, ôn lại câu sai,
+Câu dễ nhầm · Các biển báo · Câu đã lưu (giữ 48 giờ). Có phòng thi đếm giờ, nộp bài, chấm Đạt/Không đạt, ôn lại câu sai,
 lịch sử điểm thi, tiếp tục phiên đang làm dở.
 
 Định nghĩa thống kê (tính theo lần làm gần nhất của từng câu): Đúng, Sai; "Đang làm" = số câu còn lại trong phiên
-ôn đã lưu; "Chưa làm" = còn lại. "Câu bạn hay sai" = đang sai, nhiều lần sai xếp trước. "Top 50" = 50 câu sai nhiều
+ôn đã lưu; "Chưa làm" = còn lại. "Câu bạn hay sai" = đang sai, nhiều lần sai xếp trước. "Câu dễ nhầm" = 50 câu sai nhiều
 nhất từ trước đến nay.
 
 ## Lưu trữ trên máy

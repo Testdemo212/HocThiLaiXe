@@ -1,6 +1,6 @@
 # thibanglx — Bản iOS (iPhone)
 
-Cập nhật: 2026-12-07. Nhánh: `feature/ios-build`.
+Cập nhật: 2026-12-08. Đã gộp vào `main` (PR #52, #53).
 
 ## Đã có trong mã nguồn
 

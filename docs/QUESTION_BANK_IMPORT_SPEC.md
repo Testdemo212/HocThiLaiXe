@@ -1,4 +1,4 @@
-# HocThiLaiXe.app — Question Bank Import Specification
+# thibanglx — Question Bank Import Specification
 
 ## Purpose
 

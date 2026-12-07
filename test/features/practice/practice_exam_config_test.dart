@@ -1,7 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hocthilaixe_app/features/learn/models/driving_question.dart';
 import 'package:hocthilaixe_app/features/practice/models/practice_exam_config.dart';
-import 'package:hocthilaixe_app/features/practice/models/question.dart';
 
 void main() {
   group('PracticeExamConfig', () {
@@ -27,98 +25,6 @@ void main() {
 
     test('does not accept unsupported license codes', () {
       expect(PracticeExamConfig.forLicense('A'), isNull);
-    });
-  });
-
-  group('Question.fromMap', () {
-    test('parses a JSON object of options without an answer key', () {
-      final question = Question.fromMap({
-        'id': 'q-1',
-        'question_number': 1,
-        'chapter_number': 1,
-        'prompt': 'Nội dung câu hỏi',
-        'options': {'A': 'Phương án A', 'B': 'Phương án B'},
-        'is_critical': false,
-      });
-
-      expect(question.number, 1);
-      expect(question.chapterNumber, 1);
-      expect(question.options.keys, containsAll(['A', 'B']));
-      expect(question.isCritical, isFalse);
-    });
-
-    test('ignores empty trailing option slots from the provisional import', () {
-      final question = Question.fromMap({
-        'id': 'q-empty-slots',
-        'question_number': 352,
-        'chapter_number': 5,
-        'prompt': 'Câu có ba phương án',
-        'options': {'A': 'Biển 1', 'B': 'Biển 2', 'C': 'Cả hai biển.', 'D': ''},
-      });
-
-      expect(question.options, {'A': 'Biển 1', 'B': 'Biển 2', 'C': 'Cả hai biển.'});
-    });
-
-    test('preserves the order of source options stored as an array', () {
-      final question = Question.fromMap({
-        'id': 'q-array',
-        'question_number': 2,
-        'chapter_number': 1,
-        'prompt': 'Nội dung câu hỏi',
-        'options': ['Phương án A', 'Phương án B', 'Phương án C'],
-      });
-
-      expect(question.options['A'], 'Phương án A');
-      expect(question.options['B'], 'Phương án B');
-      expect(question.options['C'], 'Phương án C');
-    });
-
-    test('rejects malformed question records', () {
-      expect(
-        () => Question.fromMap({
-          'id': 'q-1',
-          'question_number': '1',
-          'chapter_number': 1,
-          'prompt': 'Nội dung',
-          'options': {'A': 'A', 'B': 'B'},
-        }),
-        throwsFormatException,
-      );
-    });
-  });
-
-  group('DrivingQuestion.fromMap', () {
-    test('preserves the correct option index for lesson review', () {
-      final question = DrivingQuestion.fromMap({
-        'id': 'lesson-1',
-        'question_number': 181,
-        'chapter_number': 2,
-        'prompt': 'Nội dung câu hỏi gốc',
-        'options': ['Phương án A', 'Phương án B', 'Phương án C'],
-        'correct_option': 1,
-        'is_critical': true,
-        'explanation': 'Giải thích gốc',
-      });
-
-      expect(question.questionNumber, 181);
-      expect(question.options[1], 'Phương án B');
-      expect(question.correctOption, 1);
-      expect(question.isCritical, isTrue);
-      expect(question.hasValidAnswer, isTrue);
-    });
-
-    test('rejects an invalid correct option index', () {
-      final question = DrivingQuestion.fromMap({
-        'id': 'lesson-invalid',
-        'question_number': 10,
-        'chapter_number': 1,
-        'prompt': 'Câu kiểm tra',
-        'options': ['A', 'B'],
-        'correct_option': 2,
-        'is_critical': false,
-      });
-
-      expect(question.hasValidAnswer, isFalse);
     });
   });
 }

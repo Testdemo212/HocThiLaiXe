@@ -1,6 +1,6 @@
 # Báo cáo đối chiếu ngân hàng 600 câu (2025_v1) — 2026-12-01
 
-Nguồn: `bo-600-cau-hoi-danh-cho-s.pdf` (186 trang). Công cụ: `tools/extract_questions_from_pdf.py`
+Nguồn: `docs/source/bo-600-cau-hoi-2025.pdf` (186 trang). Công cụ: `tools/extract_questions_from_pdf.py`
 (kết quả: `tools/output/questions_extracted.json`). Không có nội dung nào bị viết lại; đáp án chỉ lấy từ
 phương án **được gạch chân** trong PDF (theo lời nói đầu của chính tài liệu).
 
@@ -26,6 +26,6 @@ phương án **được gạch chân** trong PDF (theo lời nói đầu của c
 ## Cách xử lý
 - Ứng dụng: hình minh họa đóng gói sẵn trong `assets/questions/` (đối chiếu theo số câu, `index.json`), phần tiêu đề
   chương dính vào phương án được ẩn khi hiển thị, ô phương án rỗng bị bỏ qua.
-- Dữ liệu: `supabase/fix_question_data.sql` (**chưa chạy**) điền `correct_option` (chữ cái A–D), sửa câu 301/302/352
+- (Lịch sử, đã bỏ ngày 08/12/2026 vì app không còn dùng Supabase; dữ liệu đúng nằm trong `assets/questions/bank.json`.) Dữ liệu: `supabase/fix_question_data.sql` (**chưa chạy**) điền `correct_option` (chữ cái A–D), sửa câu 301/302/352
   và dọn tiêu đề chương. Chạy sau khi chủ dự án xem lại.
 - Chưa làm: danh sách câu điểm liệt.

@@ -1,4 +1,4 @@
-# HocThiLaiXe.app (Version 1) — Tab 4 "Tiện ích"
+# thibanglx — Tab 4 "Tiện ích"
 
 Cập nhật: 2026-12-02. Mã nguồn: `lib/features/utilities/`. Khảo sát nền: [`EXTERNAL_RESEARCH.md`](EXTERNAL_RESEARCH.md).
 
@@ -19,22 +19,24 @@ Mở tab không gọi mạng; chỉ khi người dùng mở mục Tin tức thì
 | Thông tin | Câu hỏi thường gặp & Trách nhiệm | Chuyển từ tab Cá nhân sang đây để không trùng lặp |
 
 ## 2. Tin tức
-- **Nguồn** (`newsSources`): VnExpress (`thoi-su.rss`, `oto-xe-may.rss`), Tuổi Trẻ (`xe.rss`, `phap-luat.rss`), Báo Chính phủ
-  (`baochinhphu.vn/rss`). Cả năm địa chỉ trả về HTTP 200 và RSS 2.0 khi kiểm tra ngày 2026-12-02.
+- **Nguồn** (`newsSources`, cập nhật 06/12/2026): VietNamNet (`oto-xe-may.rss`), Báo Xây dựng (`giao-thong.rss`), Thanh Niên
+  (`xe.rss`), Tuổi Trẻ (`xe.rss`, `phap-luat.rss`), Báo Chính phủ (`baochinhphu.vn/rss`). VnExpress đã bỏ (404).
+  Nguồn được đọc một lần, dùng chung cho cả 2 chủ đề và màn "Xem thêm" trong 10 phút; nút tải lại đọc mới.
 - **Cách lọc:** các nguồn là chuyên mục chung, không có chuyên mục riêng về sát hạch. App tải song song, gộp, bỏ trùng theo
   liên kết, lọc theo từ khóa (`matchesTopic`), sắp xếp mới nhất trước, tối đa 30 bài. Một nguồn lỗi không làm mất các nguồn
   khác; chỉ khi tất cả lỗi mới báo "Không tải được tin" kèm nút Thử lại.
 - **Hạn chế đã biết:** vì lọc theo từ khóa, mục "Tin sát hạch & đào tạo lái xe" có thể trống trong những ngày không có bài
   nào nhắc tới các từ khóa; app hiển thị thông báo rõ ràng thay vì danh sách rỗng. Mẫu kiểm tra ngày 2026-12-02 chỉ có
   0-4 dòng chứa từ khóa trong mỗi nguồn. Muốn nhiều tin hơn cần thêm nguồn hoặc nguồn chuyên mục riêng.
-- **Hiển thị:** tiêu đề, trích đoạn tối đa khoảng 180 ký tự, tên báo, thời gian tương đối. Bấm mở bài gốc trên trình duyệt.
+- **Hiển thị:** tên báo, thời gian tương đối, ảnh của bài (lấy từ `enclosure`, `media:content` hoặc thẻ `img` đầu tiên trong RSS,
+  chỉ https), tiêu đề tối đa 3 dòng, trích đoạn 2 dòng, "Đọc bài gốc trên <tên miền>". Bấm mở bài gốc ngay trong app.
   Không chép toàn văn, không lưu bài. Điều khoản nguồn: xem `LEGAL_COMPLIANCE.md` mục 4b.
 - **Ngày giờ:** hai kiểu trong nguồn được hỗ trợ: RFC 822 (`Wed, 02 Dec 2026 14:41:00 +0700`) và `12/2/2026 2:41:00 PM`
   (Báo Chính phủ, hiểu là giờ Việt Nam). Kiểu lạ thì bài không có giờ và xếp cuối.
 
 ## 3. Góp ý và hỗ trợ
-- App **không tự gửi** gì. Nội dung được dựng thành liên kết `mailto:` (tiêu đề `[HocThiLaiXe.app] <loại>`, thân thư kèm dòng
-  "Ứng dụng: HocThiLaiXe.app (Version 1)") và giao cho ứng dụng thư. Không kèm dữ liệu cá nhân hay kết quả học.
+- App **không tự gửi** gì. Nội dung được dựng thành liên kết `mailto:` (tiêu đề `[thibanglx] <loại>`, thân thư kèm dòng
+  "Ứng dụng: thibanglx") và giao cho ứng dụng thư. Không kèm dữ liệu cá nhân hay kết quả học.
 - Hộp thư mặc định là email liên hệ đã công bố trong README (`pyincc@bothelper.vn`). Đổi khi build:
   `--dart-define=SUPPORT_EMAIL=<địa chỉ>`. Truyền giá trị rỗng thì app chuyển sang trang góp ý công khai của repo
   (`https://github.com/Testdemo212/HocThiLaiXe/issues/new?...`, cần tài khoản GitHub).
@@ -43,12 +45,10 @@ Mở tab không gọi mạng; chỉ khi người dùng mở mục Tin tức thì
   `LEGAL_COMPLIANCE.md` mục 4 (không tự ý sửa 600 câu chuẩn; đối chiếu với bản PDF chính thức trước).
 
 ## 4. Điều chưa xác minh được (đọc trước khi phát hành)
-- **Không có trang tra cứu "điểm thi" chính thức đã được xác minh.** Nguồn tìm được chỉ nói người dân có thể tra cứu tiến độ
-  hồ sơ trực tuyến và đề xuất đăng ký sát hạch qua cổng dịch vụ công; không có đường dẫn cụ thể tới trang xem điểm lý
-  thuyết. Vì vậy mục này mở trang chủ Cổng Dịch vụ công quốc gia và ghi rõ điểm buổi thi do trung tâm sát hạch hoặc cơ sở đào
-  tạo công bố. **Chủ dự án cần cung cấp hoặc xác nhận đường dẫn chính thức**, rồi sửa trong `lookupLinks`.
-- Hai website `csgt.vn` và `dichvucong.gov.vn` không truy cập được từ môi trường build của tôi, nên **chưa kiểm tra bằng
-  mắt** nội dung và đường dẫn trang con. Hiện chỉ dùng trang chủ để tránh liên kết gãy. Cần thử trên điện thoại thật.
+- Mục "Hồ sơ & kết quả sát hạch" (dichvucong.gov.vn) **đã bỏ** ngày 05/12/2026 vì không xác minh được trang tra cứu
+  kết quả sát hạch chính thức. Thêm lại khi có đường dẫn chính thức.
+- `csgt.vn` không truy cập được từ môi trường build, nên mục phạt nguội mở trang chủ và ghi rõ vào mục "Tra cứu phương
+  tiện vi phạm". Cần thử trên điện thoại thật.
 - Liên kết Thông tư 108/2026/TT-BCA lấy từ kết quả tìm kiếm của thuvienphapluat.vn; chưa mở thử.
 - Các từ khóa lọc tin và danh sách nguồn là lựa chọn của tôi, chưa có người dùng kiểm chứng.
 

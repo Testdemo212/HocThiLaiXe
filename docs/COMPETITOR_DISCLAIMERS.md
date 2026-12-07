@@ -17,13 +17,13 @@ nên không biết bên trong app có FAQ hay miễn trừ nào khác. Trang Goo
 | Điểm lệch cần chú ý | Tiêu đề "2026", nội dung "từ 01/06/2025" | Tiêu đề "2026", mô tả "tháng 7/2025" | Dẫn cơ quan khác với hai app kia |
 
 ## Rút ra
-1. **Không app nào dẫn số công văn hay thông tư.** Chỉ nêu tên cơ quan. HocThiLaiXe.app dẫn đúng số văn bản (Công văn 2262/CSGT-P5,
+1. **Không app nào dẫn số công văn hay thông tư.** Chỉ nêu tên cơ quan. thibanglx dẫn đúng số văn bản (Công văn 2262/CSGT-P5,
    Thông tư 108/2026/TT-BCA, Luật 36/2024/QH15) kèm liên kết đến bản gốc và ngày rà soát, nên rõ ràng hơn.
 2. Chỉ app của Works Nicely viết câu miễn trừ "không đại diện cơ quan nhà nước" ngay trên trang cửa hàng. Nên đưa câu
-   tương tự lên mô tả Google Play của HocThiLaiXe.app khi phát hành (hiện chưa có trang Play).
+   tương tự lên mô tả Google Play của thibanglx khi phát hành (hiện chưa có trang Play).
 3. Trang cửa hàng của cả ba không có FAQ. FAQ trong app là lợi thế; nên trả lời những thắc mắc người dùng hay hỏi trong
    đánh giá: dữ liệu lưu ở đâu, chấm điểm theo quy tắc nào, bộ câu hỏi bản nào.
-4. Khai báo dữ liệu phải khớp thực tế (một app tự mâu thuẫn). Trước khi phát hành, điền Data safety của HocThiLaiXe.app theo
+4. Khai báo dữ liệu phải khớp thực tế (một app tự mâu thuẫn). Trước khi phát hành, điền Data safety của thibanglx theo
    đúng những gì app làm: học và thi thử chạy trên máy; mạng chỉ dùng cho Tin tức và liên kết ngoài; đăng nhập chỉ cho phòng
    thi bạn bè (chưa mở). Cần có trang chính sách riêng tư (việc chủ dự án còn nợ, xem LEGAL_COMPLIANCE).
 5. Ghi rõ ngày hiệu lực của dữ liệu, tránh kiểu tiêu đề "2026" nhưng nội dung "2025".
