@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/glass_theme.dart';
 import '../../../core/widgets/common.dart';
 import '../data/study_store.dart';
+import '../models/practice_exam_config.dart';
 import 'exam_room_screen.dart';
 import '../../../core/layout.dart';
 
@@ -111,7 +112,7 @@ class ExamHistoryScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '${r.label} · Hạng ${r.license}',
+                                  PracticeExamConfig.licenseCodes.contains(r.license) ? '${r.label} · Hạng ${r.license}' : r.label,
                                   style: const TextStyle(fontWeight: FontWeight.w700),
                                 ),
                                 Text(

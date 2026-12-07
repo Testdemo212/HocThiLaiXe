@@ -123,6 +123,8 @@ void main() {
       expect(store.roomLocked, isTrue);
       store.addExam(rec('Đề ngẫu nhiên', 20)); // failed practice does not unlock
       expect(store.roomLocked, isTrue);
+      store.addExam(rec(signExamLabel, 25)); // the short sign test does not unlock
+      expect(store.roomLocked, isTrue);
       store.addExam(rec('Đề ngẫu nhiên', 33));
       expect(store.roomLocked, isFalse);
     });

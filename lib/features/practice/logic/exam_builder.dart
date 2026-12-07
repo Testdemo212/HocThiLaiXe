@@ -83,6 +83,38 @@ class ExamBuilder {
     return picked;
   }
 
+  /// "Đề thi biển báo": an app practice test on chapter V (Báo hiệu đường bộ)
+  /// only. It is NOT an official exam structure, so its size, time and pass
+  /// mark are the app's own ([signExamConfig]). Questions taken the fewest
+  /// times come first, the most recent last, random inside a round, so the
+  /// whole chapter is covered before a question comes back.
+  static List<BankQuestion> signExam(
+    OfflineBank bank, {
+    Random? random,
+    int? Function(int number)? lastSeen,
+    int Function(int number)? timesTaken,
+  }) {
+    final rng = random ?? Random();
+    final pool = [...bank.inChapter(5)]..shuffle(rng);
+    final count = min(signExamConfig.questionCount, pool.length);
+    pool.sort((a, b) {
+      final t = (timesTaken?.call(a.number) ?? 0).compareTo(timesTaken?.call(b.number) ?? 0);
+      if (t != 0) return t;
+      return (lastSeen?.call(a.number) ?? -1).compareTo(lastSeen?.call(b.number) ?? -1);
+    });
+    return pool.take(count).toList()..shuffle(rng);
+  }
+
+  /// Size, time and pass mark of [signExam]: 25 questions, 20 minutes, pass
+  /// from 22 (about 90%, close to the share asked in the official exams). An
+  /// app choice, not a legal figure.
+  static const signExamConfig = PracticeExamConfig(
+    licenseCode: 'Biển báo',
+    questionCount: 25,
+    durationMinutes: 20,
+    passScore: 22,
+  );
+
   /// A fixed, repeatable set. The same [setNumber] and licence always give the
   /// same questions in the same order. Within one group the sets walk through
   /// a fixed permutation of the group, so different sets never share a
@@ -188,7 +220,10 @@ class ExamBuilder {
     }
     final critical = _take(usage.order([...criticals]..shuffle(random)), 1, variant, 0, 2);
     final others = usage.order(
-      [for (final q in bank.questions) if (!bank.isCritical(q.number)) q]..shuffle(random),
+      [
+        for (final q in bank.questions)
+          if (!bank.isCritical(q.number)) q
+      ]..shuffle(random),
     );
     final rest = _take(others, config.questionCount - 1, variant, 1, 2);
     return [...critical, ...rest]..shuffle(random);
@@ -259,7 +294,6 @@ class ExamBuilder {
     }
     return result..shuffle(Random(stableHash('${config.licenseCode}|set$setNumber')));
   }
-
 
   /// Grades [answers] (question number -> chosen option index) on the device.
   static LocalGrade grade(

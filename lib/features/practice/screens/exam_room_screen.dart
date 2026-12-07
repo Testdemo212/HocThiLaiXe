@@ -358,7 +358,7 @@ class _ExamRoomScreenState extends State<ExamRoomScreen> {
                 const SizedBox(height: 4),
                 Text(
                   'Thời gian làm bài ${_clock(Duration(seconds: _usedSeconds))} · '
-                  'Hạng ${widget.config.licenseCode}',
+                  '${PracticeExamConfig.licenseCodes.contains(widget.config.licenseCode) ? 'Hạng ' : ''}${widget.config.licenseCode}',
                   style: const TextStyle(color: GlassColors.neutral, fontSize: 13),
                 ),
                 if (!passed && reasons.isNotEmpty) ...[

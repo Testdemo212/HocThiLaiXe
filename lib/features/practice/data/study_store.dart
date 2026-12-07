@@ -8,6 +8,9 @@ import '../models/practice_exam_config.dart';
 /// Label of exams taken in an online friend room (history and lock rule).
 const friendRoomLabel = 'Phòng thi bạn bè';
 
+/// Label of the app's own traffic-sign practice test (not an official exam).
+const signExamLabel = 'Đề thi biển báo';
+
 /// Per-question practice statistics kept on the device.
 @immutable
 class QuestionStat {
@@ -558,8 +561,11 @@ class StudyStore extends ChangeNotifier {
   }
 
   void addExam(ExamRecord record) {
-    // Passing any practice exam reopens friend rooms after a score under 50%.
-    if (record.passed && record.label != friendRoomLabel) _roomLocked = false;
+    // Passing a full practice exam reopens friend rooms after a score under
+    // 50%. A room exam or the short traffic-sign test does not count.
+    if (record.passed && record.label != friendRoomLabel && record.label != signExamLabel) {
+      _roomLocked = false;
+    }
     _history.insert(0, record);
     if (_history.length > maxHistory) {
       _history.removeRange(maxHistory, _history.length);
@@ -606,27 +612,12 @@ class StudyStore extends ChangeNotifier {
     _save();
   }
 
-  /// Questions whose latest attempt was wrong ("Câu đang sai"), most-missed
-  /// first. A question leaves this list as soon as it is answered right.
+  /// "Câu sai": questions whose latest attempt was wrong, the ones missed most
+  /// often first. A question leaves the list as soon as it is answered right.
   List<int> wrongNow() {
     final list = [
       for (final e in _stats.entries)
         if (e.value.lastCorrect == false) e.key,
-    ];
-    list.sort((a, b) {
-      final byWrong = _stats[b]!.wrong.compareTo(_stats[a]!.wrong);
-      return byWrong != 0 ? byWrong : a.compareTo(b);
-    });
-    return list;
-  }
-
-  /// Questions answered wrong at least [minWrong] times over time, even if the
-  /// latest attempt was right: the ones the learner keeps mixing up. Most
-  /// missed first.
-  List<int> oftenMissed({int minWrong = 2}) {
-    final list = [
-      for (final e in _stats.entries)
-        if (e.value.wrong >= minWrong) e.key,
     ];
     list.sort((a, b) {
       final byWrong = _stats[b]!.wrong.compareTo(_stats[a]!.wrong);
