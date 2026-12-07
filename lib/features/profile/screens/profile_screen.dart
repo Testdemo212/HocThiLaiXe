@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/glass_theme.dart';
@@ -9,7 +10,10 @@ import '../../practice/data/study_store.dart';
 import '../../practice/logic/exam_builder.dart';
 import '../../practice/screens/exam_history_screen.dart';
 import '../../practice/screens/exam_launcher.dart';
+import '../../study_rooms/data/room_service.dart';
 import '../../study_rooms/logic/room_logic.dart';
+import '../../study_rooms/screens/room_lobby_screen.dart';
+import 'lesson_screen.dart';
 
 /// Tab 3, "Cá nhân": solo competition exam under room scoring rules, saved
 /// lessons and history, help, and the optional account. Signing in is never
@@ -89,7 +93,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (!mounted) return;
     setState(() => _isDeleting = false);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(outcome.ok ? (outcome.note ?? 'Đã xóa tài khoản.') : (outcome.message ?? 'Chưa xóa được.'))),
+      SnackBar(
+          content: Text(outcome.ok ? (outcome.note ?? 'Đã xóa tài khoản.') : (outcome.message ?? 'Chưa xóa được.'))),
     );
   }
 
@@ -123,13 +128,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = AuthService.instance.currentUser;
+    // Rebuilds on sign-in and sign-out, so the header never says "Khách"
+    // while an account is signed in.
+    return StreamBuilder<User?>(
+      stream: AuthService.instance.userChanges,
+      initialData: AuthService.instance.currentUser,
+      builder: (context, _) => _buildFor(context, AuthService.instance.currentUser),
+    );
+  }
+
+  Widget _buildFor(BuildContext context, User? user) {
     return SafeArea(
       bottom: false,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
-          _Header(email: user?.email),
+          _AccountHeader(user: user, opening: _isOpeningLogin, onLogin: _openLogin),
           const SizedBox(height: 16),
           FutureBuilder<(OfflineBank, StudyStore)>(
             future: _data,
@@ -149,49 +163,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      _FriendsRoomCard(
+                        bank: bank,
+                        store: store,
+                        signedIn: user != null,
+                        now: _today,
+                        onLogin: _openLogin,
+                      ),
+                      const SizedBox(height: 12),
                       if (rules != null) ...[
                         _SoloCard(rules: rules, onStart: () => _startSolo(bank, store, rules)),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 20),
                       ],
-                      const _FriendsRoomCard(),
-                      const SizedBox(height: 20),
-                      _SavedSection(bank: bank, store: store),
+                      _LessonsSection(bank: bank, store: store),
                     ],
                   );
                 },
               );
             },
           ),
-          const SizedBox(height: 20),
-          const SectionTitle('Tài khoản', icon: Icons.account_circle_rounded),
-          const SizedBox(height: 10),
-          GlassCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  user == null
-                      ? 'Học, thi thử và thi đua một mình không cần tài khoản. '
-                          'Chỉ cần đăng nhập khi vào phòng thi online cùng bạn bè.'
-                      : 'Đã đăng nhập: ${user.email ?? 'tài khoản học viên'}',
-                  style: const TextStyle(color: GlassColors.neutral, height: 1.45),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: user == null
-                      ? OutlinedButton.icon(
-                          onPressed: _isOpeningLogin ? null : _openLogin,
-                          icon: const Icon(Icons.login),
-                          label: const Text('Đăng nhập'),
-                        )
-                      : OutlinedButton.icon(
-                          onPressed: _isSigningOut ? null : _signOut,
-                          icon: const Icon(Icons.logout),
-                          label: const Text('Đăng xuất'),
-                        ),
-                ),
-                if (user != null) ...[
+          if (user != null) ...[
+            const SizedBox(height: 20),
+            const SectionTitle('Tài khoản', icon: Icons.account_circle_rounded),
+            const SizedBox(height: 10),
+            GlassCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Đã đăng nhập: ${user.email ?? 'tài khoản học viên'}',
+                    style: const TextStyle(color: GlassColors.neutral, height: 1.45),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _isSigningOut ? null : _signOut,
+                      icon: const Icon(Icons.logout),
+                      label: const Text('Đăng xuất'),
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   SizedBox(
                     width: double.infinity,
@@ -203,9 +214,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                 ],
-              ],
+              ),
             ),
-          ),
+          ],
           // Last on the page, under the account, so it is found on purpose.
           FutureBuilder<(OfflineBank, StudyStore)>(
             future: _data,
@@ -244,7 +255,7 @@ class _LocalDataCard extends StatelessWidget {
       builder: (context) => AlertDialog(
         title: const Text('Xóa dữ liệu trên máy?'),
         content: const Text(
-          'Tiến độ ôn luyện, câu đã lưu, câu hay sai, lịch sử thi và bài đang làm dở trên máy này '
+          'Tiến độ ôn luyện, câu đã lưu, bài học của bạn, lịch sử thi và bài đang làm dở trên máy này '
           'sẽ bị xóa và không lấy lại được. Nếu đang đăng nhập, bản sao lưu trên tài khoản cũng bị xóa theo '
           '(nếu đang mất mạng, bản sao lưu bị xóa ở lần có mạng kế tiếp). '
           'Bộ 600 câu hỏi và hạng đang ôn vẫn giữ nguyên.',
@@ -307,34 +318,90 @@ class _LocalDataCard extends StatelessWidget {
   }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.email});
-  final String? email;
+/// Top of the tab: who is signed in. A guest sees one clear sign-in button
+/// with what it is for; learning never needs it.
+class _AccountHeader extends StatelessWidget {
+  const _AccountHeader({required this.user, required this.opening, required this.onLogin});
+  final User? user;
+  final bool opening;
+  final VoidCallback onLogin;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final u = user;
+    final name = u?.displayName?.trim();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const CircleAvatar(
-          radius: 24,
-          backgroundColor: Colors.blueGrey,
-          child: Icon(Icons.person, color: Colors.white),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Cá nhân', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
-              Text(
-                email ?? 'Khách · dữ liệu lưu ngay trên máy',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: GlassColors.neutral, fontSize: 13),
+        Row(
+          children: [
+            CircleAvatar(
+              radius: 24,
+              backgroundColor: u == null ? Colors.blueGrey : GlassColors.primary.withValues(alpha: 0.35),
+              child: Icon(u == null ? Icons.person : Icons.verified_user_rounded, color: Colors.white),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Cá nhân', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
+                  Text(
+                    u == null
+                        ? 'Khách · dữ liệu lưu ngay trên máy'
+                        : (name != null && name.isNotEmpty ? '$name · ${u.email ?? ''}' : (u.email ?? 'Đã đăng nhập')),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: GlassColors.neutral, fontSize: 13),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
+        if (u == null) ...[
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: GlassColors.primary.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: GlassColors.primary.withValues(alpha: 0.4)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Đăng nhập để sao lưu tiến độ, bài học của bạn và thi phòng online cùng bạn bè. '
+                  'Học và thi thử không cần tài khoản.',
+                  style: TextStyle(height: 1.4, fontSize: 13),
+                ),
+                const SizedBox(height: 10),
+                FilledButton.icon(
+                  key: const ValueKey('header-login'),
+                  onPressed: opening ? null : onLogin,
+                  icon: const Icon(Icons.login),
+                  label: const Text('Đăng nhập'),
+                ),
+              ],
+            ),
+          ),
+        ] else
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Row(
+              children: [
+                Icon(Icons.cloud_done_rounded, size: 16, color: GlassColors.success),
+                SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Tiến độ và bài học được sao lưu vào tài khoản.',
+                    style: TextStyle(color: GlassColors.success, fontSize: 12.5),
+                  ),
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }
@@ -398,11 +465,104 @@ class _SoloCard extends StatelessWidget {
   }
 }
 
-class _FriendsRoomCard extends StatelessWidget {
-  const _FriendsRoomCard();
+/// Online friend room: create one (5 a day) or enter a friend's code.
+class _FriendsRoomCard extends StatefulWidget {
+  const _FriendsRoomCard({
+    required this.bank,
+    required this.store,
+    required this.signedIn,
+    required this.now,
+    required this.onLogin,
+  });
+  final OfflineBank bank;
+  final StudyStore store;
+  final bool signedIn;
+  final DateTime now;
+  final Future<void> Function() onLogin;
+
+  @override
+  State<_FriendsRoomCard> createState() => _FriendsRoomCardState();
+}
+
+class _FriendsRoomCardState extends State<_FriendsRoomCard> {
+  bool _busy = false;
+
+  void _say(String text) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
+
+  Future<RoomService?> _ready() async {
+    if (!widget.signedIn) {
+      await widget.onLogin();
+      if (AuthService.instance.currentUser == null) return null;
+    }
+    final service = RoomService.instance;
+    if (service == null) _say('Phòng online chưa sẵn sàng trên bản này.');
+    return service;
+  }
+
+  Future<void> _openLobby(RoomService service, String code) async {
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RoomLobbyScreen(code: code, bank: widget.bank, store: widget.store, backend: service),
+      ),
+    );
+  }
+
+  Future<void> _create() async {
+    final service = await _ready();
+    if (service == null || !mounted) return;
+    final config = RoomRules.forLicenseOn(widget.store.license, widget.now)?.config;
+    if (config == null) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Tạo phòng thi?'),
+        content: Text(
+          'Phòng hạng ${config.licenseCode}: ${config.questionCount} câu, ${config.durationMinutes} phút, '
+          'đạt từ ${config.passScore} câu. Bạn bè cần đang ôn đúng hạng ${config.licenseCode} mới vào được. '
+          'Mỗi tài khoản tạo tối đa $maxRoomsPerDay phòng mỗi ngày.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Hủy')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Tạo phòng')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    setState(() => _busy = true);
+    final outcome = await service.create(widget.store, widget.bank, widget.now);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (!outcome.ok) return _say(outcome.message!);
+    await _openLobby(service, outcome.code!);
+  }
+
+  Future<void> _join() async {
+    final service = await _ready();
+    if (service == null || !mounted) return;
+    final code = await showTextPrompt(
+      context,
+      title: 'Nhập mã phòng',
+      hint: 'Mã 6 ký tự bạn bè gửi',
+      maxLength: roomCodeLength,
+      action: 'Vào phòng',
+      upperCase: true,
+      fieldKey: const ValueKey('room-code'),
+    );
+    if (code == null || code.trim().isEmpty || !mounted) return;
+    setState(() => _busy = true);
+    final outcome = await service.join(code, widget.store);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (!outcome.ok) return _say(outcome.message!);
+    await _openLobby(service, outcome.code!);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final locked = widget.store.roomLocked;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -411,133 +571,151 @@ class _FriendsRoomCard extends StatelessWidget {
         border: Border.all(color: GlassColors.primary.withValues(alpha: 0.35)),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
               const Icon(Icons.groups_rounded, color: GlassColors.primary),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Phòng thi bạn bè (online)',
-                  style: TextStyle(fontWeight: FontWeight.w800),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: GlassColors.warning.withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Text(
-                  'Sắp ra mắt',
-                  style: TextStyle(
-                    color: GlassColors.warning,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  'Phòng thi bạn bè (online) · Hạng ${widget.store.license}',
+                  style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
           const Text(
-            'Cùng một đề, xếp hạng theo điểm rồi thời gian, từ 2 đến 10 người, 5 lượt mỗi ngày. '
-            'Chỉ vào được phòng cùng hạng bạn đang ôn. Cần đăng nhập.',
+            'Cùng một đề, xếp hạng theo điểm rồi thời gian, từ 2 đến 10 người. Mỗi người tạo tối đa '
+            '5 phòng mỗi ngày. Chỉ vào được phòng cùng hạng bạn đang ôn.',
             style: TextStyle(color: GlassColors.neutral, fontSize: 12.5, height: 1.4),
           ),
+          const SizedBox(height: 6),
+          Text(
+            'Đúng dưới 50% ở phòng bạn bè: phòng tạm khóa với bạn cho tới khi bạn đạt một bài thi thử.',
+            style: const TextStyle(color: GlassColors.warning, fontSize: 12.5, height: 1.4),
+          ),
+          if (locked) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: GlassColors.danger.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.lock_rounded, color: GlassColors.danger, size: 18),
+                  SizedBox(width: 8),
+                  Expanded(child: Text(roomLockedMessage, style: TextStyle(fontSize: 12.5, height: 1.4))),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
-          const Row(
+          Row(
             children: [
               Expanded(
-                child: OutlinedButton(onPressed: null, child: Text('Tạo phòng')),
+                child: FilledButton.icon(
+                  key: const ValueKey('room-create'),
+                  onPressed: _busy || locked ? null : _create,
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('Tạo phòng'),
+                ),
               ),
-              SizedBox(width: 10),
+              const SizedBox(width: 10),
               Expanded(
-                child: OutlinedButton(onPressed: null, child: Text('Nhập mã')),
+                child: OutlinedButton.icon(
+                  key: const ValueKey('room-join'),
+                  onPressed: _busy || locked ? null : _join,
+                  icon: const Icon(Icons.keyboard_rounded),
+                  label: const Text('Nhập mã'),
+                ),
               ),
             ],
           ),
+          if (!widget.signedIn) ...[
+            const SizedBox(height: 6),
+            const Text(
+              'Cần đăng nhập để vào phòng online.',
+              style: TextStyle(color: GlassColors.neutral, fontSize: 12),
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
-class _SavedSection extends StatelessWidget {
-  const _SavedSection({required this.bank, required this.store});
+/// "Bài học của tôi": lessons the learner names, annotates and keeps until
+/// they delete them, plus the exam history.
+class _LessonsSection extends StatelessWidget {
+  const _LessonsSection({required this.bank, required this.store});
   final OfflineBank bank;
   final StudyStore store;
 
+  Future<void> _create(BuildContext context) async {
+    final lesson = await showCreateLessonDialog(context, store: store);
+    if (lesson == null || !context.mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => LessonScreen(lessonId: lesson.id, bank: bank, store: store)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final summary = store.summary(bank.questions.length);
-    final session = store.session;
-    final saved = store.bookmarks();
-    final wrong = store.wrongNow();
+    final lessons = store.lessons;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionTitle('Bài đã lưu', icon: Icons.bookmarks_rounded, color: Color(0xFFA855F7)),
+        Row(
+          children: [
+            const Expanded(
+              child: SectionTitle('Bài học của tôi', icon: Icons.menu_book_rounded, color: Color(0xFFA855F7)),
+            ),
+            TextButton.icon(
+              key: const ValueKey('lesson-create'),
+              onPressed: () => _create(context),
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Tạo bài'),
+            ),
+          ],
+        ),
         const SizedBox(height: 4),
-        Text(
-          'Đã làm ${summary.answered}/${summary.total} câu · đúng ${summary.correct} · sai ${summary.wrong}',
-          style: const TextStyle(color: GlassColors.neutral, fontSize: 13),
+        const Text(
+          'Tự đặt tên, viết ghi chú và gom câu cần nhớ. Bài học giữ tới khi bạn xóa và được sao lưu khi đăng nhập. '
+          'Thêm câu khi đang học bằng nút có dấu cộng trên đầu trang.',
+          style: TextStyle(color: GlassColors.neutral, fontSize: 12.5, height: 1.4),
         ),
         const SizedBox(height: 10),
         GlassCard(
           padding: EdgeInsets.zero,
           child: Column(
             children: [
-              if (session != null && !session.finished) ...[
+              if (lessons.isEmpty)
                 GlassTile(
-                  icon: Icons.play_circle_outline_rounded,
-                  color: GlassColors.primary,
-                  title: 'Tiếp tục: ${session.title}',
-                  trailing: 'còn ${session.remaining}',
-                  onTap: () => openStudySession(
-                    context,
-                    bank: bank,
-                    store: store,
-                    title: session.title,
-                    numbers: session.numbers,
-                    startIndex: session.index,
-                    answers: session.answers,
+                  icon: Icons.add_circle_outline_rounded,
+                  color: const Color(0xFFA855F7),
+                  title: 'Tạo bài học đầu tiên',
+                  subtitle: 'Ví dụ: "Biển cấm hay nhầm", "Ôn trước ngày thi"',
+                  onTap: () => _create(context),
+                ),
+              for (final l in lessons) ...[
+                GlassTile(
+                  icon: Icons.menu_book_rounded,
+                  color: const Color(0xFFA855F7),
+                  title: l.title,
+                  subtitle: l.note.isEmpty ? null : l.note.split('\n').first,
+                  trailing: '${l.numbers.length} câu',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => LessonScreen(lessonId: l.id, bank: bank, store: store)),
                   ),
                 ),
                 const Divider(height: 1),
               ],
-              GlassTile(
-                icon: Icons.bookmark_rounded,
-                color: const Color(0xFFA855F7),
-                title: 'Câu đã lưu',
-                subtitle: 'Câu lưu khi học được giữ 48 giờ',
-                trailing: '${saved.length} câu',
-                onTap: () => openStudySession(
-                  context,
-                  bank: bank,
-                  store: store,
-                  title: 'Câu đã lưu',
-                  numbers: saved,
-                  emptyMessage: 'Chưa có câu nào được lưu. Bấm biểu tượng đánh dấu khi học: câu được giữ 48 giờ để ôn lại.',
-                ),
-              ),
-              const Divider(height: 1),
-              GlassTile(
-                icon: Icons.person_search_rounded,
-                color: const Color(0xFF84CC16),
-                title: 'Câu bạn hay sai',
-                trailing: '${wrong.length} câu',
-                onTap: () => openStudySession(
-                  context,
-                  bank: bank,
-                  store: store,
-                  title: 'Câu bạn hay sai',
-                  numbers: wrong,
-                  emptyMessage: 'Bạn chưa có câu nào đang sai. Hãy làm thêm vài câu nhé.',
-                ),
-              ),
-              const Divider(height: 1),
+              if (lessons.isEmpty) const Divider(height: 1),
               GlassTile(
                 icon: Icons.history_rounded,
                 color: const Color(0xFFF59E0B),
@@ -586,7 +764,8 @@ class _SoloResultDialog extends StatelessWidget {
                   : [
                       'KHÔNG ĐẠT',
                       if (record.failedCritical) 'Câu điểm liệt bị sai hoặc bỏ trống.',
-                      if (record.correct < record.passScore) 'Đúng ${record.correct} câu, cần từ ${record.passScore} câu.',
+                      if (record.correct < record.passScore)
+                        'Đúng ${record.correct} câu, cần từ ${record.passScore} câu.',
                     ].join('\n'),
               style: TextStyle(
                 fontWeight: FontWeight.w700,
@@ -597,7 +776,7 @@ class _SoloResultDialog extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 'Bạn đúng dưới 50% số câu (dưới ${rules.halfThreshold} câu). Nên ôn lại mục '
-                '"Câu bạn hay sai" rồi thi tiếp.',
+                '"Câu đang sai" ở tab Ôn luyện rồi thi tiếp.',
                 style: const TextStyle(color: GlassColors.warning, height: 1.4),
               ),
             ],

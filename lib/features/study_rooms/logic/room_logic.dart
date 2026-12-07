@@ -13,9 +13,11 @@ const roomExamLabel = 'Thi đua một mình';
 /// structure until 28/02/2027, Thông tư 108/2026/TT-BCA from 01/03/2027).
 ///
 /// Playing alone uses exactly these rules, so a learner can rehearse before
-/// joining friends online. Daily limit and the lock after a score under 50%
-/// belong to online rooms and are enforced on the server (see
-/// docs/ONLINE_EXAM_DESIGN.md), not on the device.
+/// joining friends online. The daily limit of 5 rooms belongs to online rooms
+/// and is enforced by the server rules (firestore.rules). The lock after a
+/// score under 50% is kept on the phone (StudyStore.roomLocked): the free plan
+/// has no server code to grade exams, and friend rooms are for practice, not
+/// for an official ranking.
 @immutable
 class RoomRules {
   const RoomRules({required this.config});
@@ -41,14 +43,14 @@ class RoomRules {
 /// repeat the same exam. Everybody in a room studies the same licence as the
 /// leader: "học C thi D" is not allowed, so a member of another licence cannot
 /// join (see [canJoin]). The server stays the authority for online rooms
-/// (docs/ONLINE_EXAM_DESIGN.md); this is the shared, testable rule it and the
+/// (firestore.rules); this is the shared, testable rule it and the
 /// app both follow.
 @immutable
 class RoomSession {
   const RoomSession({required this.roomId, required this.leaderLicense, this.round = 1})
       : assert(round >= 1 && round <= maxRounds);
 
-  /// Rounds a room can play per day (docs/ONLINE_EXAM_DESIGN.md).
+  /// Rounds a room can play (one exam per round).
   static const maxRounds = 5;
 
   /// A room needs at least two people to start (the leader and one more), and
@@ -113,4 +115,40 @@ class RoomSession {
     }
     return exam;
   }
+}
+
+/// One member's submitted result in an online room.
+@immutable
+class RoomResult {
+  const RoomResult({
+    required this.uid,
+    required this.correct,
+    required this.failedCritical,
+    required this.seconds,
+  });
+
+  final String uid;
+  final int correct;
+  final bool failedCritical;
+  final int seconds;
+
+  bool passed(int passScore) => correct >= passScore && !failedCritical;
+}
+
+/// Ranking of a room: more correct answers first, then the faster one.
+/// Equal score and time share a place. Returns (place, result) pairs.
+List<(int, RoomResult)> rankResults(Iterable<RoomResult> results) {
+  final sorted = [...results]..sort((a, b) {
+      final byScore = b.correct.compareTo(a.correct);
+      if (byScore != 0) return byScore;
+      final byTime = a.seconds.compareTo(b.seconds);
+      return byTime != 0 ? byTime : a.uid.compareTo(b.uid);
+    });
+  final ranked = <(int, RoomResult)>[];
+  for (var i = 0; i < sorted.length; i++) {
+    final r = sorted[i];
+    final sameAsPrevious = i > 0 && sorted[i - 1].correct == r.correct && sorted[i - 1].seconds == r.seconds;
+    ranked.add((sameAsPrevious ? ranked[i - 1].$1 : i + 1, r));
+  }
+  return ranked;
 }

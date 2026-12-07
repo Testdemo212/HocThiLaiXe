@@ -5,6 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/practice_exam_config.dart';
 
+/// Label of exams taken in an online friend room (history and lock rule).
+const friendRoomLabel = 'Phòng thi bạn bè';
+
 /// Per-question practice statistics kept on the device.
 @immutable
 class QuestionStat {
@@ -234,6 +237,67 @@ class ProgressSummary {
   double get percentDone => total == 0 ? 0 : answered / total;
 }
 
+/// A lesson the learner named and filled themselves ("Bài học của tôi"):
+/// a title, a free note and a list of questions. Unlike "Câu đã lưu" (kept
+/// 48 hours) it stays until the learner deletes it.
+@immutable
+class Lesson {
+  const Lesson({
+    required this.id,
+    required this.title,
+    this.note = '',
+    this.numbers = const [],
+    required this.updatedAt,
+  });
+
+  static const maxTitle = 60;
+  static const maxNote = 2000;
+
+  final String id;
+  final String title;
+  final String note;
+  final List<int> numbers;
+
+  /// Milliseconds since epoch of the last change; merges keep the newer copy.
+  final int updatedAt;
+
+  Lesson copyWith({String? title, String? note, List<int>? numbers, required int updatedAt}) => Lesson(
+        id: id,
+        title: title ?? this.title,
+        note: note ?? this.note,
+        numbers: numbers ?? this.numbers,
+        updatedAt: updatedAt,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        't': title,
+        if (note.isNotEmpty) 'note': note,
+        'q': numbers,
+        'u': updatedAt,
+      };
+
+  static Lesson? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final id = raw['id'];
+    final title = raw['t'];
+    if (id is! String || id.isEmpty || title is! String) return null;
+    final note = raw['note'];
+    return Lesson(
+      id: id,
+      title: _clip(title, maxTitle),
+      note: note is String ? _clip(note, maxNote) : '',
+      numbers: [
+        for (final n in (raw['q'] is List ? raw['q'] as List : const []))
+          if (n is num) n.toInt(),
+      ],
+      updatedAt: (raw['u'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  static String _clip(String text, int max) => text.length <= max ? text : text.substring(0, max);
+}
+
 /// Everything the learner has done, persisted locally with shared_preferences.
 /// Nothing here leaves the device.
 class StudyStore extends ChangeNotifier {
@@ -249,6 +313,8 @@ class StudyStore extends ChangeNotifier {
   final Map<int, QuestionStat> _stats = {};
   final List<ExamRecord> _history = [];
   SavedSession? _session;
+  final List<Lesson> _lessons = [];
+  bool _roomLocked = false;
   /// Default licence for a new learner.
   static const defaultLicense = 'C1';
   String _license = defaultLicense;
@@ -284,6 +350,11 @@ class StudyStore extends ChangeNotifier {
       for (final h in (data['history'] as List? ?? const [])) {
         _history.add(ExamRecord.fromJson(Map<String, dynamic>.from(h as Map)));
       }
+      for (final raw in (data['lessons'] as List? ?? const [])) {
+        final lesson = Lesson.fromJson(raw);
+        if (lesson != null) _lessons.add(lesson);
+      }
+      _roomLocked = data['roomLocked'] == true;
       final wipe = data['wipeCloudOf'];
       _cloudWipeUid = wipe is String ? wipe : null;
       final s = data['session'];
@@ -295,6 +366,7 @@ class StudyStore extends ChangeNotifier {
       _stats.clear();
       _history.clear();
       _session = null;
+      _lessons.clear();
     }
   }
 
@@ -304,6 +376,8 @@ class StudyStore extends ChangeNotifier {
       'stats': {for (final e in _stats.entries) '${e.key}': e.value.toJson()},
       'history': [for (final h in _history) h.toJson()],
       if (_session != null) 'session': _session!.toJson(),
+      if (_lessons.isNotEmpty) 'lessons': [for (final l in _lessons) l.toJson()],
+      if (_roomLocked) 'roomLocked': true,
       if (_cloudWipeUid != null) 'wipeCloudOf': _cloudWipeUid,
     };
     await _prefs.setString(_key, jsonEncode(data));
@@ -314,11 +388,13 @@ class StudyStore extends ChangeNotifier {
     _save();
   }
 
-  /// What is backed up to the learner's account: the licence and the
-  /// per-question statistics (not the exam history or an unfinished session).
+  /// What is backed up to the learner's account: the licence, the
+  /// per-question statistics and the learner's own lessons (not the exam
+  /// history or an unfinished session).
   Map<String, dynamic> cloudSnapshot() => {
         'license': _license,
         'stats': {for (final e in _stats.entries) '${e.key}': e.value.toJson()},
+        'lessons': [for (final l in _lessons) l.toJson()],
       };
 
   /// Merges a backup made on another device into this one. Counts take the
@@ -355,6 +431,16 @@ class StudyStore extends ChangeNotifier {
         taken: mine.timesTaken > theirs.timesTaken ? mine.timesTaken : theirs.timesTaken,
         savedUntil: _mergeKeep(mine, theirs),
       );
+    }
+    for (final raw in (data['lessons'] is List ? data['lessons'] as List : const [])) {
+      final theirs = Lesson.fromJson(raw);
+      if (theirs == null) continue;
+      final i = _lessons.indexWhere((l) => l.id == theirs.id);
+      if (i < 0) {
+        if (_lessons.length < maxLessons) _lessons.add(theirs);
+      } else if (theirs.updatedAt > _lessons[i].updatedAt) {
+        _lessons[i] = theirs;
+      }
     }
     final lic = data['license'];
     if (hadNothing && lic is String && PracticeExamConfig.licenseCodes.contains(lic)) {
@@ -472,6 +558,8 @@ class StudyStore extends ChangeNotifier {
   }
 
   void addExam(ExamRecord record) {
+    // Passing any practice exam reopens friend rooms after a score under 50%.
+    if (record.passed && record.label != friendRoomLabel) _roomLocked = false;
     _history.insert(0, record);
     if (_history.length > maxHistory) {
       _history.removeRange(maxHistory, _history.length);
@@ -499,6 +587,8 @@ class StudyStore extends ChangeNotifier {
     _stats.clear();
     _history.clear();
     _session = null;
+    _lessons.clear();
+    _roomLocked = false;
     if (wipeCloudOf != null) _cloudWipeUid = wipeCloudOf;
     _changed();
   }
@@ -516,7 +606,8 @@ class StudyStore extends ChangeNotifier {
     _save();
   }
 
-  /// Question numbers whose latest attempt was wrong, most-missed first.
+  /// Questions whose latest attempt was wrong ("Câu đang sai"), most-missed
+  /// first. A question leaves this list as soon as it is answered right.
   List<int> wrongNow() {
     final list = [
       for (final e in _stats.entries)
@@ -529,17 +620,19 @@ class StudyStore extends ChangeNotifier {
     return list;
   }
 
-  /// The [limit] questions missed most often over time (even if later right).
-  List<int> mostMissed({int limit = 50}) {
+  /// Questions answered wrong at least [minWrong] times over time, even if the
+  /// latest attempt was right: the ones the learner keeps mixing up. Most
+  /// missed first.
+  List<int> oftenMissed({int minWrong = 2}) {
     final list = [
       for (final e in _stats.entries)
-        if (e.value.wrong > 0) e.key,
+        if (e.value.wrong >= minWrong) e.key,
     ];
     list.sort((a, b) {
       final byWrong = _stats[b]!.wrong.compareTo(_stats[a]!.wrong);
       return byWrong != 0 ? byWrong : a.compareTo(b);
     });
-    return list.take(limit).toList();
+    return list;
   }
 
   List<int> bookmarks() {
@@ -548,6 +641,103 @@ class StudyStore extends ChangeNotifier {
         if (e.value.savedAt(_nowMs)) e.key,
     ]..sort();
     return list;
+  }
+
+  // ---- Bài học của tôi ----
+
+  static const maxLessons = 50;
+
+  /// The learner's lessons, most recently changed first.
+  List<Lesson> get lessons => [..._lessons]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+
+  Lesson? lessonById(String id) {
+    for (final l in _lessons) {
+      if (l.id == id) return l;
+    }
+    return null;
+  }
+
+  static String _cleanTitle(String title) {
+    final t = title.trim();
+    if (t.isEmpty) return 'Bài học không tên';
+    return t.length <= Lesson.maxTitle ? t : t.substring(0, Lesson.maxTitle);
+  }
+
+  static List<int> _unique(Iterable<int> numbers) {
+    final seen = <int>{};
+    return [for (final n in numbers) if (seen.add(n)) n];
+  }
+
+  /// Creates a lesson, or returns null when [maxLessons] is reached.
+  Lesson? createLesson(String title, {String note = '', Iterable<int> numbers = const []}) {
+    if (_lessons.length >= maxLessons) return null;
+    final now = _nowMs;
+    var id = 'l$now';
+    while (lessonById(id) != null) {
+      id = '${id}x';
+    }
+    final lesson = Lesson(
+      id: id,
+      title: _cleanTitle(title),
+      note: note.length <= Lesson.maxNote ? note : note.substring(0, Lesson.maxNote),
+      numbers: _unique(numbers),
+      updatedAt: now,
+    );
+    _lessons.add(lesson);
+    _changed();
+    return lesson;
+  }
+
+  void updateLesson(String id, {String? title, String? note}) {
+    final i = _lessons.indexWhere((l) => l.id == id);
+    if (i < 0) return;
+    _lessons[i] = _lessons[i].copyWith(
+      title: title == null ? null : _cleanTitle(title),
+      note: note == null ? null : (note.length <= Lesson.maxNote ? note : note.substring(0, Lesson.maxNote)),
+      updatedAt: _nowMs,
+    );
+    _changed();
+  }
+
+  /// Adds questions to a lesson; returns how many were new to it.
+  int addToLesson(String id, Iterable<int> numbers) {
+    final i = _lessons.indexWhere((l) => l.id == id);
+    if (i < 0) return 0;
+    final before = _lessons[i].numbers;
+    final merged = _unique([...before, ...numbers]);
+    final added = merged.length - before.length;
+    if (added == 0) return 0;
+    _lessons[i] = _lessons[i].copyWith(numbers: merged, updatedAt: _nowMs);
+    _changed();
+    return added;
+  }
+
+  void removeFromLesson(String id, int number) {
+    final i = _lessons.indexWhere((l) => l.id == id);
+    if (i < 0) return;
+    _lessons[i] = _lessons[i].copyWith(
+      numbers: [for (final n in _lessons[i].numbers) if (n != number) n],
+      updatedAt: _nowMs,
+    );
+    _changed();
+  }
+
+  void deleteLesson(String id) {
+    final before = _lessons.length;
+    _lessons.removeWhere((l) => l.id == id);
+    if (_lessons.length != before) _changed();
+  }
+
+  // ---- Phòng thi bạn bè: khóa sau khi đúng dưới 50% ----
+
+  /// True after a friend-room exam scored under half: the learner cannot open
+  /// or join a friend room until they pass a practice exam on this phone.
+  bool get roomLocked => _roomLocked;
+
+  void lockRooms() {
+    if (_roomLocked) return;
+    _roomLocked = true;
+    _changed();
   }
 
   ProgressSummary summary(int totalQuestions) {

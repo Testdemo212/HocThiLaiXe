@@ -15,8 +15,8 @@ gồm cả câu sa hình và tình huống (chương VI).
 | Tab | Nội dung | Trạng thái |
 |---|---|---|
 | **Trang chủ** | Logo, nút đổi hạng (bảng 6 hạng), tiến độ, thi thử ngay, câu điểm liệt, học nhanh, tiếp tục bài đang học. | Hoạt động, offline |
-| **Ôn luyện** | Chấm tại máy. 8 chế độ: Đề ngẫu nhiên · Thi theo bộ đề (20 bộ) · Câu bạn hay sai · Ôn theo chương · Câu điểm liệt · Câu dễ nhầm · Các biển báo · Câu đã lưu (giữ 48 giờ). Phòng thi đếm giờ, hết giờ tự nộp, ôn lại câu sai và câu bỏ qua, lịch sử điểm. | Hoạt động, offline |
-| **Cá nhân** | Thi đua một mình, câu đã lưu, câu hay sai, lịch sử điểm, đăng nhập (email hoặc Google), sao lưu tiến độ lên tài khoản, xóa tài khoản, xóa dữ liệu trên máy. Phòng thi bạn bè online. | Hoạt động; phòng online sắp ra mắt |
+| **Ôn luyện** | Chấm tại máy. 8 chế độ: Đề ngẫu nhiên · Thi theo bộ đề (20 bộ) · Câu đang sai · Ôn theo chương · Câu điểm liệt · Câu hay sai (sai từ 2 lần) · Các biển báo · Câu đã lưu (giữ 48 giờ). Phòng thi đếm giờ, hết giờ tự nộp, ôn lại câu sai và câu bỏ qua, lịch sử điểm. | Hoạt động, offline |
+| **Cá nhân** | Đăng nhập ở đầu trang (email hoặc Google), phòng thi bạn bè online (mã 6 ký tự, 2–10 người, 5 phòng/ngày, bảng xếp hạng), thi đua một mình, Bài học của tôi (tự đặt tên, ghi chú, gom câu), lịch sử điểm, sao lưu tiến độ và bài học, xóa tài khoản, xóa dữ liệu trên máy. | Hoạt động (cần xuất bản lại `firestore.rules`) |
 | **Tiện ích** | Tin trực tiếp có ảnh từ 6 báo (giao thông; sát hạch và đào tạo lái xe), hỏi đáp nhanh, tra cứu phạt nguội (csgt.vn), VNeTraffic, Thông tư 108/2026, góp ý và email hỗ trợ. Trang web mở ngay trong app. | Hoạt động, cần mạng cho tin |
 
 Đề ngẫu nhiên bốc đúng cơ cấu nhóm của CV 2262, đúng 1 câu điểm liệt, không lặp câu cho tới khi hết câu của nhóm,

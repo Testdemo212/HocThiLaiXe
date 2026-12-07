@@ -492,18 +492,25 @@ void main() {
       final s = store.summary(10);
       expect([s.correct, s.wrong, s.unseen], [2, 1, 7]);
       expect(store.wrongNow(), [3]);
-      expect(store.mostMissed(), [2, 3]);
+      // Missed once each: nothing is "hay sai" yet.
+      expect(store.oftenMissed(), isEmpty);
+      store.record(2, correct: false);
+      expect(store.oftenMissed(), [2]); // twice wrong, even though not wrong now
+      expect(store.wrongNow(), [2, 3]);
     });
 
-    test('most missed is capped and ordered by misses', () async {
+    test('often missed needs two misses and is ordered by misses', () async {
       final store = await freshStore();
-      for (var n = 1; n <= 60; n++) {
+      for (var n = 1; n <= 5; n++) {
+        store.record(n, correct: false);
         store.record(n, correct: false);
       }
-      store.record(42, correct: false);
-      final top = store.mostMissed();
-      expect(top.length, 50);
-      expect(top.first, 42);
+      store.record(4, correct: false);
+      store.record(9, correct: false);
+      final often = store.oftenMissed();
+      expect(often.first, 4);
+      expect(often, containsAll([1, 2, 3, 5]));
+      expect(often, isNot(contains(9)));
     });
 
     test('reset clears progress but keeps the licence', () async {
@@ -544,10 +551,10 @@ void main() {
       for (final label in [
         'Đề ngẫu nhiên',
         'Thi theo bộ đề',
-        'Câu bạn hay sai',
+        'Câu đang sai',
         'Ôn theo chương',
         'Câu điểm liệt',
-        'Câu dễ nhầm',
+        'Câu hay sai',
         'Các biển báo',
         'Câu đã lưu',
       ]) {

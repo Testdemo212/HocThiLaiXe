@@ -20,13 +20,17 @@
 
 ## Chức năng (tab Ôn luyện)
 Thanh tiến độ Đúng / Sai / Đang làm / Chưa làm và 8 chế độ:
-Đề ngẫu nhiên · Thi theo bộ đề (20 bộ cố định mỗi hạng) · Câu bạn hay sai · Ôn theo chương · Câu điểm liệt ·
-Câu dễ nhầm · Các biển báo · Câu đã lưu (giữ 48 giờ). Có phòng thi đếm giờ, nộp bài, chấm Đạt/Không đạt, ôn lại câu sai,
+Đề ngẫu nhiên · Thi theo bộ đề (20 bộ cố định mỗi hạng) · Câu đang sai · Ôn theo chương · Câu điểm liệt ·
+Câu hay sai · Các biển báo · Câu đã lưu (giữ 48 giờ). Có phòng thi đếm giờ, nộp bài, chấm Đạt/Không đạt, ôn lại câu sai,
 lịch sử điểm thi, tiếp tục phiên đang làm dở.
 
 Định nghĩa thống kê (tính theo lần làm gần nhất của từng câu): Đúng, Sai; "Đang làm" = số câu còn lại trong phiên
-ôn đã lưu; "Chưa làm" = còn lại. "Câu bạn hay sai" = đang sai, nhiều lần sai xếp trước. "Câu dễ nhầm" = 50 câu sai nhiều
-nhất từ trước đến nay.
+ôn đã lưu; "Chưa làm" = còn lại. "Câu đang sai" = lần làm gần nhất sai (làm đúng là tự rời danh sách). "Câu hay sai" = đã sai
+từ 2 lần trở lên, kể cả khi lần gần nhất đã đúng (câu hay nhầm, cần ôn lại). Hai mục trước đây ("Câu bạn hay sai",
+"Câu dễ nhầm") gần như trùng nhau nên đã đổi định nghĩa như trên.
+
+Tab Cá nhân có "Bài học của tôi": học viên tự đặt tên, viết ghi chú, gom câu (nhập số câu, lấy từ Câu đã lưu /
+đang sai / hay sai, hoặc nút dấu cộng khi đang học). Bài học giữ tới khi xóa, sao lưu vào `userLessons/{uid}`.
 
 ## Lưu trữ trên máy
 `StudyStore` (shared_preferences, khóa `study_store_v1`): thống kê từng câu, câu đã lưu, lịch sử thi (tối đa 100),

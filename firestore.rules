@@ -44,6 +44,16 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
     }
 
+    // ---- The learner's own lessons ("Bài học của tôi"): one document per account. ----
+    match /userLessons/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['lessons', 'updatedAt'])
+        && request.resource.data.lessons is list
+        && request.resource.data.lessons.size() <= 50
+        && request.resource.data.updatedAt == request.time;
+    }
+
     // ---- Room quota: at most 5 rooms per user per day. ----
     match /roomQuota/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
@@ -71,14 +81,27 @@ service cloud.firestore {
       function changed() {
         return next().diff(room()).affectedKeys();
       }
+      // Display names: each person writes only their own, a short text.
+      function namesOk(before) {
+        return !('names' in next())
+          || (next().names is map
+              && next().names.diff(before).affectedKeys().hasOnly([request.auth.uid])
+              && (!(request.auth.uid in next().names)
+                  || (next().names[request.auth.uid] is string
+                      && next().names[request.auth.uid].size() <= 30)));
+      }
+      function oldNames() {
+        return 'names' in room() ? room().names : {};
+      }
 
       // Anyone signed in can open a room by its code (to join); nobody lists rooms.
       allow get: if signedIn();
       allow list: if false;
 
       allow create: if signedIn()
-        && next().keys().hasOnly(['leader', 'license', 'status', 'members', 'questions',
+        && next().keys().hasOnly(['leader', 'license', 'status', 'members', 'names', 'questions',
                                   'minutes', 'pass', 'createdAt', 'startedAt'])
+        && namesOk({})
         && next().leader == request.auth.uid
         && next().license in licenses()
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.license == next().license
@@ -94,7 +117,8 @@ service cloud.firestore {
 
       allow update: if signedIn() && (
         // Join: add yourself while waiting, same licence, at most 10 people.
-        (changed().hasOnly(['members'])
+        (changed().hasOnly(['members', 'names'])
+          && namesOk(oldNames())
           && room().status == 'waiting'
           && !(request.auth.uid in room().members)
           && next().members == room().members.concat([request.auth.uid])
@@ -102,7 +126,8 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.license == room().license)
         ||
         // Leave while waiting (the leader cannot leave, only delete).
-        (changed().hasOnly(['members'])
+        (changed().hasOnly(['members', 'names'])
+          && namesOk(oldNames())
           && room().status == 'waiting'
           && request.auth.uid != room().leader
           && request.auth.uid in room().members

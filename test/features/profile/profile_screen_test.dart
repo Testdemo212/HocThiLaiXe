@@ -28,44 +28,87 @@ Widget host(StudyStore store) => MaterialApp(
     );
 
 void main() {
-  testWidgets('one tab holds solo exam, friends room, saved lessons and account', (tester) async {
+  testWidgets('one tab holds sign-in, friends room, solo exam and the learner\'s lessons', (tester) async {
     final store = await freshStore();
     store.record(1, correct: false);
-    store.toggleBookmark(2);
     await tester.pumpWidget(host(store));
     await tester.pumpAndSettle();
 
     expect(find.text('Cá nhân'), findsOneWidget);
     expect(find.textContaining('Khách'), findsOneWidget);
+    // Sign-in sits at the top and says what it is for; learning never needs it.
+    expect(find.byKey(const ValueKey('header-login')), findsOneWidget);
+    expect(find.textContaining('Học và thi thử không cần tài khoản'), findsOneWidget);
+
+    // The friends room is open (no more "Sắp ra mắt").
+    expect(find.textContaining('Phòng thi bạn bè (online)'), findsOneWidget);
+    expect(find.text('Sắp ra mắt'), findsNothing);
+    expect(find.byKey(const ValueKey('room-create')), findsOneWidget);
+    expect(find.byKey(const ValueKey('room-join')), findsOneWidget);
 
     // Solo exam follows the structure of the day (C1 before 01/03/2027).
     expect(find.text('Thi đua một mình · Hạng C1'), findsOneWidget);
     expect(find.textContaining('35 câu · 22 phút · đạt từ 32'), findsOneWidget);
-    expect(find.textContaining('Dưới 18 câu (50%)'), findsOneWidget);
-    expect(find.text('Bắt đầu thi'), findsOneWidget);
 
-    // Friends room is announced but not available, and needs login.
-    expect(find.text('Phòng thi bạn bè (online)'), findsOneWidget);
-    expect(find.text('Sắp ra mắt'), findsOneWidget);
+    // Lessons replace the copies of "Câu đã lưu / hay sai" that live in Ôn luyện.
+    await tester.scrollUntilVisible(find.text('Lịch sử điểm thi'), 300);
+    expect(find.text('Bài học của tôi'), findsOneWidget);
+    expect(find.text('Tạo bài học đầu tiên'), findsOneWidget);
+    expect(find.text('Câu bạn hay sai'), findsNothing);
+  });
 
-    // Saved lessons with counts.
-    expect(find.text('Bài đã lưu'), findsOneWidget);
-    expect(find.text('Câu đã lưu'), findsOneWidget);
-    expect(find.text('1 câu'), findsNWidgets(2)); // 1 bookmark, 1 wrong
-    expect(find.text('Lịch sử điểm thi'), findsOneWidget);
+  testWidgets('a locked learner cannot open friend rooms', (tester) async {
+    final store = await freshStore();
+    store.lockRooms();
+    await tester.pumpWidget(host(store));
+    await tester.pumpAndSettle();
+    final create = tester.widget<ButtonStyleButton>(find.byKey(const ValueKey('room-create')));
+    expect(create.onPressed, isNull);
+    expect(find.textContaining('tạm khóa với bạn cho tới khi bạn ĐẠT'), findsOneWidget);
+  });
+
+  testWidgets('creates a named lesson with a note from the saved questions', (tester) async {
+    final store = await freshStore();
+    store.toggleBookmark(2);
+    store.toggleBookmark(5);
+    await tester.pumpWidget(host(store));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('lesson-create')), 300);
+    await tester.ensureVisible(find.byKey(const ValueKey('lesson-create')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('lesson-create')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('lesson-title')), 'Biển cấm hay nhầm');
+    await tester.enterText(find.byKey(const ValueKey('lesson-note')), 'Nhớ: biển tròn viền đỏ là cấm');
+    await tester.tap(find.text('Câu đã lưu (2)'));
+    await tester.tap(find.text('Tạo'));
+    await tester.pumpAndSettle();
+
+    // Opens the new lesson.
+    expect(find.text('Biển cấm hay nhầm'), findsWidgets);
+    expect(find.text('Nhớ: biển tròn viền đỏ là cấm'), findsOneWidget);
+    final lesson = store.lessons.single;
+    expect(lesson.numbers, [2, 5]);
+    expect(find.text('Câu thử 5'), findsOneWidget);
+
+    // Rename.
+    await tester.tap(find.byTooltip('Đổi tên bài học'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Biển cấm');
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(store.lessons.single.title, 'Biển cấm');
   });
 
   testWidgets('login is offered only as a quiet option, never as a wall', (tester) async {
     final store = await freshStore();
     await tester.pumpWidget(host(store));
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(ListView), const Offset(0, -3000));
-    await tester.pumpAndSettle();
-
-    expect(find.textContaining('Chỉ cần đăng nhập khi vào phòng thi online'), findsOneWidget);
     expect(find.text('Đăng nhập'), findsOneWidget);
     expect(find.text('ĐĂNG NHẬP'), findsNothing);
-    // The FAQ moved to the Tiện ích tab; it is not duplicated here.
+    // Account actions appear only when signed in.
+    expect(find.text('Đăng xuất'), findsNothing);
     expect(find.text('Câu hỏi thường gặp & Trách nhiệm'), findsNothing);
   });
 
@@ -88,6 +131,7 @@ void main() {
     final store = await freshStore();
     store.record(1, correct: false);
     store.toggleBookmark(2);
+    store.createLesson('Bài A', numbers: [1]);
     await tester.pumpWidget(host(store));
     await tester.pumpAndSettle();
 
@@ -112,6 +156,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.isBookmarked(2), isFalse);
     expect(store.lastSeenAt(1), isNull);
+    expect(store.lessons, isEmpty);
     expect(store.license, 'C1');
   });
 }
