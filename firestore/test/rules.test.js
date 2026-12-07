@@ -153,6 +153,19 @@ describe('rooms', () => {
     await assertSucceeds(updateDoc(doc(db('binh'), 'rooms', 'r1'), { members: ['ana', 'binh'] }));
     await assertFails(updateDoc(doc(db('chi'), 'rooms', 'r1'), { members: ['ana', 'binh', 'chi'] }));
   });
+  test('a member writes only their own display name', async () => {
+    await createRoomWithQuota('ana', 'r1', 'C1', { names: { ana: 'Ana' } });
+    await assertSucceeds(updateDoc(doc(db('binh'), 'rooms', 'r1'), {
+      members: ['ana', 'binh'], names: { ana: 'Ana', binh: 'Bình' },
+    }));
+    await setDoc(doc(db('chi'), 'users', 'chi'), { license: 'C1', stats: {}, updatedAt: serverTimestamp() });
+    await assertFails(updateDoc(doc(db('chi'), 'rooms', 'r1'), {
+      members: ['ana', 'binh', 'chi'], names: { ana: 'Kẻ giả', binh: 'Bình', chi: 'Chi' },
+    }));
+  });
+  test('a leader cannot set names of others when creating', async () => {
+    await assertFails(createRoomWithQuota('ana', 'r1', 'C1', { names: { ana: 'Ana', binh: 'X' } }));
+  });
   test('nobody adds someone else', async () => {
     await createRoomWithQuota('ana', 'r1');
     await assertFails(updateDoc(doc(db('ana'), 'rooms', 'r1'), { members: ['ana', 'binh'] }));
@@ -188,6 +201,15 @@ describe('rooms', () => {
 });
 
 describe('everything else', () => {
+  test('lessons: owner only, at most 50, server time', async () => {
+    const ok = { lessons: [{ id: 'l1', t: 'Biển cấm', q: [1, 2] }], updatedAt: serverTimestamp() };
+    await assertSucceeds(setDoc(doc(db('ana'), 'userLessons', 'ana'), ok));
+    await assertFails(getDoc(doc(db('binh'), 'userLessons', 'ana')));
+    await assertFails(setDoc(doc(db('ana'), 'userLessons', 'ana'), {
+      lessons: Array.from({ length: 51 }, (_, i) => ({ id: `l${i}` })), updatedAt: serverTimestamp(),
+    }));
+    await assertFails(setDoc(doc(db('ana'), 'userLessons', 'ana'), { lessons: [], updatedAt: new Date() }));
+  });
   test('is closed', async () => {
     await assertFails(setDoc(doc(db('ana'), 'questions', '1'), { p: 'x' }));
     await assertFails(getDoc(doc(db('ana'), 'app_configs', 'x')));

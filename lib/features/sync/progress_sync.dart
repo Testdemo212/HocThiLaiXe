@@ -13,23 +13,53 @@ abstract class RemoteProgress {
   Future<void> write(String uid, Map<String, dynamic> snapshot);
 }
 
-/// One document per account: `users/{uid}` (see firestore.rules).
+/// One document per account: `users/{uid}` holds the licence and the
+/// per-question statistics; `userLessons/{uid}` holds the learner's own
+/// lessons (see firestore.rules). The lessons live in their own document so a
+/// problem there can never stop the progress backup.
 class FirestoreRemoteProgress implements RemoteProgress {
   FirestoreRemoteProgress([FirebaseFirestore? db]) : _db = db ?? FirebaseFirestore.instance;
   final FirebaseFirestore _db;
+  String? _lastLessons;
 
   @override
   Future<Map<String, dynamic>?> read(String uid) async {
     final snap = await _db.collection('users').doc(uid).get();
-    return snap.data();
+    final data = snap.data();
+    List<dynamic>? lessons;
+    try {
+      final l = await _db.collection('userLessons').doc(uid).get();
+      final raw = l.data()?['lessons'];
+      if (raw is List) lessons = raw;
+    } catch (_) {
+      // Not published yet or offline: progress still restores.
+    }
+    if (data == null && lessons == null) return null;
+    return {...?data, if (lessons != null) 'lessons': lessons};
   }
 
   @override
-  Future<void> write(String uid, Map<String, dynamic> snapshot) => _db.collection('users').doc(uid).set({
-        ...snapshot,
+  Future<void> write(String uid, Map<String, dynamic> snapshot) async {
+    await _db.collection('users').doc(uid).set({
+      'license': snapshot['license'],
+      'stats': snapshot['stats'],
+      'updatedAt': FieldValue.serverTimestamp(),
+      'v': 1,
+    });
+    final lessons = snapshot['lessons'];
+    if (lessons is! List) return;
+    final encoded = jsonEncode(lessons);
+    if (encoded == _lastLessons) return;
+    try {
+      await _db.collection('userLessons').doc(uid).set({
+        'lessons': lessons,
         'updatedAt': FieldValue.serverTimestamp(),
-        'v': 1,
       });
+      _lastLessons = encoded;
+    } catch (_) {
+      // Retried with the next backup.
+    }
+  }
 }
 
 /// Keeps the learner's progress on this phone and backs it up to their

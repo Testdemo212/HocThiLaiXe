@@ -50,6 +50,10 @@ class AuthService {
 
   User? get currentUser => _auth?.currentUser;
 
+  /// Signed-in account changes (sign-in, sign-out, profile updates); empty
+  /// when Firebase did not start.
+  Stream<User?> get userChanges => _auth?.userChanges() ?? const Stream<User?>.empty();
+
   Future<AuthOutcome> signInWithEmail(String email, String password) async {
     final auth = _auth;
     if (auth == null) return const AuthOutcome.failure(_notConfigured);
@@ -113,7 +117,7 @@ class AuthService {
   }
 
   /// Deletes the account and everything stored for it on the server: the
-  /// study backup (`users/{uid}`), an old room quota, then the sign-in itself.
+  /// study backup (`users/{uid}`), the learner's lessons (`userLessons/{uid}`), an old room quota, then the sign-in itself.
   /// Data on this phone stays (the learner keeps practising as a guest; the
   /// "Xóa dữ liệu ôn luyện trên máy" button removes it).
   ///
@@ -127,6 +131,11 @@ class AuthService {
     try {
       final db = FirebaseFirestore.instance;
       await db.collection('users').doc(user.uid).delete().timeout(const Duration(seconds: 20));
+      try {
+        await db.collection('userLessons').doc(user.uid).delete().timeout(const Duration(seconds: 10));
+      } catch (_) {
+        // No lessons saved for this account.
+      }
       try {
         await db.collection('roomQuota').doc(user.uid).delete().timeout(const Duration(seconds: 10));
       } catch (_) {

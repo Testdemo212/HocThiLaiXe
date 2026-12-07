@@ -12,8 +12,7 @@ import '../widgets/question_panel.dart';
 import 'study_session_screen.dart';
 import '../../../core/layout.dart';
 
-const examDisclaimer =
-    'Kết quả thi thử không có giá trị thay thế kỳ sát hạch chính thức.';
+const examDisclaimer = 'Kết quả thi thử không có giá trị thay thế kỳ sát hạch chính thức.';
 
 /// Timed mock exam graded on the device. Answers stay hidden until the exam is
 /// submitted or the time runs out.
@@ -26,6 +25,8 @@ class ExamRoomScreen extends StatefulWidget {
     required this.questions,
     required this.label,
     this.setNumber,
+    this.deadline,
+    this.onSubmitted,
   });
 
   final OfflineBank bank;
@@ -34,6 +35,13 @@ class ExamRoomScreen extends StatefulWidget {
   final List<BankQuestion> questions;
   final String label;
   final int? setNumber;
+
+  /// End of the exam when it is shared by a room (started on the server);
+  /// by default the exam lasts the configured minutes from now.
+  final DateTime? deadline;
+
+  /// Called once with the saved record when the exam is submitted.
+  final void Function(ExamRecord record)? onSubmitted;
 
   @override
   State<ExamRoomScreen> createState() => _ExamRoomScreenState();
@@ -54,7 +62,9 @@ class _ExamRoomScreenState extends State<ExamRoomScreen> {
   void initState() {
     super.initState();
     _startedAt = DateTime.now();
-    _deadline = _startedAt.add(Duration(minutes: widget.config.durationMinutes));
+    final full = _startedAt.add(Duration(minutes: widget.config.durationMinutes));
+    final shared = widget.deadline;
+    _deadline = shared != null && shared.isBefore(full) ? shared : full;
     _remaining = _deadline.difference(_startedAt);
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
@@ -89,22 +99,22 @@ class _ExamRoomScreenState extends State<ExamRoomScreen> {
       for (final q in widget.questions)
         if (_answers.containsKey(q.number)) q.number: _answers[q.number] == q.answer,
     }, seen: widget.questions.map((q) => q.number));
-    widget.store.addExam(
-      ExamRecord(
-        at: DateTime.now(),
-        license: widget.config.licenseCode,
-        label: widget.label,
-        total: grade.total,
-        correct: grade.correct,
-        passScore: grade.passScore,
-        failedCritical: grade.failedCritical,
-        timedOut: timedOut,
-        seconds: used.inSeconds,
-        wrongNumbers: [...grade.wrong, ...grade.unanswered],
-        setNumber: widget.setNumber,
-        signature: ExamBuilder.signature([for (final q in widget.questions) q.number]),
-      ),
+    final record = ExamRecord(
+      at: DateTime.now(),
+      license: widget.config.licenseCode,
+      label: widget.label,
+      total: grade.total,
+      correct: grade.correct,
+      passScore: grade.passScore,
+      failedCritical: grade.failedCritical,
+      timedOut: timedOut,
+      seconds: used.inSeconds,
+      wrongNumbers: [...grade.wrong, ...grade.unanswered],
+      setNumber: widget.setNumber,
+      signature: ExamBuilder.signature([for (final q in widget.questions) q.number]),
     );
+    widget.store.addExam(record);
+    widget.onSubmitted?.call(record);
     setState(() {
       _grade = grade;
       _timedOut = timedOut;
@@ -305,8 +315,7 @@ class _ExamRoomScreenState extends State<ExamRoomScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  if (!isLast)
-                    TextButton(onPressed: _confirmSubmit, child: const Text('Nộp')),
+                  if (!isLast) TextButton(onPressed: _confirmSubmit, child: const Text('Nộp')),
                 ],
               ),
             ),
@@ -322,8 +331,7 @@ class _ExamRoomScreenState extends State<ExamRoomScreen> {
     final reasons = <String>[
       if (_timedOut) 'Hết thời gian làm bài.',
       if (grade.failedCritical) 'Sai hoặc bỏ trống câu điểm liệt.',
-      if (grade.correct < grade.passScore)
-        'Cần đúng tối thiểu ${grade.passScore} câu, bạn đúng ${grade.correct} câu.',
+      if (grade.correct < grade.passScore) 'Cần đúng tối thiểu ${grade.passScore} câu, bạn đúng ${grade.correct} câu.',
     ];
     final review = [...grade.wrong, ...grade.unanswered];
     return Scaffold(
@@ -422,9 +430,7 @@ class _NavCell extends StatelessWidget {
         height: 44,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: answered
-              ? GlassColors.primary.withValues(alpha: 0.9)
-              : Colors.white.withValues(alpha: 0.08),
+          color: answered ? GlassColors.primary.withValues(alpha: 0.9) : Colors.white.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: current ? GlassColors.warning : Colors.white24,

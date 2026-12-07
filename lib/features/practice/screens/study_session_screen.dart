@@ -4,6 +4,7 @@ import '../../../core/theme/glass_theme.dart';
 import '../../../data/offline_bank.dart';
 import '../data/study_store.dart';
 import '../widgets/question_panel.dart';
+import '../../profile/screens/lesson_screen.dart';
 
 /// Practice with instant feedback. Used by every study mode: chapters, wrong
 /// questions, signs, critical questions, bookmarks and so on.
@@ -159,6 +160,11 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
             ],
           ),
           actions: [
+            IconButton(
+              tooltip: 'Thêm vào bài học của tôi',
+              icon: const Icon(Icons.playlist_add_rounded),
+              onPressed: () => showAddToLessonSheet(context, store: widget.store, number: q.number),
+            ),
             AnimatedBuilder(
               animation: widget.store,
               builder: (context, _) {

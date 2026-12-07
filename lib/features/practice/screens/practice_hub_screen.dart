@@ -139,15 +139,15 @@ class _HubBody extends StatelessWidget {
             ),
           ),
           _Tile(
-            icon: Icons.person_search_outlined,
-            label: 'Câu bạn hay sai',
+            icon: Icons.error_outline_rounded,
+            label: 'Câu đang sai',
             hint: '${store.wrongNow().length} câu',
-            color: const Color(0xFF84CC16),
+            color: const Color(0xFFEF4444),
             onTap: () => _openSession(
               context,
-              'Câu bạn hay sai',
+              'Câu đang sai',
               store.wrongNow(),
-              emptyMessage: 'Bạn chưa có câu nào đang sai. Hãy làm thêm vài câu nhé.',
+              emptyMessage: 'Không có câu nào đang sai: lần làm gần nhất của mọi câu đều đúng.',
             ),
           ),
           _Tile(
@@ -192,15 +192,15 @@ class _HubBody extends StatelessWidget {
             },
           ),
           _Tile(
-            icon: Icons.bar_chart_rounded,
-            label: 'Câu dễ nhầm',
-            hint: 'Sai nhiều nhất',
-            color: const Color(0xFF64748B),
+            icon: Icons.repeat_rounded,
+            label: 'Câu hay sai',
+            hint: '${store.oftenMissed().length} câu',
+            color: const Color(0xFF84CC16),
             onTap: () => _openSession(
               context,
-              'Câu dễ nhầm',
-              store.mostMissed(),
-              emptyMessage: 'Chưa có dữ liệu. Làm vài câu rồi quay lại nhé.',
+              'Câu hay sai',
+              store.oftenMissed(),
+              emptyMessage: 'Chưa có câu nào sai từ 2 lần trở lên.',
             ),
           ),
           _Tile(

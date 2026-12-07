@@ -52,7 +52,7 @@ Thông tư 108/2026 không nêu số câu từng nhóm cho đề 50/60/70/80, n�
 - **Quy mô phòng:** cần ít nhất 2 người (tính cả trưởng phòng) mới bắt đầu được, tối đa 10 (`RoomSession.canStart`). Trưởng phòng là người mở phòng và đại diện hạng đang ôn; bạn bè học cùng hạng vào bằng mã phòng.
 - Đề được sinh từ `roomId`, hạng và số vòng, nên mọi máy trong phòng dựng ra **cùng một đề**.
 - Các vòng của một phòng (tối đa 5 vòng mỗi ngày) không lặp đề và ưu tiên câu chưa dùng ở vòng trước.
-- Với phòng online, máy chủ vẫn là nơi quyết định và chấm điểm (xem `ONLINE_EXAM_DESIGN.md`). Logic này là quy tắc chung, đã có test, để máy chủ và ứng dụng dùng cùng một cách ghép. Màn hình phòng bạn bè vẫn là "sắp ra mắt"; chưa có mã backend trong đợt này.
+- Phòng online (đã mở, 12/2026): trưởng phòng dựng đề bằng logic này rồi lưu danh sách câu vào `rooms/{mã}`; mọi người thi đúng danh sách đó. Firestore Rules kiểm tra số câu / phút / điểm đạt theo bảng pháp lý của ngày (`docs/FIRESTORE_RULES.md`). Điểm do app chấm rồi gửi lên (gói Spark không có máy chủ chấm).
 - Đề sinh từ seed dựa vào bộ sinh số ngẫu nhiên của Dart. Nếu máy chủ tự dựng đề bằng ngôn ngữ khác, hãy để máy chủ gửi danh sách số câu thay vì cố tái tạo seed.
 
 ## 5. Đã rà soát
