@@ -17,6 +17,7 @@ Future<void> launchExam(
   required PracticeExamConfig config,
   required String label,
   int? setNumber,
+  String? note,
 }) async {
   final start = await showDialog<bool>(
     context: context,
@@ -26,8 +27,12 @@ Future<void> launchExam(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Hạng ${config.licenseCode}: ${config.questionCount} câu, '
+          Text('${note == null ? 'Hạng ' : ''}${config.licenseCode}: ${config.questionCount} câu, '
               '${config.durationMinutes} phút, đạt từ ${config.passScore} câu.'),
+          if (note != null) ...[
+            const SizedBox(height: 8),
+            Text(note, style: const TextStyle(fontWeight: FontWeight.w600)),
+          ],
           const SizedBox(height: 8),
           const Text('Sai câu điểm liệt là không đạt. Câu bỏ trống tính là sai. '
               'Hết giờ, bài tự nộp với các câu đã làm. Đáp án chỉ hiện sau khi nộp bài.'),

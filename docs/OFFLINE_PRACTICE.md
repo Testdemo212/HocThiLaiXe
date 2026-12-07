@@ -20,17 +20,21 @@
 
 ## Chức năng (tab Ôn luyện)
 Thanh tiến độ Đúng / Sai / Đang làm / Chưa làm và 8 chế độ:
-Đề ngẫu nhiên · Thi theo bộ đề (20 bộ cố định mỗi hạng) · Câu đang sai · Ôn theo chương · Câu điểm liệt ·
-Câu hay sai · Các biển báo · Câu đã lưu (giữ 48 giờ). Có phòng thi đếm giờ, nộp bài, chấm Đạt/Không đạt, ôn lại câu sai,
+Đề ngẫu nhiên · Thi theo bộ đề (20 bộ cố định mỗi hạng) · Câu sai · Ôn theo chương · Câu điểm liệt ·
+Học biển báo · Đề thi biển báo · Câu đã lưu (giữ 48 giờ). Có phòng thi đếm giờ, nộp bài, chấm Đạt/Không đạt, ôn lại câu sai,
 lịch sử điểm thi, tiếp tục phiên đang làm dở.
 
 Định nghĩa thống kê (tính theo lần làm gần nhất của từng câu): Đúng, Sai; "Đang làm" = số câu còn lại trong phiên
-ôn đã lưu; "Chưa làm" = còn lại. "Câu đang sai" = lần làm gần nhất sai (làm đúng là tự rời danh sách). "Câu hay sai" = đã sai
-từ 2 lần trở lên, kể cả khi lần gần nhất đã đúng (câu hay nhầm, cần ôn lại). Hai mục trước đây ("Câu bạn hay sai",
-"Câu dễ nhầm") gần như trùng nhau nên đã đổi định nghĩa như trên.
+ôn đã lưu; "Chưa làm" = còn lại. "Câu sai" = lần làm gần nhất sai (làm đúng là tự rời
+danh sách), câu sai nhiều lần xếp trước. Chỉ giữ một mục câu sai (12/2026) vì các mục "hay sai / dễ nhầm" trước đây
+trùng nhau.
+
+"Đề thi biển báo" = 25 câu ngẫu nhiên chương V (Báo hiệu đường bộ), 20 phút, đạt từ 22 câu. Đây là đề luyện riêng
+của ứng dụng, KHÔNG phải cấu trúc đề sát hạch (văn bản pháp luật không quy định đề riêng phần biển báo); câu ít làm
+được ưu tiên. Đạt đề này không mở khóa phòng thi bạn bè.
 
 Tab Cá nhân có "Bài học của tôi": học viên tự đặt tên, viết ghi chú, gom câu (nhập số câu, lấy từ Câu đã lưu /
-đang sai / hay sai, hoặc nút dấu cộng khi đang học). Bài học giữ tới khi xóa, sao lưu vào `userLessons/{uid}`.
+Câu sai, hoặc nút dấu cộng khi đang học). Bài học giữ tới khi xóa, sao lưu vào `userLessons/{uid}`.
 
 ## Lưu trữ trên máy
 `StudyStore` (shared_preferences, khóa `study_store_v1`): thống kê từng câu, câu đã lưu, lịch sử thi (tối đa 100),

@@ -140,14 +140,14 @@ class _HubBody extends StatelessWidget {
           ),
           _Tile(
             icon: Icons.error_outline_rounded,
-            label: 'Câu đang sai',
+            label: 'Câu sai',
             hint: '${store.wrongNow().length} câu',
             color: const Color(0xFFEF4444),
             onTap: () => _openSession(
               context,
-              'Câu đang sai',
+              'Câu sai',
               store.wrongNow(),
-              emptyMessage: 'Không có câu nào đang sai: lần làm gần nhất của mọi câu đều đúng.',
+              emptyMessage: 'Không có câu sai: lần làm gần nhất của mọi câu đều đúng.',
             ),
           ),
           _Tile(
@@ -192,20 +192,8 @@ class _HubBody extends StatelessWidget {
             },
           ),
           _Tile(
-            icon: Icons.repeat_rounded,
-            label: 'Câu hay sai',
-            hint: '${store.oftenMissed().length} câu',
-            color: const Color(0xFF84CC16),
-            onTap: () => _openSession(
-              context,
-              'Câu hay sai',
-              store.oftenMissed(),
-              emptyMessage: 'Chưa có câu nào sai từ 2 lần trở lên.',
-            ),
-          ),
-          _Tile(
             icon: Icons.traffic_outlined,
-            label: 'Các biển báo',
+            label: 'Học biển báo',
             hint: '${bank.inChapter(5).length} câu',
             color: const Color(0xFF3B82F6),
             onTap: () {
@@ -213,11 +201,30 @@ class _HubBody extends StatelessWidget {
               final firstOpen = numbers.indexWhere((n) => store.statOf(n).lastCorrect == null);
               _openSession(
                 context,
-                'Các biển báo',
+                'Học biển báo',
                 numbers,
                 startIndex: firstOpen < 0 ? 0 : firstOpen,
               );
             },
+          ),
+          _Tile(
+            icon: Icons.assignment_turned_in_outlined,
+            label: 'Đề thi biển báo',
+            hint: '${ExamBuilder.signExamConfig.questionCount} câu · ${ExamBuilder.signExamConfig.durationMinutes}\'',
+            color: const Color(0xFF6366F1),
+            onTap: () => launchExam(
+              context,
+              bank: bank,
+              store: store,
+              questions: ExamBuilder.signExam(
+                bank,
+                lastSeen: store.lastSeenAt,
+                timesTaken: store.timesTakenOf,
+              ),
+              config: ExamBuilder.signExamConfig,
+              label: signExamLabel,
+              note: 'Đề luyện riêng phần biển báo của ứng dụng (chương V), không phải cấu trúc đề sát hạch.',
+            ),
           ),
           _Tile(
             icon: Icons.bookmark_border_rounded,

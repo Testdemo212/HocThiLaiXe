@@ -492,25 +492,21 @@ void main() {
       final s = store.summary(10);
       expect([s.correct, s.wrong, s.unseen], [2, 1, 7]);
       expect(store.wrongNow(), [3]);
-      // Missed once each: nothing is "hay sai" yet.
-      expect(store.oftenMissed(), isEmpty);
-      store.record(2, correct: false);
-      expect(store.oftenMissed(), [2]); // twice wrong, even though not wrong now
+      store.record(2, correct: false); // wrong again: missed twice, listed first
       expect(store.wrongNow(), [2, 3]);
     });
 
-    test('often missed needs two misses and is ordered by misses', () async {
-      final store = await freshStore();
-      for (var n = 1; n <= 5; n++) {
-        store.record(n, correct: false);
-        store.record(n, correct: false);
-      }
-      store.record(4, correct: false);
-      store.record(9, correct: false);
-      final often = store.oftenMissed();
-      expect(often.first, 4);
-      expect(often, containsAll([1, 2, 3, 5]));
-      expect(often, isNot(contains(9)));
+    test('the traffic-sign test takes chapter V only, least taken first', () {
+      final bank = OfflineBank([
+        for (var n = 1; n <= 60; n++)
+          BankQuestion(number: n, chapter: n <= 30 ? 5 : 1, prompt: 'Câu $n', options: const ['A', 'B'], answer: 0),
+      ]);
+      final taken = {for (var n = 1; n <= 5; n++) n: 3};
+      final exam = ExamBuilder.signExam(bank, timesTaken: (n) => taken[n] ?? 0);
+      expect(exam, hasLength(25));
+      expect(exam.every((q) => q.chapter == 5), isTrue);
+      expect(exam.map((q) => q.number).toSet().length, 25);
+      expect(exam.any((q) => q.number <= 5), isFalse);
     });
 
     test('reset clears progress but keeps the licence', () async {
@@ -551,11 +547,11 @@ void main() {
       for (final label in [
         'Đề ngẫu nhiên',
         'Thi theo bộ đề',
-        'Câu đang sai',
+        'Câu sai',
         'Ôn theo chương',
         'Câu điểm liệt',
-        'Câu hay sai',
-        'Các biển báo',
+        'Học biển báo',
+        'Đề thi biển báo',
         'Câu đã lưu',
       ]) {
         expect(find.text(label), findsOneWidget, reason: label);

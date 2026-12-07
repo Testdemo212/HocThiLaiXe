@@ -776,7 +776,7 @@ class _SoloResultDialog extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 'Bạn đúng dưới 50% số câu (dưới ${rules.halfThreshold} câu). Nên ôn lại mục '
-                '"Câu đang sai" ở tab Ôn luyện rồi thi tiếp.',
+                '"Câu sai" ở tab Ôn luyện rồi thi tiếp.',
                 style: const TextStyle(color: GlassColors.warning, height: 1.4),
               ),
             ],

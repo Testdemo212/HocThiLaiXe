@@ -157,8 +157,6 @@ class _CreateLessonDialogState extends State<_CreateLessonDialog> {
         return widget.store.bookmarks();
       case 'wrong':
         return widget.store.wrongNow();
-      case 'often':
-        return widget.store.oftenMissed();
       default:
         return const [];
     }
@@ -181,8 +179,7 @@ class _CreateLessonDialogState extends State<_CreateLessonDialog> {
     final sources = <(String, String)>[
       ('empty', 'Chưa có câu, thêm sau'),
       ('saved', 'Câu đã lưu (${s.bookmarks().length})'),
-      ('wrong', 'Câu đang sai (${s.wrongNow().length})'),
-      ('often', 'Câu hay sai (${s.oftenMissed().length})'),
+      ('wrong', 'Câu sai (${s.wrongNow().length})'),
     ];
     return AlertDialog(
       title: const Text('Tạo bài học'),
@@ -341,13 +338,8 @@ class LessonScreen extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Icons.error_outline_rounded, color: Color(0xFFEF4444)),
-              title: Text('Câu đang sai (${store.wrongNow().length})'),
+              title: Text('Câu sai (${store.wrongNow().length})'),
               onTap: () => Navigator.pop(context, 'wrong'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.repeat_rounded, color: Color(0xFF84CC16)),
-              title: Text('Câu hay sai (${store.oftenMissed().length})'),
-              onTap: () => Navigator.pop(context, 'often'),
             ),
           ],
         ),
@@ -364,11 +356,7 @@ class LessonScreen extends StatelessWidget {
           if (bank.byNumber(n) != null) n,
       ];
     } else {
-      numbers = choice == 'saved'
-          ? store.bookmarks()
-          : choice == 'wrong'
-              ? store.wrongNow()
-              : store.oftenMissed();
+      numbers = choice == 'saved' ? store.bookmarks() : store.wrongNow();
     }
     final added = store.addToLesson(lesson.id, numbers);
     if (context.mounted) {

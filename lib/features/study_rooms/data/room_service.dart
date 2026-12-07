@@ -288,7 +288,7 @@ class RoomService implements RoomBackend {
 }
 
 const roomLockedMessage = 'Bài thi phòng gần nhất của bạn đúng dưới 50%. Phòng thi bạn bè tạm khóa với bạn '
-    'cho tới khi bạn ĐẠT một bài thi thử (Đề ngẫu nhiên, Thi theo bộ đề hoặc Thi đua một mình).';
+    'cho tới khi bạn ĐẠT một bài thi thử theo đề hạng (Đề ngẫu nhiên, Thi theo bộ đề hoặc Thi đua một mình).';
 
 const maxRoomsPerDay = 5;
 const roomCodeLength = 6;
