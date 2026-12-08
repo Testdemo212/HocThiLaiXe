@@ -130,8 +130,12 @@ class NewsTile extends StatelessWidget {
   final VoidCallback onTap;
 
   static const _palette = [
-    Color(0xFFEF4444), Color(0xFF3B82F6), Color(0xFF14B8A6),
-    Color(0xFFF59E0B), Color(0xFFA855F7), Color(0xFF22C55E),
+    Color(0xFFEF4444),
+    Color(0xFF3B82F6),
+    Color(0xFF14B8A6),
+    Color(0xFFF59E0B),
+    Color(0xFFA855F7),
+    Color(0xFF22C55E),
   ];
 
   @override
@@ -170,34 +174,11 @@ class NewsTile extends StatelessWidget {
                       style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
                     ),
                   ),
-                  if (ago.isNotEmpty)
-                    Text(ago, style: const TextStyle(color: GlassColors.neutral, fontSize: 12)),
+                  if (ago.isNotEmpty) Text(ago, style: const TextStyle(color: GlassColors.neutral, fontSize: 12)),
                 ],
               ),
               const SizedBox(height: 10),
-              if (item.imageUrl != null) ...[
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: AspectRatio(
-                    aspectRatio: 16 / 9,
-                    child: Image.network(
-                      item.imageUrl!,
-                      fit: BoxFit.cover,
-                      cacheWidth: 720,
-                      loadingBuilder: (context, child, progress) => progress == null
-                          ? child
-                          : Container(color: Colors.white10),
-                      // A broken or blocked picture just disappears.
-                      errorBuilder: (context, error, stack) => Container(
-                        color: Colors.white10,
-                        alignment: Alignment.center,
-                        child: const Icon(Icons.image_not_supported_outlined, color: Colors.white38),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-              ],
+              if (item.imageUrl != null) _NewsImage(url: item.imageUrl!),
               Text(
                 item.title,
                 maxLines: 3,
@@ -257,6 +238,46 @@ class _Message extends StatelessWidget {
             const SizedBox(height: 14),
             OutlinedButton(onPressed: onRetry, child: const Text('Thử lại')),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Article picture. A picture the publisher blocks or that fails to load
+/// takes no room at all instead of leaving an empty grey box.
+class _NewsImage extends StatefulWidget {
+  const _NewsImage({required this.url});
+  final String url;
+
+  @override
+  State<_NewsImage> createState() => _NewsImageState();
+}
+
+class _NewsImageState extends State<_NewsImage> {
+  bool _failed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_failed) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: Image.network(
+            widget.url,
+            fit: BoxFit.cover,
+            cacheWidth: 720,
+            loadingBuilder: (context, child, progress) => progress == null ? child : Container(color: Colors.white10),
+            errorBuilder: (context, error, stack) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted && !_failed) setState(() => _failed = true);
+              });
+              return const SizedBox.shrink();
+            },
+          ),
         ),
       ),
     );

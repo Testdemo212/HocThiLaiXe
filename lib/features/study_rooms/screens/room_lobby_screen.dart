@@ -42,6 +42,18 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
 
   String? get _me => widget.backend.uid;
 
+  String? _setKey;
+  int? _set;
+
+  int? _setOf(OnlineRoom room) {
+    final key = room.questions.join('-');
+    if (key != _setKey) {
+      _setKey = key;
+      _set = room.setNumberIn(widget.bank);
+    }
+    return _set;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -171,7 +183,7 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
                 return ListView(
                   padding: withBottomInset(context, const EdgeInsets.all(16)),
                   children: [
-                    _CodeCard(room: room),
+                    _CodeCard(room: room, setNumber: _setOf(room)),
                     const SizedBox(height: 12),
                     if (room.waiting) ..._waiting(room, me) else ..._started(room, me, results, mine, timeUp),
                     const SizedBox(height: 16),
@@ -306,8 +318,9 @@ class _Centered extends StatelessWidget {
 }
 
 class _CodeCard extends StatelessWidget {
-  const _CodeCard({required this.room});
+  const _CodeCard({required this.room, required this.setNumber});
   final OnlineRoom room;
+  final int? setNumber;
 
   @override
   Widget build(BuildContext context) {
@@ -339,7 +352,8 @@ class _CodeCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Hạng ${c.licenseCode} · ${c.questionCount} câu · ${c.durationMinutes} phút · đạt từ ${c.passScore} câu',
+            '${setNumber == null ? 'Đề ngẫu nhiên' : 'Bộ đề số $setNumber'} · Hạng ${c.licenseCode}\n'
+            '${c.questionCount} câu · ${c.durationMinutes} phút · đạt từ ${c.passScore} câu',
             textAlign: TextAlign.center,
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),

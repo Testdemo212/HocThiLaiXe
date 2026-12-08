@@ -53,18 +53,34 @@ const newsSources = <NewsSource>[
   NewsSource('Báo Chính phủ', 'https://baochinhphu.vn/rss'),
 ];
 
+/// Words that make a story a traffic story on their own.
 const _trafficKeywords = <String>[
   'giao thông',
   'csgt',
   'nồng độ cồn',
-  'tai nạn',
-  'xử phạt',
   'phạt nguội',
   'biển báo',
   'cao tốc',
   'đèn tín hiệu',
+  'vượt đèn đỏ',
   'đăng kiểm',
-  'tốc độ',
+  'mũ bảo hiểm',
+];
+
+/// Words used in many other fields ("xử phạt" vi phạm tiền lương, "tai nạn"
+/// lao động): they count only next to a vehicle word.
+const _trafficWeakKeywords = <String>['xử phạt', 'tai nạn', 'tốc độ', 'vi phạm'];
+const _vehicleWords = <String>[
+  'ô tô',
+  'xe máy',
+  'xe tải',
+  'xe khách',
+  'xe ben',
+  'xe container',
+  'lái xe',
+  'tài xế',
+  'người điều khiển',
+  'phương tiện',
 ];
 
 const _trainingKeywords = <String>[
@@ -82,8 +98,9 @@ const _trainingKeywords = <String>[
 
 bool matchesTopic(NewsTopic topic, String text) {
   final haystack = text.toLowerCase();
-  final keywords = topic == NewsTopic.traffic ? _trafficKeywords : _trainingKeywords;
-  return keywords.any(haystack.contains);
+  if (topic == NewsTopic.training) return _trainingKeywords.any(haystack.contains);
+  if (_trafficKeywords.any(haystack.contains)) return true;
+  return _trafficWeakKeywords.any(haystack.contains) && _vehicleWords.any(haystack.contains);
 }
 
 /// Removes tags and decodes the handful of entities RSS descriptions carry.
@@ -101,8 +118,18 @@ String plainText(String raw) {
 }
 
 const _months = <String, int>{
-  'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'may': 5, 'jun': 6,
-  'jul': 7, 'aug': 8, 'sep': 9, 'oct': 10, 'nov': 11, 'dec': 12,
+  'jan': 1,
+  'feb': 2,
+  'mar': 3,
+  'apr': 4,
+  'may': 5,
+  'jun': 6,
+  'jul': 7,
+  'aug': 8,
+  'sep': 9,
+  'oct': 10,
+  'nov': 11,
+  'dec': 12,
 };
 
 /// Parses the two date shapes seen in the feeds:
@@ -136,8 +163,7 @@ DateTime? parseFeedDate(String? raw) {
     );
     return utc.subtract(Duration(minutes: minutes));
   }
-  final us = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})\s+(\d{1,2}):(\d{2}):(\d{2})\s*(AM|PM)$',
-          caseSensitive: false)
+  final us = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})\s+(\d{1,2}):(\d{2}):(\d{2})\s*(AM|PM)$', caseSensitive: false)
       .firstMatch(text);
   if (us != null) {
     var hour = int.parse(us.group(4)!) % 12;
@@ -231,9 +257,8 @@ String timeAgo(DateTime? published, DateTime now) {
 typedef FeedFetcher = Future<String> Function(Uri url);
 
 Future<String> httpFeedFetcher(Uri url) async {
-  final response = await http
-      .get(url, headers: const {'User-Agent': 'thibanglx/1 (Android)'})
-      .timeout(const Duration(seconds: 12));
+  final response =
+      await http.get(url, headers: const {'User-Agent': 'thibanglx/1 (Android)'}).timeout(const Duration(seconds: 12));
   if (response.statusCode != 200) {
     throw http.ClientException('HTTP ${response.statusCode}', url);
   }
