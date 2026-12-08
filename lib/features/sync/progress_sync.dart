@@ -94,6 +94,21 @@ class ProgressSync with WidgetsBindingObserver {
   DateTime? _lastPushAt;
   int _lastHistory = 0;
   bool _busy = false;
+  String? _restoreUid;
+  Completer<bool>? _restore;
+
+  /// The running sync of the app, if Firebase started.
+  static ProgressSync? current;
+
+  /// Completes when the backup of [uid] has been read and merged into this
+  /// phone (true), or could not be read (false). Anything that writes the
+  /// backup right after a sign-in must wait for it, or the phone's data
+  /// (possibly empty) would overwrite the account's backup.
+  Future<bool> restoredFor(String uid) {
+    final r = _restore;
+    if (_restoreUid != uid || r == null) return Future.value(false);
+    return r.future;
+  }
 
   /// Starts syncing with Firebase. Does nothing when Firebase is not ready.
   static ProgressSync? start(StudyStore store) {
@@ -104,7 +119,7 @@ class ProgressSync with WidgetsBindingObserver {
         uidChanges: FirebaseAuth.instance.authStateChanges().map((u) => u?.uid),
       );
       WidgetsBinding.instance.addObserver(sync);
-      return sync;
+      return current = sync;
     } catch (_) {
       return null;
     }
@@ -113,14 +128,22 @@ class ProgressSync with WidgetsBindingObserver {
   Future<void> _onUid(String? uid) async {
     _uid = uid;
     _lastPushed = null;
-    if (uid == null) return;
+    final restore = Completer<bool>();
+    _restoreUid = uid;
+    _restore = restore;
+    if (uid == null) {
+      restore.complete(false);
+      return;
+    }
     try {
       // After a wipe that has not reached the account yet, the old backup must
       // not come back: skip the merge, the push below overwrites it.
       final data = store.cloudWipePendingFor(uid) ? null : await remote.read(uid);
       if (data != null && _uid == uid) store.mergeCloud(data);
+      if (!restore.isCompleted) restore.complete(_uid == uid);
     } catch (_) {
       // Offline or not allowed: keep working on the phone, retry later.
+      if (!restore.isCompleted) restore.complete(false);
     }
     await push(force: true);
   }
@@ -150,6 +173,8 @@ class ProgressSync with WidgetsBindingObserver {
   Future<void> push({bool force = false}) async {
     final uid = _uid;
     if (uid == null || _busy) return;
+    // Never back up before the account's backup has been merged in.
+    if (_restore != null && !_restore!.isCompleted) return;
     final now = _clock();
     if (!force && _lastPushAt != null && now.difference(_lastPushAt!) < minInterval) return;
     final snapshot = store.cloudSnapshot();

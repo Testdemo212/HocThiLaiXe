@@ -143,8 +143,18 @@ class RoomService implements RoomBackend {
   /// The server checks the licence of the account's backup (`users/{uid}`)
   /// against the room's licence, so the backup must carry the licence the
   /// learner studies right now.
-  Future<void> _syncLicence(String uid, StudyStore store) =>
-      FirestoreRemoteProgress(_db).write(uid, store.cloudSnapshot()).timeout(_timeout);
+  ///
+  /// Right after a sign-in the account's backup may still be on its way to
+  /// the phone: writing before it is merged would replace the backup with the
+  /// phone's data, so wait for it and refuse when it could not be read.
+  Future<void> _syncLicence(String uid, StudyStore store) async {
+    final sync = ProgressSync.current;
+    if (sync != null) {
+      final restored = await sync.restoredFor(uid).timeout(_timeout, onTimeout: () => false);
+      if (!restored) throw const _NotRestored();
+    }
+    await FirestoreRemoteProgress(_db).write(uid, store.cloudSnapshot()).timeout(_timeout);
+  }
 
   Future<RoomOutcome> create(StudyStore store, OfflineBank bank, DateTime now) async {
     final me = uid;
@@ -277,6 +287,8 @@ class RoomService implements RoomBackend {
   Future<RoomOutcome> _guard(Future<RoomOutcome> Function() action) async {
     try {
       return await action();
+    } on _NotRestored {
+      return const RoomOutcome.fail('Chưa tải xong dữ liệu sao lưu của tài khoản. Kiểm tra mạng rồi thử lại.');
     } on FirebaseException catch (e) {
       return RoomOutcome.fail(roomErrorMessage(e.code));
     } on TimeoutException {
@@ -285,6 +297,10 @@ class RoomService implements RoomBackend {
       return const RoomOutcome.fail('Có lỗi khi kết nối phòng thi. Vui lòng thử lại.');
     }
   }
+}
+
+class _NotRestored implements Exception {
+  const _NotRestored();
 }
 
 const roomLockedMessage = 'Bài thi phòng gần nhất của bạn đúng dưới 50%. Phòng thi bạn bè tạm khóa với bạn '

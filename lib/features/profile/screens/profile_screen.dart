@@ -11,6 +11,7 @@ import '../../practice/logic/exam_builder.dart';
 import '../../practice/screens/exam_history_screen.dart';
 import '../../practice/screens/exam_launcher.dart';
 import '../../study_rooms/data/room_service.dart';
+import '../../sync/progress_sync.dart';
 import '../../study_rooms/logic/room_logic.dart';
 import '../../study_rooms/screens/room_lobby_screen.dart';
 import 'lesson_screen.dart';
@@ -497,8 +498,24 @@ class _FriendsRoomCardState extends State<_FriendsRoomCard> {
       if (AuthService.instance.currentUser == null) return null;
     }
     final service = RoomService.instance;
-    if (service == null) _say('Phòng online chưa sẵn sàng trên bản này.');
-    return service;
+    if (service == null) {
+      _say('Phòng online chưa sẵn sàng trên bản này.');
+      return null;
+    }
+    // After a fresh sign-in the backup (and the licence studied) may still be
+    // arriving: wait for it so the dialog shows the licence the room will use.
+    final uid = AuthService.instance.currentUser?.uid;
+    final sync = ProgressSync.current;
+    if (uid != null && sync != null) {
+      if (mounted) setState(() => _busy = true);
+      final restored = await sync.restoredFor(uid).timeout(const Duration(seconds: 20), onTimeout: () => false);
+      if (mounted) setState(() => _busy = false);
+      if (!restored) {
+        _say('Chưa tải xong dữ liệu sao lưu của tài khoản. Kiểm tra mạng rồi thử lại.');
+        return null;
+      }
+    }
+    return mounted ? service : null;
   }
 
   Future<void> _openLobby(RoomService service, String code) async {
@@ -530,7 +547,10 @@ class _FriendsRoomCardState extends State<_FriendsRoomCard> {
         ],
       ),
     );
-    if (ok != true) return;
+    if (ok != true || !mounted) return;
+    if (widget.store.license != config.licenseCode) {
+      return _say('Hạng đang ôn vừa đổi sang ${widget.store.license}. Bấm Tạo phòng lại để xem đúng đề.');
+    }
     setState(() => _busy = true);
     final outcome = await service.create(widget.store, widget.bank, widget.now);
     if (!mounted) return;
