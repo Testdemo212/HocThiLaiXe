@@ -101,6 +101,10 @@ void main() {
   test('topic keywords separate traffic from driver training', () {
     expect(matchesTopic(NewsTopic.traffic, 'CSGT xử phạt nồng độ cồn'), isTrue);
     expect(matchesTopic(NewsTopic.traffic, 'Giá vàng hôm nay'), isFalse);
+    // "xử phạt" alone is not traffic (seen on baochinhphu.vn, 08/12/2026).
+    expect(matchesTopic(NewsTopic.traffic, 'Hình thức xử phạt khi vi phạm quy định về tiền lương'), isFalse);
+    expect(matchesTopic(NewsTopic.traffic, 'Tai nạn lao động tại công trường'), isFalse);
+    expect(matchesTopic(NewsTopic.traffic, 'Xử phạt tài xế xe ben chở quá tải'), isTrue);
     expect(matchesTopic(NewsTopic.training, 'Thi sát hạch lái xe từ 01/03/2027'), isTrue);
     expect(matchesTopic(NewsTopic.training, 'Cao tốc Bắc - Nam'), isFalse);
   });

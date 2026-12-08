@@ -10,7 +10,9 @@ import '../../practice/data/study_store.dart';
 import '../../practice/logic/exam_builder.dart';
 import '../../practice/screens/exam_history_screen.dart';
 import '../../practice/screens/exam_launcher.dart';
+import '../../practice/models/practice_exam_config.dart';
 import '../../study_rooms/data/room_service.dart';
+import '../../sync/progress_sync.dart';
 import '../../study_rooms/logic/room_logic.dart';
 import '../../study_rooms/screens/room_lobby_screen.dart';
 import 'lesson_screen.dart';
@@ -497,8 +499,24 @@ class _FriendsRoomCardState extends State<_FriendsRoomCard> {
       if (AuthService.instance.currentUser == null) return null;
     }
     final service = RoomService.instance;
-    if (service == null) _say('Phòng online chưa sẵn sàng trên bản này.');
-    return service;
+    if (service == null) {
+      _say('Phòng online chưa sẵn sàng trên bản này.');
+      return null;
+    }
+    // After a fresh sign-in the backup (and the licence studied) may still be
+    // arriving: wait for it so the dialog shows the licence the room will use.
+    final uid = AuthService.instance.currentUser?.uid;
+    final sync = ProgressSync.current;
+    if (uid != null && sync != null) {
+      if (mounted) setState(() => _busy = true);
+      final restored = await sync.restoredFor(uid).timeout(const Duration(seconds: 20), onTimeout: () => false);
+      if (mounted) setState(() => _busy = false);
+      if (!restored) {
+        _say('Chưa tải xong dữ liệu sao lưu của tài khoản. Kiểm tra mạng rồi thử lại.');
+        return null;
+      }
+    }
+    return mounted ? service : null;
   }
 
   Future<void> _openLobby(RoomService service, String code) async {
@@ -513,26 +531,14 @@ class _FriendsRoomCardState extends State<_FriendsRoomCard> {
   Future<void> _create() async {
     final service = await _ready();
     if (service == null || !mounted) return;
-    final config = RoomRules.forLicenseOn(widget.store.license, widget.now)?.config;
-    if (config == null) return;
-    final ok = await showDialog<bool>(
+    final choice = await showDialog<(String, int?)>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Tạo phòng thi?'),
-        content: Text(
-          'Phòng hạng ${config.licenseCode}: ${config.questionCount} câu, ${config.durationMinutes} phút, '
-          'đạt từ ${config.passScore} câu. Bạn bè cần đang ôn đúng hạng ${config.licenseCode} mới vào được. '
-          'Mỗi tài khoản tạo tối đa $maxRoomsPerDay phòng mỗi ngày.',
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Hủy')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Tạo phòng')),
-        ],
-      ),
+      builder: (_) => CreateRoomDialog(studying: widget.store.license, now: widget.now),
     );
-    if (ok != true) return;
+    if (choice == null || !mounted) return;
+    final (license, setNumber) = choice;
     setState(() => _busy = true);
-    final outcome = await service.create(widget.store, widget.bank, widget.now);
+    final outcome = await service.create(widget.store, widget.bank, widget.now, license: license, setNumber: setNumber);
     if (!mounted) return;
     setState(() => _busy = false);
     if (!outcome.ok) return _say(outcome.message!);
@@ -645,6 +651,88 @@ class _FriendsRoomCardState extends State<_FriendsRoomCard> {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// The leader's choices for a new room: the licence of the exam and a random
+/// exam or one of the 20 fixed sets. Returns (licence, set number or null).
+class CreateRoomDialog extends StatefulWidget {
+  const CreateRoomDialog({super.key, required this.studying, required this.now});
+  final String studying;
+  final DateTime now;
+
+  @override
+  State<CreateRoomDialog> createState() => _CreateRoomDialogState();
+}
+
+class _CreateRoomDialogState extends State<CreateRoomDialog> {
+  late String _license = widget.studying;
+  int? _set;
+
+  @override
+  Widget build(BuildContext context) {
+    final config = PracticeExamConfig.forLicenseOn(_license, widget.now);
+    return AlertDialog(
+      title: const Text('Tạo phòng thi'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Hạng bằng của đề', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final code in PracticeExamConfig.licenseCodes)
+                  ChoiceChip(
+                    key: ValueKey('room-license-$code'),
+                    label: Text(code),
+                    selected: code == _license,
+                    onSelected: (_) => setState(() => _license = code),
+                  ),
+              ],
+            ),
+            if (_license != widget.studying)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  'Hạng đang ôn của bạn sẽ chuyển từ ${widget.studying} sang $_license.',
+                  style: const TextStyle(color: GlassColors.warning, fontSize: 12.5),
+                ),
+              ),
+            const SizedBox(height: 12),
+            const Text('Bộ đề', style: TextStyle(fontWeight: FontWeight.w700)),
+            DropdownButton<int?>(
+              key: const ValueKey('room-set'),
+              isExpanded: true,
+              value: _set,
+              items: [
+                const DropdownMenuItem<int?>(value: null, child: Text('Đề ngẫu nhiên')),
+                for (var n = 1; n <= ExamBuilder.setCount; n++)
+                  DropdownMenuItem<int?>(value: n, child: Text('Bộ đề số $n')),
+              ],
+              onChanged: (v) => setState(() => _set = v),
+            ),
+            if (config != null)
+              Text(
+                '${config.questionCount} câu · ${config.durationMinutes} phút · đạt từ ${config.passScore} câu. '
+                'Bạn bè cần đang ôn hạng $_license mới vào được. Mỗi tài khoản tạo tối đa $maxRoomsPerDay phòng mỗi ngày.',
+                style: const TextStyle(color: GlassColors.neutral, fontSize: 12.5, height: 1.4),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Hủy')),
+        FilledButton(
+          key: const ValueKey('room-create-confirm'),
+          onPressed: config == null ? null : () => Navigator.pop(context, (_license, _set)),
+          child: const Text('Tạo phòng'),
+        ),
+      ],
     );
   }
 }

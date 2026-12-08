@@ -10,10 +10,12 @@ class FakeRemote implements RemoteProgress {
   final Map<String, Map<String, dynamic>> docs = {};
   int writes = 0;
   bool offline = false;
+  Completer<void>? slowRead;
 
   @override
   Future<Map<String, dynamic>?> read(String uid) async {
     if (offline) throw StateError('offline');
+    await slowRead?.future;
     return docs[uid];
   }
 
@@ -117,6 +119,41 @@ void main() {
       expect(store.timesTakenOf(7), 2);
       expect(store.license, 'C');
       expect(remote.writes, 1);
+    });
+
+    test('never overwrites the backup while it is still being read after sign-in', () async {
+      remote.docs['u1'] = {
+        'license': 'D2',
+        'stats': {
+          '7': {'r': 2, 'w': 0, 'l': true, 'ls': 1, 'n': 2},
+        },
+      };
+      remote.slowRead = Completer<void>();
+      uid.add('u1');
+      await pumpEventQueue();
+      var restored = false;
+      unawaited(sync.restoredFor('u1').then((v) => restored = v));
+      // The phone is empty (default licence) while the backup is on its way.
+      sync.didChangeAppLifecycleState(AppLifecycleState.paused);
+      await pumpEventQueue();
+      expect(remote.writes, 0);
+      expect(restored, isFalse);
+      expect(store.license, isNot('D2'));
+
+      remote.slowRead!.complete();
+      await pumpEventQueue();
+      expect(restored, isTrue);
+      expect(store.license, 'D2');
+      expect(remote.docs['u1']!['license'], 'D2');
+      expect((remote.docs['u1']!['stats'] as Map).containsKey('7'), isTrue);
+    });
+
+    test('restore is reported as failed when the backup cannot be read', () async {
+      remote.offline = true;
+      uid.add('u1');
+      await pumpEventQueue();
+      expect(await sync.restoredFor('u1'), isFalse);
+      expect(await sync.restoredFor('someone-else'), isFalse);
     });
 
     test('backs up after an exam, at most once per interval, only when changed', () async {

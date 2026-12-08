@@ -57,6 +57,36 @@ void main() {
     expect(find.text('Câu bạn hay sai'), findsNothing);
   });
 
+  testWidgets('the room leader picks the licence and the exam set', (tester) async {
+    (String, int?)? picked;
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => TextButton(
+          onPressed: () async => picked = await showDialog<(String, int?)>(
+            context: context,
+            builder: (_) => CreateRoomDialog(studying: 'C1', now: DateTime(2026, 12, 8)),
+          ),
+          child: const Text('mở'),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('mở'));
+    await tester.pumpAndSettle();
+    // Starts on the licence studied, random exam, legal numbers of that day.
+    expect(find.textContaining('35 câu · 22 phút · đạt từ 32 câu'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('room-license-D2')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('45 câu · 26 phút · đạt từ 41 câu'), findsOneWidget);
+    expect(find.textContaining('sẽ chuyển từ C1 sang D2'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('room-set')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bộ đề số 3').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('room-create-confirm')));
+    await tester.pumpAndSettle();
+    expect(picked, ('D2', 3));
+  });
+
   testWidgets('a locked learner cannot open friend rooms', (tester) async {
     final store = await freshStore();
     store.lockRooms();

@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../data/offline_bank.dart';
 import '../../practice/data/study_store.dart';
+import '../../practice/logic/exam_builder.dart';
 import '../../practice/models/practice_exam_config.dart';
 import '../../sync/progress_sync.dart';
 import '../logic/room_logic.dart';
@@ -36,6 +37,7 @@ class OnlineRoom {
   final List<int> questions;
   final int minutes;
   final int pass;
+
   final DateTime? startedAt;
 
   bool get waiting => status == 'waiting';
@@ -50,6 +52,17 @@ class OnlineRoom {
         durationMinutes: minutes,
         passScore: pass,
       );
+
+  /// Which of the 20 fixed sets this exam is, or null for a random exam.
+  /// Worked out from the questions, so the room document stays as the server
+  /// rules allow.
+  int? setNumberIn(OfflineBank bank) {
+    final key = questions.join('-');
+    for (var n = 1; n <= ExamBuilder.setCount; n++) {
+      if (ExamBuilder.fixedSet(bank, config, n).map((q) => q.number).join('-') == key) return n;
+    }
+    return null;
+  }
 
   DateTime? get deadline => startedAt?.add(Duration(minutes: minutes));
 
@@ -143,14 +156,39 @@ class RoomService implements RoomBackend {
   /// The server checks the licence of the account's backup (`users/{uid}`)
   /// against the room's licence, so the backup must carry the licence the
   /// learner studies right now.
-  Future<void> _syncLicence(String uid, StudyStore store) =>
-      FirestoreRemoteProgress(_db).write(uid, store.cloudSnapshot()).timeout(_timeout);
+  ///
+  /// Right after a sign-in the account's backup may still be on its way to
+  /// the phone: writing before it is merged would replace the backup with the
+  /// phone's data, so wait for it and refuse when it could not be read.
+  Future<void> _syncLicence(String uid, StudyStore store) async {
+    final sync = ProgressSync.current;
+    if (sync != null) {
+      final restored = await sync.restoredFor(uid).timeout(_timeout, onTimeout: () => false);
+      if (!restored) throw const _NotRestored();
+    }
+    await FirestoreRemoteProgress(_db).write(uid, store.cloudSnapshot()).timeout(_timeout);
+  }
 
-  Future<RoomOutcome> create(StudyStore store, OfflineBank bank, DateTime now) async {
+  /// Creates a room. The leader chooses the licence of the room's exam
+  /// ([license]) and either a random exam or one of the 20 fixed sets
+  /// ([setNumber]) of that licence. The server only lets a leader open a room
+  /// of the licence they study ("học C1 không thi D"), so choosing another
+  /// licence here switches the licence the leader studies.
+  Future<RoomOutcome> create(
+    StudyStore store,
+    OfflineBank bank,
+    DateTime now, {
+    required String license,
+    int? setNumber,
+  }) async {
     final me = uid;
     if (me == null) return const RoomOutcome.fail('Cần đăng nhập để tạo phòng.');
     if (store.roomLocked) return const RoomOutcome.fail(roomLockedMessage);
+    if (!PracticeExamConfig.licenseCodes.contains(license)) {
+      return const RoomOutcome.fail('Hạng không hợp lệ.');
+    }
     return _guard(() async {
+      store.license = license;
       await _syncLicence(me, store);
       final quotaRef = _db.collection('roomQuota').doc(me);
       final quota = (await quotaRef.get().timeout(_timeout)).data();
@@ -166,16 +204,20 @@ class RoomService implements RoomBackend {
         if (!existing.exists) code = candidate;
       }
       if (code == null) return const RoomOutcome.fail('Chưa tạo được mã phòng. Vui lòng thử lại.');
-      final session = RoomSession(roomId: code, leaderLicense: store.license);
+      final session = RoomSession(roomId: code, leaderLicense: license);
       final config = session.rules(now)?.config;
-      final exam = session.questions(bank, now);
+      final exam = config == null
+          ? null
+          : setNumber == null
+              ? session.questions(bank, now)
+              : ExamBuilder.fixedSet(bank, config, setNumber);
       if (config == null || exam == null || exam.length != config.questionCount) {
         return const RoomOutcome.fail('Không dựng được đề cho hạng này.');
       }
       final batch = _db.batch()
         ..set(_room(code), {
           'leader': me,
-          'license': store.license,
+          'license': license,
           'status': 'waiting',
           'members': [me],
           'names': {me: _myName},
@@ -277,6 +319,8 @@ class RoomService implements RoomBackend {
   Future<RoomOutcome> _guard(Future<RoomOutcome> Function() action) async {
     try {
       return await action();
+    } on _NotRestored {
+      return const RoomOutcome.fail('Chưa tải xong dữ liệu sao lưu của tài khoản. Kiểm tra mạng rồi thử lại.');
     } on FirebaseException catch (e) {
       return RoomOutcome.fail(roomErrorMessage(e.code));
     } on TimeoutException {
@@ -285,6 +329,10 @@ class RoomService implements RoomBackend {
       return const RoomOutcome.fail('Có lỗi khi kết nối phòng thi. Vui lòng thử lại.');
     }
   }
+}
+
+class _NotRestored implements Exception {
+  const _NotRestored();
 }
 
 const roomLockedMessage = 'Bài thi phòng gần nhất của bạn đúng dưới 50%. Phòng thi bạn bè tạm khóa với bạn '
