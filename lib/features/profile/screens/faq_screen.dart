@@ -100,16 +100,16 @@ class FaqAndTermsScreen extends StatelessWidget {
     (
       question: 'Thi đua một mình khác gì thi thử thường?',
       answer:
-          'Thi đua một mình dùng đúng cách chấm của phòng thi bạn bè: số câu và thời gian như thi thật, '
+          'Thi đua một mình dùng đúng cách chấm của phòng thi bạn bè: số câu và thời gian theo cấu trúc đề sát hạch, '
               'sai câu điểm liệt là không đạt, và báo khi đúng dưới 50% số câu. Chơi một mình không cần '
               'đăng nhập, không giới hạn lượt và không bị khóa.',
     ),
     (
       question: 'Phòng thi bạn bè hoạt động thế nào?',
       answer:
-          'Phòng thi online cùng một đề, từ 2 đến 10 người cùng hạng, xếp hạng theo điểm rồi thời gian. Cần đăng nhập, '
-              'mỗi ngày có 5 lượt, và nếu một lượt thi đúng dưới 50% số câu thì phòng bị khóa cho đến khi bạn '
-              'đạt một bài thi thử. Tính năng này đang được hoàn thiện.',
+          'Bạn bè cùng ôn một đề online, từ 2 đến 10 người cùng hạng; kết quả xếp theo số câu đúng rồi thời gian, '
+              'chỉ để cùng luyện tập. Cần đăng nhập, mỗi người tạo tối đa 5 phòng mỗi ngày, và nếu đúng dưới 50% '
+              'số câu thì phòng tạm khóa với bạn cho đến khi bạn đạt một bài thi thử.',
     ),
   ];
 
@@ -126,8 +126,8 @@ class FaqAndTermsScreen extends StatelessWidget {
   ];
 
   static const termsPoints = <String>[
-    'Không dùng ứng dụng để gian lận trong kỳ thi thật.',
-    'Không can thiệp để thay đổi điểm số hay kết quả thi trong app.',
+    'Ứng dụng chỉ dùng để ôn luyện trước kỳ sát hạch; điểm số trong app không được ghi nhận ở đâu.',
+    'Không sửa đổi, phát hành lại ứng dụng dưới tên khác.',
     'Không truy cập trái phép vào dữ liệu hoặc hệ thống của ứng dụng.',
   ];
 

@@ -463,7 +463,7 @@ class _SoloCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             '${c.questionCount} câu · ${c.durationMinutes} phút · đạt từ ${c.passScore} câu. '
-            'Chấm như thi thật: sai câu điểm liệt là không đạt.',
+            'Chấm theo cách của đề sát hạch: sai câu điểm liệt là không đạt. Kết quả chỉ để tự luyện tập.',
             style: const TextStyle(color: GlassColors.neutral, height: 1.45),
           ),
           const SizedBox(height: 6),

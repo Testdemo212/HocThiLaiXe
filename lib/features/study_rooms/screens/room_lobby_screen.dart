@@ -310,7 +310,7 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
         )
       else if (room.running)
         Text(
-          mine ? 'Bạn đã nộp bài. Bảng xếp hạng cập nhật khi mọi người nộp.' : 'Đã hết giờ làm bài.',
+          mine ? 'Bạn đã nộp bài. Kết quả cập nhật khi mọi người nộp.' : 'Đã hết giờ làm bài.',
           style: const TextStyle(color: GlassColors.neutral),
         )
       else
@@ -472,7 +472,7 @@ class _Leaderboard extends StatelessWidget {
             children: [
               Icon(Icons.leaderboard_rounded, color: GlassColors.warning),
               SizedBox(width: 8),
-              Text('Bảng xếp hạng', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+              Text('Kết quả luyện tập', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
             ],
           ),
           const SizedBox(height: 8),

@@ -14,6 +14,8 @@ const termsSections = <(String, String)>[
     '1. Ứng dụng là gì',
     '${Brand.name} là công cụ ôn luyện lý thuyết sát hạch giấy phép lái xe do ${Brand.publisher} phát triển. '
         'Đây không phải ứng dụng chính thức của Cục Cảnh sát giao thông hay Bộ Công an và không thay thế kỳ sát hạch. '
+        'Mọi điểm số, kết quả và thứ tự trong ứng dụng (kể cả phòng thi bạn bè) chỉ để tự luyện tập, '
+        'không được ghi nhận ở bất kỳ đâu và không có giá trị như kết quả sát hạch. '
         'Câu hỏi lấy từ bộ câu hỏi do cơ quan nhà nước công bố; cấu trúc đề theo văn bản ghi trong mục FAQ & Trách nhiệm.',
   ),
   (
@@ -22,12 +24,11 @@ const termsSections = <(String, String)>[
         'Tên hiển thị trong phòng thi không được xúc phạm, mạo danh người khác hoặc chứa thông tin cá nhân của người khác.',
   ),
   (
-    '3. Hành vi bị cấm',
-    '• Dịch ngược, sửa đổi, đóng gói lại hoặc phát hành lại ứng dụng.\n'
-        '• Can thiệp vào kết quả gửi lên phòng thi, dùng công cụ tự động hoặc bản ứng dụng đã bị sửa.\n'
-        '• Dò tìm lỗ hổng, tấn công hoặc làm quá tải máy chủ; truy cập dữ liệu không thuộc tài khoản của mình.\n'
-        '• Thu thập thông tin của người dùng khác.\n'
-        'Tài khoản vi phạm có thể bị tạm khóa hoặc xóa.',
+    '3. Sử dụng đúng mục đích',
+    '• Không dịch ngược, sửa đổi, đóng gói lại hoặc phát hành lại ứng dụng dưới tên khác.\n'
+        '• Không dò tìm lỗ hổng, tấn công hoặc làm quá tải máy chủ; không truy cập dữ liệu không thuộc tài khoản của mình.\n'
+        '• Không thu thập thông tin của người dùng khác.\n'
+        'Tài khoản dùng sai mục đích có thể bị tạm khóa hoặc xóa để bảo vệ những người dùng khác.',
   ),
   (
     '4. Quyền sở hữu',

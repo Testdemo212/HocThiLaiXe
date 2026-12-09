@@ -176,7 +176,7 @@ void main() {
         RoomResult(uid: 'binh', correct: 3, failedCritical: false, seconds: 200),
       ]);
       await tester.pumpAndSettle();
-      expect(find.text('Bảng xếp hạng'), findsOneWidget);
+      expect(find.text('Kết quả luyện tập'), findsOneWidget);
       expect(find.text('Bình (bạn)'), findsOneWidget);
       expect(find.text('3/3'), findsOneWidget);
       expect(find.text('Phòng đã kết thúc.'), findsOneWidget);
