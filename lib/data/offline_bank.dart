@@ -84,19 +84,22 @@ class OfflineBank {
 
   BankQuestion? byNumber(int number) => _byNumber[number];
 
-  List<BankQuestion> inChapter(int chapter) =>
-      [for (final q in questions) if (q.chapter == chapter) q];
+  List<BankQuestion> inChapter(int chapter) => [
+        for (final q in questions)
+          if (q.chapter == chapter) q
+      ];
 
   bool isCritical(int number) => critical.contains(number);
 
-  List<BankQuestion> get criticalQuestions =>
-      [for (final q in questions) if (critical.contains(q.number)) q];
+  List<BankQuestion> get criticalQuestions => [
+        for (final q in questions)
+          if (critical.contains(q.number)) q
+      ];
 
   static OfflineBank parse(String bankJson, {String criticalJson = '[]'}) {
     final list = jsonDecode(bankJson) as List;
     final questions = [
-      for (final item in list)
-        BankQuestion.fromJson(Map<String, dynamic>.from(item as Map)),
+      for (final item in list) BankQuestion.fromJson(Map<String, dynamic>.from(item as Map)),
     ];
     final critical = <int>{
       for (final n in jsonDecode(criticalJson) as List) n as int,
@@ -105,6 +108,10 @@ class OfflineBank {
   }
 
   static OfflineBank? _cache;
+
+  /// Set once at start-up to apply the admins' question updates (see
+  /// lib/features/content/remote_content.dart) to the bundled bank.
+  static Future<OfflineBank> Function(OfflineBank bundled)? postLoad;
 
   static Future<OfflineBank> load() async {
     final cached = _cache;
@@ -116,6 +123,15 @@ class OfflineBank {
     } catch (_) {
       // No official critical list bundled yet.
     }
-    return _cache = parse(bank, criticalJson: critical);
+    var loaded = parse(bank, criticalJson: critical);
+    final hook = postLoad;
+    if (hook != null) {
+      try {
+        loaded = await hook(loaded);
+      } catch (_) {
+        // A bad update never stops the bundled bank from working.
+      }
+    }
+    return _cache = loaded;
   }
 }

@@ -8,7 +8,7 @@ void main() {
   test('subject and body carry the brand and the trimmed message', () {
     expect(draft.subject, '[thibanglx] Báo lỗi câu hỏi');
     expect(draft.body, startsWith('Câu 12 sai đáp án & thiếu ảnh\n'));
-    expect(draft.body, endsWith('Ứng dụng: thibanglx (Phiên bản 1.0.0)'));
+    expect(draft.body, endsWith('Ứng dụng: thibanglx (Phiên bản 1.0.0) · Phát triển bởi PYINCC'));
     expect(draft.isEmpty, isFalse);
     expect(const FeedbackDraft(kind: FeedbackKind.idea, message: '   ').isEmpty, isTrue);
   });

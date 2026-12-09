@@ -35,6 +35,34 @@ service cloud.firestore {
     }
 
     // ---- Per-user study backup: one small document per account. ----
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // ---- Admins: created by hand in the Firebase console, never by the app. ----
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // ---- Content the admins publish ("Quy định mới", added/corrected questions). ----
+    // Everyone (even without an account) reads it; only admins write, one
+    // version at a time, never deleted.
+    match /content/{docId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && docId == 'current'
+        && request.resource.data.keys().hasOnly(['version', 'notices', 'questions', 'updatedAt', 'updatedBy'])
+        && request.resource.data.version is int
+        && request.resource.data.version == (resource == null ? 1 : resource.data.version + 1)
+        && request.resource.data.notices is list
+        && request.resource.data.notices.size() <= 50
+        && request.resource.data.questions is list
+        && request.resource.data.questions.size() <= 300
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow delete: if false;
+    }
+
     match /users/{uid} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid

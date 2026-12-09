@@ -15,6 +15,13 @@ abstract final class Brand {
 
   static const tagline = 'Ôn thi GPLX ô tô · Bộ 600 câu 2025';
 
+  /// Publisher shown with the logo, in "About" and in the store listing.
+  static const publisher = 'PYINCC';
+  static const publisherLine = 'Phát triển bởi $publisher';
+
+  /// Logo of the publisher, also the launcher icon.
+  static const logoAsset = 'assets/brand/pyincc_logo.png';
+
   /// Support mailbox: the project contact published in the README. Override at
   /// build time with `--dart-define=SUPPORT_EMAIL=...`; pass an empty value to
   /// fall back to the public issue tracker.

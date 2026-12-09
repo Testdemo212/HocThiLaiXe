@@ -8,7 +8,21 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import {
+  arrayRemove,
+  arrayUnion,
+  collection,
+  deleteDoc,
+  deleteField,
+  doc,
+  FieldPath,
+  getDoc,
+  getDocs,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  writeBatch,
+} from 'firebase/firestore';
 
 const rulesPath = new URL('../../firestore.rules', import.meta.url);
 const rules = readFileSync(rulesPath, 'utf8');
@@ -33,7 +47,7 @@ beforeEach(async () => {
   await env.clearFirestore();
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
-    for (const [uid, license] of [['ana', 'C1'], ['binh', 'C1'], ['chi', 'D']]) {
+    for (const [uid, license] of [['ana', 'C1'], ['binh', 'C1'], ['chi', 'D'], ['dung', 'C1']]) {
       await setDoc(doc(db, 'users', uid), { license, stats: {}, updatedAt: new Date(), v: 1 });
     }
   });
@@ -213,5 +227,83 @@ describe('everything else', () => {
   test('is closed', async () => {
     await assertFails(setDoc(doc(db('ana'), 'questions', '1'), { p: 'x' }));
     await assertFails(getDoc(doc(db('ana'), 'app_configs', 'x')));
+  });
+});
+
+// The exact writes RoomService (lib/features/study_rooms/data/room_service.dart)
+// sends, in order, with the cheating attempts a modified app could try.
+describe('online room, end to end as the app sends it', () => {
+  test('create → join → leave/join → start → submit → rank → finish → delete', async () => {
+    const [count, minutes] = SPEC.C1;
+    await assertSucceeds(createRoomWithQuota('ana', 'ROOM01', 'C1', { names: { ana: 'Ana' } }));
+
+    // Join: arrayUnion + names.<uid> field path, like the app.
+    const join = (uid, name) => updateDoc(doc(db(uid), 'rooms', 'ROOM01'),
+      'members', arrayUnion(uid), new FieldPath('names', uid), name);
+    await assertSucceeds(join('binh', 'Bình'));
+    // Leave and come back.
+    await assertSucceeds(updateDoc(doc(db('binh'), 'rooms', 'ROOM01'),
+      'members', arrayRemove('binh'), new FieldPath('names', 'binh'), deleteField()));
+    await assertSucceeds(join('binh', 'Bình'));
+    // Another licence cannot join; the leader cannot leave (only delete).
+    await assertFails(join('chi', 'Chi'));
+    await assertFails(updateDoc(doc(db('ana'), 'rooms', 'ROOM01'),
+      'members', arrayRemove('ana'), new FieldPath('names', 'ana'), deleteField()));
+
+    // Only the leader starts; nobody can swap the exam afterwards.
+    await assertFails(updateDoc(doc(db('binh'), 'rooms', 'ROOM01'), { status: 'running', startedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db('ana'), 'rooms', 'ROOM01'), { status: 'running', startedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db('ana'), 'rooms', 'ROOM01'), { questions: questions(count).reverse() }));
+    await assertFails(join('dung', 'Dũng'));
+
+    // Results: in range, once each, never for someone else.
+    const result = (uid, data) => setDoc(doc(db(uid), 'rooms', 'ROOM01', 'results', uid),
+      { correct: 30, failedCritical: false, seconds: 600, submittedAt: serverTimestamp(), ...data });
+    await assertFails(result('binh', { correct: count + 1 }));
+    await assertFails(result('binh', { seconds: minutes * 60 + 1 }));
+    await assertFails(setDoc(doc(db('binh'), 'rooms', 'ROOM01', 'results', 'ana'),
+      { correct: 0, failedCritical: true, seconds: 1, submittedAt: serverTimestamp() }));
+    await assertSucceeds(result('binh', {}));
+    await assertFails(result('binh', { correct: count })); // second try = update, refused
+    await assertSucceeds(result('ana', { correct: 31, seconds: 700 }));
+
+    // Members read the ranking; outsiders cannot.
+    const ranking = await assertSucceeds(getDocs(collection(db('binh'), 'rooms', 'ROOM01', 'results')));
+    assert.equal(ranking.size, 2);
+    await assertFails(getDocs(collection(db('chi'), 'rooms', 'ROOM01', 'results')));
+
+    // Finish and delete: leader only.
+    await assertFails(updateDoc(doc(db('binh'), 'rooms', 'ROOM01'), { status: 'finished' }));
+    await assertSucceeds(updateDoc(doc(db('ana'), 'rooms', 'ROOM01'), { status: 'finished' }));
+    await assertFails(result('binh', {}));
+    await assertFails(deleteDoc(doc(db('binh'), 'rooms', 'ROOM01')));
+    await assertSucceeds(deleteDoc(doc(db('ana'), 'rooms', 'ROOM01')));
+  });
+});
+
+describe('admin content', () => {
+  const content = (uid, version, extra = {}) => setDoc(doc(db(uid), 'content', 'current'), {
+    version,
+    notices: [{ id: 'n1', t: 'Quy định mới', b: '', s: 'Thông tư 108/2026/TT-BCA' }],
+    questions: [],
+    updatedAt: serverTimestamp(),
+    updatedBy: uid,
+    ...extra,
+  });
+  test('only admins publish, version by version; everyone reads; nobody deletes', async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'admins', 'ana'), { role: 'admin' }));
+    await assertFails(content('binh', 1));
+    await assertFails(setDoc(doc(db('binh'), 'admins', 'binh'), { role: 'admin' }));
+    await assertSucceeds(getDoc(doc(db('ana'), 'admins', 'ana')));
+    await assertFails(getDoc(doc(db('binh'), 'admins', 'ana')));
+    await assertFails(content('ana', 2));
+    await assertSucceeds(content('ana', 1));
+    await assertFails(content('ana', 1));
+    await assertFails(content('ana', 2, { updatedBy: 'binh' }));
+    await assertFails(content('ana', 2, { extra: true }));
+    await assertSucceeds(content('ana', 2));
+    await assertSucceeds(getDoc(doc(env.unauthenticatedContext().firestore(), 'content', 'current')));
+    await assertFails(deleteDoc(doc(db('ana'), 'content', 'current')));
+    await assertFails(setDoc(doc(db('ana'), 'content', 'other'), { version: 1 }));
   });
 });

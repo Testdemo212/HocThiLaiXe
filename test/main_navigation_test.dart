@@ -29,7 +29,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // The full brand name is printed on the utilities tab.
-    expect(find.text('thibanglx (Phiên bản 1.0.0)'), findsOneWidget);
+    expect(find.text('thibanglx (Phiên bản 1.0.0) · Phát triển bởi PYINCC'), findsOneWidget);
     expect(find.text('Tin mới'), findsOneWidget);
     expect(find.text('Hỏi đáp nhanh'), findsOneWidget);
   });

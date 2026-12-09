@@ -9,6 +9,8 @@ Rules là lớp kiểm tra duy nhất phía máy chủ.
 |---|---|---|
 | `users/{uid}` | Bản sao tiến độ: `license`, `stats`, `updatedAt` (giờ máy chủ), `v` | Chỉ chủ tài khoản; xóa được (xóa tài khoản) |
 | `userLessons/{uid}` | "Bài học của tôi": `lessons` (tối đa 50: tên, ghi chú, số câu), `updatedAt` | Chỉ chủ tài khoản; xóa khi xóa tài khoản |
+| `admins/{uid}` | Đánh dấu tài khoản quản trị (tạo tay trên Firebase Console) | Chỉ chính người đó đọc; app không ghi được |
+| `content/current` | Nội dung quản trị xuất bản: `notices` (Quy định mới, ≤ 50), `questions` (câu bổ sung/sửa, ≤ 300), `version` tăng dần | Ai cũng đọc; chỉ quản trị ghi; không xóa |
 | `roomQuota/{uid}` | Số phòng đã tạo hôm nay (tối đa 5) | Chủ tài khoản, chỉ cùng lúc tạo phòng |
 | `rooms/{roomId}` | Phòng thi: trưởng phòng, hạng, trạng thái, thành viên (≤ 10), tên hiển thị `names` (mỗi người chỉ ghi tên mình, ≤ 30 ký tự), danh sách câu, phút, điểm đạt | Ai đăng nhập cũng mở được theo mã; không liệt kê |
 | `rooms/{roomId}/results/{uid}` | Kết quả: số câu đúng, sai điểm liệt, số giây | Thành viên đọc; mỗi người ghi 1 lần, trước khi hết giờ + 2 phút |
@@ -42,3 +44,11 @@ cd firestore && npm ci
 npx firebase emulators:exec --only firestore --project demo-hocthilaixe --config ../firebase.json "npm test"
 ```
 CI chạy tự động khi đổi `firestore.rules` hoặc cấu hình đề (`.github/workflows/firestore_rules.yml`).
+
+
+## Cấp quyền quản trị (12/2026)
+
+1. Người cần quyền đăng nhập app một lần, mở tab Cá nhân → "Dữ liệu trên máy" để xem **mã tài khoản** (uid).
+2. Firebase Console → Firestore Database → Dữ liệu → **Bắt đầu tập hợp** `admins` → ID tài liệu = uid đó → thêm trường `role` = `admin` → Lưu.
+3. Mở lại tab Cá nhân: nút **Quản trị nội dung** xuất hiện ở mục Tài khoản.
+Gỡ quyền: xóa tài liệu `admins/{uid}`. Mọi câu hỏi và quy định đăng lên phải ghi văn bản căn cứ.

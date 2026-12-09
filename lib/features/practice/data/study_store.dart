@@ -319,6 +319,7 @@ class StudyStore extends ChangeNotifier {
   final List<Lesson> _lessons = [];
   bool _roomLocked = false;
   String? _lastRoom;
+  String? _roomName;
   /// Default licence for a new learner.
   static const defaultLicense = 'C1';
   String _license = defaultLicense;
@@ -361,6 +362,8 @@ class StudyStore extends ChangeNotifier {
       _roomLocked = data['roomLocked'] == true;
       final lastRoom = data['lastRoom'];
       if (lastRoom is String && lastRoom.isNotEmpty) _lastRoom = lastRoom;
+      final roomName = data['roomName'];
+      if (roomName is String && roomName.isNotEmpty) _roomName = roomName;
       final wipe = data['wipeCloudOf'];
       _cloudWipeUid = wipe is String ? wipe : null;
       final s = data['session'];
@@ -385,6 +388,7 @@ class StudyStore extends ChangeNotifier {
       if (_lessons.isNotEmpty) 'lessons': [for (final l in _lessons) l.toJson()],
       if (_roomLocked) 'roomLocked': true,
       if (_lastRoom != null) 'lastRoom': _lastRoom,
+      if (_roomName != null) 'roomName': _roomName,
       if (_cloudWipeUid != null) 'wipeCloudOf': _cloudWipeUid,
     };
     await _prefs.setString(_key, jsonEncode(data));
@@ -600,6 +604,7 @@ class StudyStore extends ChangeNotifier {
     _lessons.clear();
     _roomLocked = false;
     _lastRoom = null;
+    _roomName = null;
     if (wipeCloudOf != null) _cloudWipeUid = wipeCloudOf;
     _changed();
   }
@@ -736,6 +741,18 @@ class StudyStore extends ChangeNotifier {
   void setLastRoom(String? code) {
     if (_lastRoom == code) return;
     _lastRoom = code;
+    _changed();
+  }
+
+  /// Nickname shown to the other members of a friend room (kept on this
+  /// phone only). Null until the learner chooses one.
+  String? get roomName => _roomName;
+
+  void setRoomName(String name) {
+    final n = name.trim();
+    final clipped = n.length <= 30 ? n : n.substring(0, 30);
+    if (clipped.isEmpty || clipped == _roomName) return;
+    _roomName = clipped;
     _changed();
   }
 

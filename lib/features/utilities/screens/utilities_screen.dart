@@ -99,7 +99,8 @@ class _UtilitiesScreenState extends State<UtilitiesScreen> {
         children: [
           const Text('Tiện ích', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
           const SizedBox(height: 2),
-          const Text(Brand.fullName, style: TextStyle(color: GlassColors.neutral, fontSize: 13)),
+          const Text('${Brand.fullName} · ${Brand.publisherLine}',
+              style: TextStyle(color: GlassColors.neutral, fontSize: 13)),
           const SizedBox(height: 18),
           const SectionTitle('Tin mới', icon: Icons.newspaper_rounded, color: Color(0xFFEF4444)),
           const SizedBox(height: 10),
