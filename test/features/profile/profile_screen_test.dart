@@ -94,7 +94,7 @@ void main() {
     await tester.scrollUntilVisible(find.byKey(const ValueKey('open-terms')), 300);
     await tester.tap(find.byKey(const ValueKey('open-terms')));
     await tester.pumpAndSettle();
-    expect(find.text('3. Hành vi bị cấm'), findsOneWidget);
+    expect(find.text('3. Sử dụng đúng mục đích'), findsOneWidget);
     await tester.tap(find.text('Quyền riêng tư'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.textContaining('91/2025/QH15'), 200,
