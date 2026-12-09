@@ -22,7 +22,7 @@ class FeedbackDraft {
 
   String get subject => '[${Brand.name}] ${kind.label}';
 
-  String get body => '${message.trim()}\n\n—\nỨng dụng: ${Brand.fullName}';
+  String get body => '${message.trim()}\n\n—\nỨng dụng: ${Brand.fullName} · ${Brand.publisherLine}';
 
   /// `mailto:` link; null when [email] is empty.
   Uri? mailto(String email) {

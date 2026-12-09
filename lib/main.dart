@@ -1,17 +1,21 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-
 import 'core/brand.dart';
 import 'core/layout.dart';
 import 'core/theme/glass_theme.dart';
+import 'data/offline_bank.dart';
+import 'features/content/remote_content.dart';
 import 'features/home/screens/home_screen.dart';
 import 'features/practice/data/study_store.dart';
 import 'features/practice/screens/practice_hub_screen.dart';
@@ -41,6 +45,17 @@ void main() async {
   // only the account features report that sign-in is not ready.
   try {
     await Firebase.initializeApp();
+    try {
+      // App Check: Firebase only serves genuine copies of this app (Play
+      // Integrity on Android, DeviceCheck on iOS) once enforcement is turned on
+      // in the Firebase console. Until then it only reports.
+      await FirebaseAppCheck.instance.activate(
+        androidProvider: kReleaseMode ? AndroidProvider.playIntegrity : AndroidProvider.debug,
+        appleProvider: kReleaseMode ? AppleProvider.deviceCheck : AppleProvider.debug,
+      );
+    } catch (_) {
+      // Never block the app on App Check.
+    }
     // Crash reports (Firebase Crashlytics): only from release builds, so
     // testing on a debug build never fills the dashboard.
     final crashlytics = FirebaseCrashlytics.instance;
@@ -53,6 +68,12 @@ void main() async {
   } catch (_) {}
 
   await _forgetSignInAfterReinstallOnIOS();
+
+  // Admin updates: questions apply from the cached copy at bank load, the
+  // newest copy is fetched in the background for the next start.
+  OfflineBank.postLoad = (bank) async => applyPatches(bank, (await ContentService.cached()).questions);
+  await ContentService.instance.loadCached();
+  unawaited(ContentService.instance.refresh());
 
   final store = await StudyStore.open();
   // Backs progress up to the learner's account once they sign in.

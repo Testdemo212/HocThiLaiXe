@@ -142,14 +142,15 @@ class RoomService implements RoomBackend {
   @override
   String? get uid => _auth.currentUser?.uid;
 
-  String get _myName {
-    final u = _auth.currentUser;
-    final display = u?.displayName?.trim();
-    if (display != null && display.isNotEmpty) return clipName(display);
-    final email = u?.email;
-    if (email != null && email.contains('@')) return clipName(email.split('@').first);
-    return 'Học viên';
+  /// Name other members see: the nickname the learner chose for rooms.
+  /// Never derived from the e-mail address, which stays private.
+  String _nameFor(StudyStore store) {
+    final n = store.roomName?.trim();
+    return n == null || n.isEmpty ? 'Học viên' : clipName(n);
   }
+
+  /// Suggested nickname: the account's display name (Google), else empty.
+  String get suggestedName => clipName(_auth.currentUser?.displayName?.trim() ?? '');
 
   DocumentReference<Map<String, dynamic>> _room(String code) => _db.collection('rooms').doc(code);
 
@@ -220,7 +221,7 @@ class RoomService implements RoomBackend {
           'license': license,
           'status': 'waiting',
           'members': [me],
-          'names': {me: _myName},
+          'names': {me: _nameFor(store)},
           'questions': [for (final q in exam) q.number],
           'minutes': config.durationMinutes,
           'pass': config.passScore,
@@ -251,7 +252,7 @@ class RoomService implements RoomBackend {
       await _syncLicence(me, store);
       await _room(code).update({
         'members': FieldValue.arrayUnion([me]),
-        FieldPath(['names', me]): _myName,
+        FieldPath(['names', me]): _nameFor(store),
       }).timeout(_timeout);
       return RoomOutcome.ok(code);
     });

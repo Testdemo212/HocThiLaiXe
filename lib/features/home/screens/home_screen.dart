@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../content/notices_card.dart';
+import '../../content/remote_content.dart';
+
 import '../../../core/brand.dart';
 import '../../../core/theme/glass_theme.dart';
 import '../../../core/widgets/brand_hero.dart';
@@ -102,6 +105,7 @@ class _HomeBody extends StatelessWidget {
           children: [
             const _Header(),
             const SizedBox(height: 14),
+            NoticesCard(content: ContentService.instance.current),
             LicensePickerButton(
               selected: store.license,
               now: now ?? DateTime.now(),
@@ -173,8 +177,7 @@ class _HomeBody extends StatelessWidget {
                   color: const Color(0xFF3B82F6),
                   onTap: () {
                     final numbers = [for (final q in bank.inChapter(5)) q.number];
-                    final firstOpen =
-                        numbers.indexWhere((n) => store.statOf(n).lastCorrect == null);
+                    final firstOpen = numbers.indexWhere((n) => store.statOf(n).lastCorrect == null);
                     openStudySession(
                       context,
                       bank: bank,
@@ -207,8 +210,7 @@ class _Header extends StatelessWidget {
   const _Header();
 
   @override
-  Widget build(BuildContext context) =>
-      const BrandHero(subtitle: '${Brand.version} · ${Brand.tagline}');
+  Widget build(BuildContext context) => const BrandHero(subtitle: '${Brand.version} · ${Brand.tagline}');
 }
 
 class _HeroCard extends StatelessWidget {

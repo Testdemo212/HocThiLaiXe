@@ -87,6 +87,21 @@ void main() {
     expect(picked, ('D2', 3));
   });
 
+  testWidgets('terms of use and privacy open from the personal tab', (tester) async {
+    final store = await freshStore();
+    await tester.pumpWidget(host(store));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('open-terms')), 300);
+    await tester.tap(find.byKey(const ValueKey('open-terms')));
+    await tester.pumpAndSettle();
+    expect(find.text('3. Hành vi bị cấm'), findsOneWidget);
+    await tester.tap(find.text('Quyền riêng tư'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.textContaining('91/2025/QH15'), 200,
+        scrollable: find.byType(Scrollable).last);
+    expect(find.textContaining('91/2025/QH15'), findsOneWidget);
+  });
+
   testWidgets('a locked learner cannot open friend rooms', (tester) async {
     final store = await freshStore();
     store.lockRooms();

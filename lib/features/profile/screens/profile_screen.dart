@@ -11,10 +11,13 @@ import '../../practice/logic/exam_builder.dart';
 import '../../practice/screens/exam_history_screen.dart';
 import '../../practice/screens/exam_launcher.dart';
 import '../../practice/models/practice_exam_config.dart';
+import '../../content/admin_screen.dart';
+import '../../content/remote_content.dart';
 import '../../study_rooms/data/room_service.dart';
 import '../../sync/progress_sync.dart';
 import '../../study_rooms/logic/room_logic.dart';
 import '../../study_rooms/screens/room_lobby_screen.dart';
+import 'legal_screen.dart';
 import 'lesson_screen.dart';
 
 /// Tab 3, "Cá nhân": solo competition exam under room scoring rules, saved
@@ -197,6 +200,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     style: const TextStyle(color: GlassColors.neutral, height: 1.45),
                   ),
                   const SizedBox(height: 12),
+                  _AdminEntry(uid: user.uid, data: _data),
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
@@ -219,6 +223,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
           ],
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 4,
+            children: [
+              TextButton.icon(
+                key: const ValueKey('open-terms'),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const LegalScreen()),
+                ),
+                icon: const Icon(Icons.gavel_rounded, size: 18),
+                label: const Text('Điều khoản sử dụng'),
+              ),
+              TextButton.icon(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const LegalScreen(initialTab: 1)),
+                ),
+                icon: const Icon(Icons.privacy_tip_outlined, size: 18),
+                label: const Text('Quyền riêng tư'),
+              ),
+            ],
+          ),
           // Last on the page, under the account, so it is found on purpose.
           FutureBuilder<(OfflineBank, StudyStore)>(
             future: _data,
@@ -507,6 +532,21 @@ class _FriendsRoomCardState extends State<_FriendsRoomCard> {
     // arriving: wait for it so the dialog shows the licence the room will use.
     final uid = AuthService.instance.currentUser?.uid;
     final sync = ProgressSync.current;
+    if (widget.store.roomName == null && mounted) {
+      // First room: choose the name others will see (never the e-mail).
+      final name = await showTextPrompt(
+        context,
+        title: 'Tên hiển thị trong phòng thi',
+        initial: service.suggestedName,
+        label: 'Tên bạn bè sẽ thấy',
+        hint: 'Ví dụ: Hùng lớp B2',
+        maxLength: 30,
+        action: 'Lưu tên',
+        fieldKey: const ValueKey('room-nickname'),
+      );
+      if (name == null || name.trim().isEmpty) return null;
+      widget.store.setRoomName(name);
+    }
     if (uid != null && sync != null) {
       if (mounted) setState(() => _busy = true);
       final restored = await sync.restoredFor(uid).timeout(const Duration(seconds: 20), onTimeout: () => false);
@@ -642,6 +682,26 @@ class _FriendsRoomCardState extends State<_FriendsRoomCard> {
               ),
             ],
           ),
+          if (widget.signedIn && widget.store.roomName != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const ValueKey('room-rename'),
+                onPressed: () async {
+                  final name = await showTextPrompt(
+                    context,
+                    title: 'Tên hiển thị trong phòng thi',
+                    initial: widget.store.roomName!,
+                    label: 'Tên bạn bè sẽ thấy',
+                    maxLength: 30,
+                    action: 'Lưu tên',
+                  );
+                  if (name != null) widget.store.setRoomName(name);
+                },
+                icon: const Icon(Icons.badge_outlined, size: 18),
+                label: Text('Tên trong phòng: ${widget.store.roomName} · Đổi'),
+              ),
+            ),
           if (widget.signedIn && widget.store.lastRoom != null) ...[
             const SizedBox(height: 8),
             TextButton.icon(
@@ -666,6 +726,59 @@ class _FriendsRoomCardState extends State<_FriendsRoomCard> {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// "Quản trị nội dung", shown only to accounts listed in `admins/{uid}`.
+class _AdminEntry extends StatefulWidget {
+  const _AdminEntry({required this.uid, required this.data});
+  final String uid;
+  final Future<(OfflineBank, StudyStore)> data;
+
+  @override
+  State<_AdminEntry> createState() => _AdminEntryState();
+}
+
+class _AdminEntryState extends State<_AdminEntry> {
+  late Future<bool> _isAdmin = ContentService.isAdmin();
+
+  @override
+  void didUpdateWidget(_AdminEntry old) {
+    super.didUpdateWidget(old);
+    if (old.uid != widget.uid) _isAdmin = ContentService.isAdmin();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<bool>(
+      future: _isAdmin,
+      builder: (context, snap) {
+        if (snap.data != true) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: SizedBox(
+            width: double.infinity,
+            child: FilledButton.tonalIcon(
+              onPressed: () async {
+                final (bank, _) = await widget.data;
+                if (!context.mounted) return;
+                await Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => AdminScreen(
+                      bank: bank,
+                      initial: ContentService.instance.current.value,
+                      publish: ContentService.publish,
+                    ),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.admin_panel_settings_rounded),
+              label: const Text('Quản trị nội dung'),
+            ),
+          ),
+        );
+      },
     );
   }
 }

@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import '../brand.dart';
 import '../theme/glass_theme.dart';
 
-/// The thibanglx logo: a glossy rounded badge with a wheel mark and the
-/// name as a wordmark. Used as the hero at the top of the home screen.
+/// The thibanglx hero: the PYINCC logo and the name as a wordmark. Used as the hero at the top of the home screen.
 class BrandHero extends StatelessWidget {
   const BrandHero({super.key, this.subtitle, this.size = 58});
 
@@ -65,47 +64,24 @@ class BrandBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(size * 0.32);
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        borderRadius: radius,
-        gradient: const LinearGradient(
-          colors: [Color(0xFF5EEAD4), GlassColors.primary, Color(0xFF1D4ED8)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        shape: BoxShape.circle,
+        color: Colors.black,
         boxShadow: [
-          BoxShadow(color: GlassColors.primary.withValues(alpha: 0.45), blurRadius: 18, offset: const Offset(0, 6)),
+          BoxShadow(color: const Color(0xFF8B5CF6).withValues(alpha: 0.45), blurRadius: 18, offset: const Offset(0, 6)),
         ],
       ),
-      child: Stack(
-        children: [
-          // Mirror shine on the upper half.
-          Positioned.fill(
-            child: ClipRRect(
-              borderRadius: radius,
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: FractionallySizedBox(
-                  heightFactor: 0.5,
-                  widthFactor: 1,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Colors.white.withValues(alpha: 0.55), Colors.white.withValues(alpha: 0.05)],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Center(child: Icon(Icons.radio_button_checked_rounded, color: Colors.white, size: size * 0.56)),
-        ],
+      child: ClipOval(
+        child: Image.asset(
+          Brand.logoAsset,
+          fit: BoxFit.cover,
+          semanticLabel: 'Logo ${Brand.publisher}',
+          errorBuilder: (context, error, stack) =>
+              Icon(Icons.radio_button_checked_rounded, color: Colors.white, size: size * 0.56),
+        ),
       ),
     );
   }
