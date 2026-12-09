@@ -318,6 +318,7 @@ class StudyStore extends ChangeNotifier {
   SavedSession? _session;
   final List<Lesson> _lessons = [];
   bool _roomLocked = false;
+  String? _lastRoom;
   /// Default licence for a new learner.
   static const defaultLicense = 'C1';
   String _license = defaultLicense;
@@ -358,6 +359,8 @@ class StudyStore extends ChangeNotifier {
         if (lesson != null) _lessons.add(lesson);
       }
       _roomLocked = data['roomLocked'] == true;
+      final lastRoom = data['lastRoom'];
+      if (lastRoom is String && lastRoom.isNotEmpty) _lastRoom = lastRoom;
       final wipe = data['wipeCloudOf'];
       _cloudWipeUid = wipe is String ? wipe : null;
       final s = data['session'];
@@ -381,6 +384,7 @@ class StudyStore extends ChangeNotifier {
       if (_session != null) 'session': _session!.toJson(),
       if (_lessons.isNotEmpty) 'lessons': [for (final l in _lessons) l.toJson()],
       if (_roomLocked) 'roomLocked': true,
+      if (_lastRoom != null) 'lastRoom': _lastRoom,
       if (_cloudWipeUid != null) 'wipeCloudOf': _cloudWipeUid,
     };
     await _prefs.setString(_key, jsonEncode(data));
@@ -595,6 +599,7 @@ class StudyStore extends ChangeNotifier {
     _session = null;
     _lessons.clear();
     _roomLocked = false;
+    _lastRoom = null;
     if (wipeCloudOf != null) _cloudWipeUid = wipeCloudOf;
     _changed();
   }
@@ -724,6 +729,15 @@ class StudyStore extends ChangeNotifier {
   /// True after a friend-room exam scored under half: the learner cannot open
   /// or join a friend room until they pass a practice exam on this phone.
   bool get roomLocked => _roomLocked;
+
+  /// Code of the friend room this phone last opened, to get back into it.
+  String? get lastRoom => _lastRoom;
+
+  void setLastRoom(String? code) {
+    if (_lastRoom == code) return;
+    _lastRoom = code;
+    _changed();
+  }
 
   void lockRooms() {
     if (_roomLocked) return;

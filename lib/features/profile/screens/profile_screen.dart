@@ -642,6 +642,21 @@ class _FriendsRoomCardState extends State<_FriendsRoomCard> {
               ),
             ],
           ),
+          if (widget.signedIn && widget.store.lastRoom != null) ...[
+            const SizedBox(height: 8),
+            TextButton.icon(
+              key: const ValueKey('room-back'),
+              onPressed: _busy
+                  ? null
+                  : () async {
+                      final service = await _ready();
+                      final code = widget.store.lastRoom;
+                      if (service != null && code != null) await _openLobby(service, code);
+                    },
+              icon: const Icon(Icons.meeting_room_rounded),
+              label: Text('Quay lại phòng ${widget.store.lastRoom}'),
+            ),
+          ],
           if (!widget.signedIn) ...[
             const SizedBox(height: 6),
             const Text(

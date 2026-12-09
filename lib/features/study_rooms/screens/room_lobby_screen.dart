@@ -32,8 +32,15 @@ class RoomLobbyScreen extends StatefulWidget {
 }
 
 class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
-  late final Stream<OnlineRoom?> _room = widget.backend.watch(widget.code);
-  late final Stream<List<RoomResult>> _results = widget.backend.watchResults(widget.code);
+  // One subscription each for the whole screen: the server streams are
+  // broadcast and do not replay the last value to a late listener.
+  StreamSubscription<OnlineRoom?>? _roomSub;
+  StreamSubscription<List<RoomResult>>? _resultsSub;
+  OnlineRoom? _roomData;
+  bool _roomLoaded = false;
+  bool _roomFailed = false;
+  List<RoomResult> _results = const [];
+  int _resultRetries = 0;
   bool _examOpen = false;
   bool _autoOpened = false;
   bool _busy = false;
@@ -54,9 +61,48 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
     return _set;
   }
 
+  void _listenResults() {
+    _resultsSub?.cancel();
+    _resultsSub = widget.backend.watchResults(widget.code).listen(
+      (r) {
+        _resultRetries = 0;
+        if (mounted) setState(() => _results = r);
+      },
+      onError: (Object _) {
+        // For example read refused for a moment right after joining: retry.
+        if (!mounted || _resultRetries >= 3) return;
+        _resultRetries++;
+        Future<void>.delayed(const Duration(seconds: 3), () {
+          if (mounted) _listenResults();
+        });
+      },
+    );
+  }
+
   @override
   void initState() {
     super.initState();
+    _roomSub = widget.backend.watch(widget.code).listen(
+      (room) {
+        // Remember an open room so the learner can come back to it; forget
+        // one that is gone, finished, or that they left.
+        final me = widget.backend.uid;
+        final keep = room != null && !room.finished && me != null && room.members.contains(me);
+        widget.store
+            .setLastRoom(keep ? widget.code : (widget.store.lastRoom == widget.code ? null : widget.store.lastRoom));
+        if (mounted) {
+          setState(() {
+            _roomData = room;
+            _roomLoaded = true;
+            _roomFailed = false;
+          });
+        }
+      },
+      onError: (Object _) {
+        if (mounted) setState(() => _roomFailed = true);
+      },
+    );
+    _listenResults();
     // Re-evaluates "time is up" for the leader's finish button.
     _ticker = Timer.periodic(const Duration(seconds: 15), (_) {
       if (mounted) setState(() {});
@@ -66,6 +112,8 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
   @override
   void dispose() {
     _ticker?.cancel();
+    _roomSub?.cancel();
+    _resultsSub?.cancel();
     super.dispose();
   }
 
@@ -150,53 +198,43 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
       decoration: const BoxDecoration(gradient: GlassColors.bgGradient),
       child: Scaffold(
         appBar: AppBar(title: Text('Phòng ${widget.code}')),
-        body: StreamBuilder<OnlineRoom?>(
-          stream: _room,
-          builder: (context, snap) {
-            if (snap.hasError) {
-              return const _Centered('Không đọc được phòng. Kiểm tra mạng rồi mở lại.');
-            }
-            if (snap.connectionState == ConnectionState.waiting && !snap.hasData) {
-              return const _Centered('Đang mở phòng…');
-            }
-            final room = snap.data;
-            if (room == null) {
-              return const _Centered('Phòng đã bị trưởng phòng hủy.');
-            }
-            final me = _me;
-            if (me == null || !room.members.contains(me)) {
-              return const _Centered('Bạn không còn ở trong phòng này.');
-            }
-            return StreamBuilder<List<RoomResult>>(
-              stream: _results,
-              builder: (context, rs) {
-                final results = rs.data ?? const <RoomResult>[];
-                final mine = results.any((r) => r.uid == me) || _submittedHere;
-                final deadline = room.deadline;
-                final timeUp = deadline != null && DateTime.now().isAfter(deadline);
-                if (room.running && !mine && !timeUp && !_autoOpened) {
-                  _autoOpened = true;
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (mounted) _openExam(room);
-                  });
-                }
-                return ListView(
-                  padding: withBottomInset(context, const EdgeInsets.all(16)),
-                  children: [
-                    _CodeCard(room: room, setNumber: _setOf(room)),
-                    const SizedBox(height: 12),
-                    if (room.waiting) ..._waiting(room, me) else ..._started(room, me, results, mine, timeUp),
-                    const SizedBox(height: 16),
-                    const DisclaimerNote(
-                      'Phòng thi bạn bè để luyện tập cùng nhau. Kết quả không có giá trị thay thế kỳ sát hạch chính thức.',
-                    ),
-                  ],
-                );
-              },
-            );
-          },
-        ),
+        body: _body(),
       ),
+    );
+  }
+
+  Widget _body() {
+    if (_roomFailed && _roomData == null) {
+      return const _Centered('Không đọc được phòng. Kiểm tra mạng rồi mở lại.');
+    }
+    if (!_roomLoaded) return const _Centered('Đang mở phòng…');
+    final room = _roomData;
+    if (room == null) return const _Centered('Phòng đã bị trưởng phòng hủy.');
+    final me = _me;
+    if (me == null || !room.members.contains(me)) {
+      return const _Centered('Bạn không còn ở trong phòng này.');
+    }
+    final results = _results;
+    final mine = results.any((r) => r.uid == me) || _submittedHere;
+    final deadline = room.deadline;
+    final timeUp = deadline != null && DateTime.now().isAfter(deadline);
+    if (room.running && !mine && !timeUp && !_autoOpened) {
+      _autoOpened = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openExam(room);
+      });
+    }
+    return ListView(
+      padding: withBottomInset(context, const EdgeInsets.all(16)),
+      children: [
+        _CodeCard(room: room, setNumber: _setOf(room)),
+        const SizedBox(height: 12),
+        if (room.waiting) ..._waiting(room, me) else ..._started(room, me, results, mine, timeUp),
+        const SizedBox(height: 16),
+        const DisclaimerNote(
+          'Phòng thi bạn bè để luyện tập cùng nhau. Kết quả không có giá trị thay thế kỳ sát hạch chính thức.',
+        ),
+      ],
     );
   }
 
