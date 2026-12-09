@@ -185,6 +185,23 @@ void main() {
       expect(first, lessThan(second));
     });
 
+    testWidgets('results that arrive before the room are not lost; the room is remembered', (tester) async {
+      final (backend, store) = await open(tester, 'binh');
+      backend.results.add(const [
+        RoomResult(uid: 'ana', correct: 2, failedCritical: false, seconds: 100),
+      ]);
+      await tester.pump();
+      backend.room.add(room(members: ['ana', 'binh'], status: 'running'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ana'), findsOneWidget);
+      expect(find.text('2/3'), findsOneWidget);
+      expect(store.lastRoom, 'ABC234');
+
+      backend.room.add(room(members: ['ana', 'binh'], status: 'finished'));
+      await tester.pumpAndSettle();
+      expect(store.lastRoom, isNull);
+    });
+
     testWidgets('a deleted room explains itself', (tester) async {
       final (backend, _) = await open(tester, 'binh');
       backend.room.add(null);
