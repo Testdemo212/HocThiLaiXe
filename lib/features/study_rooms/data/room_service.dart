@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../data/offline_bank.dart';
+import '../../commerce/pro_service.dart';
 import '../../practice/data/study_store.dart';
 import '../../practice/logic/exam_builder.dart';
 import '../../practice/models/practice_exam_config.dart';
@@ -215,6 +216,13 @@ class RoomService implements RoomBackend {
       if (config == null || exam == null || exam.length != config.questionCount) {
         return const RoomOutcome.fail('Không dựng được đề cho hạng này.');
       }
+      // Opening a room uses one of the free openings unless the account is
+      // Pro; the server checks both in the same batch.
+      final premium = (await _db.collection('premium').doc(me).get().timeout(_timeout)).data()?['until'];
+      final isPro = premium is Timestamp && premium.toDate().isAfter(DateTime.now());
+      final usageRef = _db.collection('usage').doc(me);
+      final used = isPro ? 0 : ((await usageRef.get().timeout(_timeout)).data()?['used'] as num?)?.toInt() ?? 0;
+      if (!isPro && used >= ProService.freeOpens) return const RoomOutcome.fail(paywallMessage);
       final batch = _db.batch()
         ..set(_room(code), {
           'leader': me,
@@ -228,7 +236,9 @@ class RoomService implements RoomBackend {
           'createdAt': FieldValue.serverTimestamp(),
         })
         ..set(quotaRef, {'day': today, 'count': usedToday + 1, 'lastRoom': code});
+      if (!isPro) batch.set(usageRef, {'used': used + 1, 'updatedAt': FieldValue.serverTimestamp()});
       await batch.commit().timeout(_timeout);
+      unawaited(ProService.instance.refresh(store, me));
       return RoomOutcome.ok(code);
     });
   }

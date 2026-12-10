@@ -251,6 +251,7 @@ class Lesson {
     this.note = '',
     this.numbers = const [],
     required this.updatedAt,
+    this.keepUntil,
   });
 
   static const maxTitle = 60;
@@ -264,12 +265,26 @@ class Lesson {
   /// Milliseconds since epoch of the last change; merges keep the newer copy.
   final int updatedAt;
 
-  Lesson copyWith({String? title, String? note, List<int>? numbers, required int updatedAt}) => Lesson(
+  /// When a free account's lesson is deleted (48 hours after it was made);
+  /// null = kept until the learner deletes it (Pro, or made before 12/2026).
+  final int? keepUntil;
+
+  bool aliveAt(int nowMs) => keepUntil == null || keepUntil! > nowMs;
+
+  Lesson copyWith({
+    String? title,
+    String? note,
+    List<int>? numbers,
+    required int updatedAt,
+    bool keepForever = false,
+  }) =>
+      Lesson(
         id: id,
         title: title ?? this.title,
         note: note ?? this.note,
         numbers: numbers ?? this.numbers,
         updatedAt: updatedAt,
+        keepUntil: keepForever ? null : keepUntil,
       );
 
   Map<String, dynamic> toJson() => {
@@ -278,6 +293,7 @@ class Lesson {
         if (note.isNotEmpty) 'note': note,
         'q': numbers,
         'u': updatedAt,
+        if (keepUntil != null) 'k': keepUntil,
       };
 
   static Lesson? fromJson(Object? raw) {
@@ -295,6 +311,7 @@ class Lesson {
           if (n is num) n.toInt(),
       ],
       updatedAt: (raw['u'] as num?)?.toInt() ?? 0,
+      keepUntil: (raw['k'] as num?)?.toInt(),
     );
   }
 
@@ -320,6 +337,7 @@ class StudyStore extends ChangeNotifier {
   bool _roomLocked = false;
   String? _lastRoom;
   String? _roomName;
+  int? _proUntil;
   /// Default licence for a new learner.
   static const defaultLicense = 'C1';
   String _license = defaultLicense;
@@ -362,6 +380,8 @@ class StudyStore extends ChangeNotifier {
       _roomLocked = data['roomLocked'] == true;
       final lastRoom = data['lastRoom'];
       if (lastRoom is String && lastRoom.isNotEmpty) _lastRoom = lastRoom;
+      final proUntil = data['proUntil'];
+      if (proUntil is num) _proUntil = proUntil.toInt();
       final roomName = data['roomName'];
       if (roomName is String && roomName.isNotEmpty) _roomName = roomName;
       final wipe = data['wipeCloudOf'];
@@ -389,6 +409,7 @@ class StudyStore extends ChangeNotifier {
       if (_roomLocked) 'roomLocked': true,
       if (_lastRoom != null) 'lastRoom': _lastRoom,
       if (_roomName != null) 'roomName': _roomName,
+      if (_proUntil != null) 'proUntil': _proUntil,
       if (_cloudWipeUid != null) 'wipeCloudOf': _cloudWipeUid,
     };
     await _prefs.setString(_key, jsonEncode(data));
@@ -540,7 +561,7 @@ class StudyStore extends ChangeNotifier {
     if (s.savedAt(_nowMs)) {
       _stats[number] = s.copyWith(bookmarked: false).withKeep(null);
     } else {
-      _stats[number] = s.copyWith(bookmarked: true).withKeep(_nowMs + saveKeep.inMilliseconds);
+      _stats[number] = s.copyWith(bookmarked: true).withKeep(isPro ? null : _nowMs + saveKeep.inMilliseconds);
     }
     _changed();
   }
@@ -605,6 +626,7 @@ class StudyStore extends ChangeNotifier {
     _roomLocked = false;
     _lastRoom = null;
     _roomName = null;
+    _proUntil = null;
     if (wipeCloudOf != null) _cloudWipeUid = wipeCloudOf;
     _changed();
   }
@@ -649,11 +671,14 @@ class StudyStore extends ChangeNotifier {
   static const maxLessons = 50;
 
   /// The learner's lessons, most recently changed first.
-  List<Lesson> get lessons => [..._lessons]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+  List<Lesson> get lessons {
+    final now = _nowMs;
+    return [for (final l in _lessons) if (l.aliveAt(now)) l]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+  }
 
   Lesson? lessonById(String id) {
     for (final l in _lessons) {
-      if (l.id == id) return l;
+      if (l.id == id) return l.aliveAt(_nowMs) ? l : null;
     }
     return null;
   }
@@ -671,6 +696,7 @@ class StudyStore extends ChangeNotifier {
 
   /// Creates a lesson, or returns null when [maxLessons] is reached.
   Lesson? createLesson(String title, {String note = '', Iterable<int> numbers = const []}) {
+    _lessons.removeWhere((l) => !l.aliveAt(_nowMs));
     if (_lessons.length >= maxLessons) return null;
     final now = _nowMs;
     var id = 'l$now';
@@ -683,6 +709,7 @@ class StudyStore extends ChangeNotifier {
       note: note.length <= Lesson.maxNote ? note : note.substring(0, Lesson.maxNote),
       numbers: _unique(numbers),
       updatedAt: now,
+      keepUntil: isPro ? null : now + saveKeep.inMilliseconds,
     );
     _lessons.add(lesson);
     _changed();
@@ -741,6 +768,36 @@ class StudyStore extends ChangeNotifier {
   void setLastRoom(String? code) {
     if (_lastRoom == code) return;
     _lastRoom = code;
+    _changed();
+  }
+
+  // ---- Gói Pro ----
+
+  /// End of the account's Pro plan, as last read from the server (kept on the
+  /// phone so it still applies offline). Null = free.
+  DateTime? get proUntil => _proUntil == null ? null : DateTime.fromMillisecondsSinceEpoch(_proUntil!);
+
+  bool get isPro => _proUntil != null && _proUntil! > _nowMs;
+
+  /// Sets the plan read from the server. Becoming Pro keeps every saved
+  /// question and lesson for good.
+  void setProUntil(DateTime? until) {
+    final ms = until?.millisecondsSinceEpoch;
+    if (ms == _proUntil) return;
+    _proUntil = ms;
+    if (isPro) {
+      final now = _nowMs;
+      for (var i = 0; i < _lessons.length; i++) {
+        if (_lessons[i].keepUntil != null && _lessons[i].aliveAt(now)) {
+          _lessons[i] = _lessons[i].copyWith(updatedAt: now, keepForever: true);
+        }
+      }
+      for (final e in _stats.entries.toList()) {
+        if (e.value.savedAt(now) && e.value.savedUntil != null) {
+          _stats[e.key] = e.value.withKeep(null);
+        }
+      }
+    }
     _changed();
   }
 

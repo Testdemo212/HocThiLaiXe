@@ -74,11 +74,20 @@ function createRoom(uid, roomId, license = 'C1', overrides = {}) {
   return { d, batch };
 }
 
-async function createRoomWithQuota(uid, roomId, license = 'C1', overrides = {}, count = 1) {
+// Like the app: the room, the daily quota and (unless Pro) one free opening,
+// in one batch. [used] = free openings used after this room (null = Pro, none).
+async function createRoomWithQuota(uid, roomId, license = 'C1', overrides = {}, count = 1, used = count) {
   const { d, batch } = createRoom(uid, roomId, license, overrides);
   const day = Math.floor(Date.now() / 86400000);
   batch.set(doc(d, 'roomQuota', uid), { day, count, lastRoom: roomId });
+  if (used != null) batch.set(doc(d, 'usage', uid), { used, updatedAt: serverTimestamp() });
   return batch.commit();
+}
+
+async function makePro(uid, days = 30) {
+  await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'premium', uid), {
+    until: new Date(Date.now() + days * 86400000), plan: 'pro', grantedBy: 'admin', grantedAt: new Date(),
+  }));
 }
 
 describe('exam numbers match the app', () => {
@@ -147,11 +156,12 @@ describe('rooms', () => {
     const { batch } = createRoom('ana', 'r1');
     await assertFails(batch.commit());
   });
-  test('at most 5 rooms a day', async () => {
+  test('at most 5 rooms a day (Pro account, no free openings used)', async () => {
+    await makePro('ana');
     for (let i = 1; i <= 5; i++) {
-      await assertSucceeds(createRoomWithQuota('ana', `r${i}`, 'C1', {}, i));
+      await assertSucceeds(createRoomWithQuota('ana', `r${i}`, 'C1', {}, i, null));
     }
-    await assertFails(createRoomWithQuota('ana', 'r6', 'C1', {}, 6));
+    await assertFails(createRoomWithQuota('ana', 'r6', 'C1', {}, 6, null));
   });
   test('quota of today cannot be deleted to reset the limit; an old one can', async () => {
     await assertSucceeds(createRoomWithQuota('ana', 'r1', 'C1', {}, 1));
@@ -305,5 +315,42 @@ describe('admin content', () => {
     await assertSucceeds(getDoc(doc(env.unauthenticatedContext().firestore(), 'content', 'current')));
     await assertFails(deleteDoc(doc(db('ana'), 'content', 'current')));
     await assertFails(setDoc(doc(db('ana'), 'content', 'other'), { version: 1 }));
+  });
+});
+
+describe('commercial rules: 3 free openings, Pro, admin grants', () => {
+  test('a free account opens 3 rooms, then needs Pro; it cannot skip or reset the count', async () => {
+    await assertFails(createRoomWithQuota('ana', 'r1', 'C1', {}, 1, null)); // no free opening used
+    await assertFails(createRoomWithQuota('ana', 'r1', 'C1', {}, 1, 2)); // jumps by 2
+    for (let i = 1; i <= 3; i++) {
+      await assertSucceeds(createRoomWithQuota('ana', `r${i}`, 'C1', {}, i, i));
+    }
+    await assertFails(createRoomWithQuota('ana', 'r4', 'C1', {}, 4, 4));
+    await assertFails(deleteDoc(doc(db('ana'), 'usage', 'ana')));
+    await assertFails(setDoc(doc(db('ana'), 'usage', 'ana'), { used: 0, updatedAt: serverTimestamp() }));
+    await makePro('ana');
+    await assertSucceeds(createRoomWithQuota('ana', 'r4', 'C1', {}, 4, null));
+  });
+  test('solo openings: one at a time, at most 3, only your own counter', async () => {
+    const use = (uid, used, target = uid) =>
+      setDoc(doc(db(uid), 'usage', target), { used, updatedAt: serverTimestamp() });
+    await assertSucceeds(use('binh', 1));
+    await assertFails(use('binh', 3));
+    await assertSucceeds(use('binh', 2));
+    await assertSucceeds(use('binh', 3));
+    await assertFails(use('binh', 4));
+    await assertFails(use('ana', 1, 'binh'));
+    await assertFails(getDoc(doc(db('ana'), 'usage', 'binh')));
+  });
+  test('only admins grant Pro; users read only their own plan', async () => {
+    const grant = (by, uid) => setDoc(doc(db(by), 'premium', uid), {
+      until: new Date(Date.now() + 86400000), plan: 'pro', grantedBy: by, grantedAt: serverTimestamp(),
+    });
+    await assertFails(grant('binh', 'binh'));
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'admins', 'ana'), { role: 'admin' }));
+    await assertSucceeds(grant('ana', 'binh'));
+    await assertSucceeds(getDoc(doc(db('binh'), 'premium', 'binh')));
+    await assertFails(getDoc(doc(db('chi'), 'premium', 'binh')));
+    await assertFails(updateDoc(doc(db('binh'), 'premium', 'binh'), { until: new Date(Date.now() + 9e11) }));
   });
 });

@@ -11,12 +11,21 @@ import 'remote_content.dart';
 /// release. Every entry must name its legal source. Nothing is saved on the
 /// server until "Xuất bản".
 class AdminScreen extends StatefulWidget {
-  const AdminScreen({super.key, required this.bank, required this.initial, required this.publish});
+  const AdminScreen({
+    super.key,
+    required this.bank,
+    required this.initial,
+    required this.publish,
+    this.grantPro,
+  });
 
   /// The bundled bank, to show what a question number holds today.
   final OfflineBank bank;
   final RemoteContent initial;
   final Future<String?> Function(RemoteContent content) publish;
+
+  /// Activates Pro for an account until a date (null in tests).
+  final Future<String?> Function(String uid, DateTime until)? grantPro;
 
   @override
   State<AdminScreen> createState() => _AdminScreenState();
@@ -25,6 +34,29 @@ class AdminScreen extends StatefulWidget {
 class _AdminScreenState extends State<AdminScreen> {
   late List<ContentNotice> _notices = [...widget.initial.notices];
   late List<QuestionPatch> _questions = [...widget.initial.questions];
+  late final _pricing = TextEditingController(text: widget.initial.pricing);
+  final _proUid = TextEditingController();
+  int _proMonths = 6;
+
+  @override
+  void dispose() {
+    _pricing.dispose();
+    _proUid.dispose();
+    super.dispose();
+  }
+
+  Future<void> _grant() async {
+    final uid = _proUid.text.trim();
+    if (uid.length < 10) return _say('Nhập mã tài khoản (người dùng xem ở Cá nhân → Dữ liệu trên máy).');
+    final now = DateTime.now();
+    final until = DateTime(now.year, now.month + _proMonths, now.day, 23, 59);
+    setState(() => _busy = true);
+    final error = await widget.grantPro!(uid, until);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    _say(error ?? 'Đã kích hoạt Pro đến ${until.day}/${until.month}/${until.year}.');
+  }
+
   bool _dirty = false;
   bool _busy = false;
 
@@ -79,7 +111,8 @@ class _AdminScreenState extends State<AdminScreen> {
     );
     if (ok != true) return;
     setState(() => _busy = true);
-    final error = await widget.publish(RemoteContent(notices: _notices, questions: _questions));
+    final error =
+        await widget.publish(RemoteContent(notices: _notices, questions: _questions, pricing: _pricing.text.trim()));
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -169,6 +202,14 @@ class _AdminScreenState extends State<AdminScreen> {
                   }),
                 ),
               ),
+            const SizedBox(height: 14),
+            const SectionTitle('Giá gói Pro', icon: Icons.sell_rounded),
+            TextField(
+              controller: _pricing,
+              maxLength: 200,
+              onChanged: (_) => setState(() => _dirty = true),
+              decoration: const InputDecoration(hintText: 'Ví dụ: 49.000 ₫ / 6 tháng (hiện ở màn Gói Pro)'),
+            ),
             const SizedBox(height: 20),
             FilledButton.icon(
               key: const ValueKey('admin-publish'),
@@ -177,6 +218,32 @@ class _AdminScreenState extends State<AdminScreen> {
               icon: const Icon(Icons.cloud_upload_rounded),
               label: Text(_dirty ? 'Xuất bản' : 'Không có thay đổi'),
             ),
+            if (widget.grantPro != null) ...[
+              const SizedBox(height: 28),
+              const SectionTitle('Kích hoạt gói Pro', icon: Icons.workspace_premium_rounded),
+              const SizedBox(height: 6),
+              const Text(
+                'Sau khi người dùng thanh toán, nhập mã tài khoản của họ (họ xem ở Cá nhân → Dữ liệu trên máy).',
+                style: TextStyle(color: GlassColors.neutral, fontSize: 12.5),
+              ),
+              TextField(
+                key: const ValueKey('pro-uid'),
+                controller: _proUid,
+                decoration: const InputDecoration(labelText: 'Mã tài khoản'),
+              ),
+              DropdownButton<int>(
+                value: _proMonths,
+                items: [
+                  for (final m in const [1, 3, 6, 12, 24]) DropdownMenuItem(value: m, child: Text('$m tháng')),
+                ],
+                onChanged: (v) => setState(() => _proMonths = v ?? 6),
+              ),
+              OutlinedButton.icon(
+                onPressed: _busy ? null : _grant,
+                icon: const Icon(Icons.verified_rounded),
+                label: const Text('Kích hoạt Pro'),
+              ),
+            ],
           ],
         ),
       ),

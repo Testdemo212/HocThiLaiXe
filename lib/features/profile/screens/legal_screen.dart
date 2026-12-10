@@ -36,9 +36,12 @@ const termsSections = <(String, String)>[
         'Văn bản pháp luật và bộ câu hỏi là thông tin do cơ quan nhà nước công bố; ứng dụng không nhận quyền sở hữu đối với các nội dung đó.',
   ),
   (
-    '5. Tính năng trả phí (nếu có)',
-    'Nếu sau này có tính năng trả phí, giá và nội dung được công bố rõ trước khi mua, thanh toán qua cửa hàng ứng dụng '
-        '(Google Play, App Store) và hoàn tiền theo chính sách của cửa hàng đó. Các tính năng hiện có không thu phí.',
+    '5. Miễn phí và gói Pro',
+    'Học, thi thử và tra cứu miễn phí, không cần tài khoản. Thi đua một mình và phòng thi bạn bè cần đăng nhập; '
+        'mỗi tài khoản được mở phòng miễn phí 3 lần (tính chung cả hai), vào phòng của bạn bè không tốn lượt. '
+        'Câu đã lưu và bài học tự xóa sau 48 giờ. Gói Pro mở phòng không giới hạn và giữ câu đã lưu, bài học tới khi bạn xóa. '
+        'Giá và thời hạn gói được công bố trước khi mua. Khi ứng dụng phát hành trên Google Play và App Store, '
+        'thanh toán qua cửa hàng đó và hoàn tiền theo chính sách của cửa hàng.',
   ),
   (
     '6. Giới hạn trách nhiệm',
@@ -67,8 +70,10 @@ const privacySections = <(String, String)>[
     '2. Khi đăng nhập',
     '• Tài khoản: email hoặc tài khoản Google và mã tài khoản, do Google Firebase Authentication quản lý.\n'
         '• Sao lưu: hạng đang ôn, thống kê từng câu và bài học của bạn (tên bài, ghi chú, số câu), lưu trên Google Cloud Firestore. '
+        'Bản miễn phí: bài học và câu đã lưu tự xóa sau 48 giờ; gói Pro giữ tới khi bạn xóa. '
         'Chỉ chính tài khoản của bạn đọc và sửa được; máy chủ chặn mọi tài khoản khác.\n'
-        '• Phòng thi bạn bè: tên hiển thị bạn tự đặt (không bao giờ lấy từ email), mã phòng và kết quả trong phòng; chỉ người trong phòng xem được.',
+        '• Phòng thi bạn bè: tên hiển thị bạn tự đặt (không bao giờ lấy từ email), mã phòng và kết quả trong phòng; chỉ người trong phòng xem được.\n'
+        '• Gói và lượt: số lượt mở phòng miễn phí đã dùng và thời hạn gói Pro của tài khoản; chỉ bạn và quản trị viên xem được.',
   ),
   (
     '3. Bảo vệ ứng dụng',
@@ -84,6 +89,7 @@ const privacySections = <(String, String)>[
     '5. Lưu bao lâu, xóa thế nào',
     'Dữ liệu tài khoản giữ đến khi bạn bấm "Xóa tài khoản" trong mục Cá nhân: bản sao lưu, bài học và tài khoản bị xóa ngay. '
         'Tên hiển thị và kết quả trong một phòng thi còn lại trong phòng đó tới khi trưởng phòng hủy phòng. '
+        'Bộ đếm lượt mở phòng miễn phí (chỉ gồm mã tài khoản và một con số) được giữ lại để lượt miễn phí không bị dùng lại. '
         'Dữ liệu trên máy xóa bằng nút "Xóa dữ liệu ôn luyện trên máy" hoặc khi gỡ ứng dụng.',
   ),
   (

@@ -101,14 +101,15 @@ class FaqAndTermsScreen extends StatelessWidget {
       question: 'Thi đua một mình khác gì thi thử thường?',
       answer:
           'Thi đua một mình dùng đúng cách chấm của phòng thi bạn bè: số câu và thời gian theo cấu trúc đề sát hạch, '
-              'sai câu điểm liệt là không đạt, và báo khi đúng dưới 50% số câu. Chơi một mình không cần '
-              'đăng nhập, không giới hạn lượt và không bị khóa.',
+              'sai câu điểm liệt là không đạt, và báo khi đúng dưới 50% số câu. Cần đăng nhập; mỗi '
+              'lần bắt đầu dùng 1 lượt mở phòng (miễn phí 3 lượt, tính chung với phòng online; gói Pro không giới hạn).',
     ),
     (
       question: 'Phòng thi bạn bè hoạt động thế nào?',
       answer:
           'Bạn bè cùng ôn một đề online, từ 2 đến 10 người cùng hạng; kết quả xếp theo số câu đúng rồi thời gian, '
-              'chỉ để cùng luyện tập. Cần đăng nhập, mỗi người tạo tối đa 5 phòng mỗi ngày, và nếu đúng dưới 50% '
+              'chỉ để cùng luyện tập. Cần đăng nhập; tạo phòng dùng 1 lượt mở phòng (vào phòng bạn bè không tốn lượt), '
+              'tối đa 5 phòng mỗi ngày, và nếu đúng dưới 50% '
               'số câu thì phòng tạm khóa với bạn cho đến khi bạn đạt một bài thi thử.',
     ),
   ];

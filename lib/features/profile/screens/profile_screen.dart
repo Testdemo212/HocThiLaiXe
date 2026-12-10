@@ -11,6 +11,8 @@ import '../../practice/logic/exam_builder.dart';
 import '../../practice/screens/exam_history_screen.dart';
 import '../../practice/screens/exam_launcher.dart';
 import '../../practice/models/practice_exam_config.dart';
+import '../../commerce/pro_screen.dart';
+import '../../commerce/pro_service.dart';
 import '../../content/admin_screen.dart';
 import '../../content/remote_content.dart';
 import '../../study_rooms/data/room_service.dart';
@@ -104,6 +106,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _startSolo(OfflineBank bank, StudyStore store, RoomRules rules) async {
+    // Commercial rules: an account is needed, and each opening uses one of the
+    // free openings unless the account is Pro.
+    if (AuthService.instance.currentUser == null) {
+      await _openLogin();
+      if (!mounted || AuthService.instance.currentUser == null) return;
+    }
+    final blocked = await ProService.instance.useSoloOpen(store);
+    if (!mounted) return;
+    if (blocked != null) {
+      if (blocked == paywallMessage) return _showPaywall();
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(blocked)));
+      return;
+    }
     final startedAt = DateTime.now();
     await launchExam(
       context,
@@ -130,6 +145,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (_) => _SoloResultDialog(rules: rules, record: record),
     );
   }
+
+  Future<void> _showPaywall() async {
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Hết lượt miễn phí'),
+        content: const Text(paywallMessage),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Để sau')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Xem gói Pro')),
+        ],
+      ),
+    );
+    if (go == true && mounted) _openPro();
+  }
+
+  void _openPro() => Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => ProScreen(uid: AuthService.instance.currentUser?.uid)),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -168,6 +202,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      _ProCard(onOpen: _openPro),
+                      const SizedBox(height: 12),
                       _FriendsRoomCard(
                         bank: bank,
                         store: store,
@@ -467,10 +503,10 @@ class _SoloCard extends StatelessWidget {
             style: const TextStyle(color: GlassColors.neutral, height: 1.45),
           ),
           const SizedBox(height: 6),
-          Text(
-            'Dưới ${rules.halfThreshold} câu (50%) nghĩa là cần ôn thêm. Luật này chỉ áp dụng cho '
-            'phòng thi bạn bè khi phòng mở; thi một mình không bị khóa.',
-            style: const TextStyle(color: GlassColors.neutral, fontSize: 12.5, height: 1.4),
+          const Text(
+            'Cần đăng nhập. Mỗi lần bắt đầu dùng 1 lượt mở phòng (miễn phí ${ProService.freeOpens} lượt, '
+            'tính chung với phòng online; gói Pro không giới hạn).',
+            style: TextStyle(color: GlassColors.warning, fontSize: 12.5, height: 1.4),
           ),
           const SizedBox(height: 12),
           SizedBox(
@@ -487,6 +523,64 @@ class _SoloCard extends StatelessWidget {
             style: TextStyle(color: GlassColors.neutral, fontSize: 12),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Plan status and free openings left, with a way to "Gói Pro".
+class _ProCard extends StatelessWidget {
+  const _ProCard({required this.onOpen});
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<ProStatus>(
+      valueListenable: ProService.instance.status,
+      builder: (context, s, _) => Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const ValueKey('pro-card'),
+          borderRadius: BorderRadius.circular(18),
+          onTap: onOpen,
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              gradient: LinearGradient(colors: [
+                const Color(0xFF8B5CF6).withValues(alpha: 0.30),
+                const Color(0xFF22D3EE).withValues(alpha: 0.18),
+              ]),
+              border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.6)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.workspace_premium_rounded, color: GlassColors.warning, size: 30),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(s.isPro ? 'Gói Pro đang dùng' : 'Bản miễn phí',
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                      Text(
+                        !s.signedIn
+                            ? 'Đăng nhập để có ${ProService.freeOpens} lượt mở phòng miễn phí.'
+                            : s.isPro
+                                ? 'Mở phòng không giới hạn, lưu vĩnh viễn.'
+                                : s.known
+                                    ? 'Còn ${s.freeLeft}/${ProService.freeOpens} lượt mở phòng miễn phí · lưu 48 giờ.'
+                                    : 'Đang kiểm tra lượt miễn phí…',
+                        style: const TextStyle(color: GlassColors.neutral, fontSize: 12.5),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -633,8 +727,9 @@ class _FriendsRoomCardState extends State<_FriendsRoomCard> {
           ),
           const SizedBox(height: 8),
           const Text(
-            'Cùng một đề, xếp hạng theo điểm rồi thời gian, từ 2 đến 10 người. Mỗi người tạo tối đa '
-            '5 phòng mỗi ngày. Chỉ vào được phòng cùng hạng bạn đang ôn.',
+            'Cùng một đề, xếp theo điểm rồi thời gian, từ 2 đến 10 người, chỉ để cùng luyện tập. '
+            'Tạo phòng dùng 1 lượt mở phòng (miễn phí ${ProService.freeOpens} lượt; Pro không giới hạn); '
+            'vào phòng của bạn bè không tốn lượt. Chỉ vào được phòng cùng hạng bạn đang ôn.',
             style: TextStyle(color: GlassColors.neutral, fontSize: 12.5, height: 1.4),
           ),
           const SizedBox(height: 6),
@@ -769,6 +864,7 @@ class _AdminEntryState extends State<_AdminEntry> {
                       bank: bank,
                       initial: ContentService.instance.current.value,
                       publish: ContentService.publish,
+                      grantPro: ProService.grant,
                     ),
                   ),
                 );
@@ -900,9 +996,12 @@ class _LessonsSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 4),
-        const Text(
-          'Tự đặt tên, viết ghi chú và gom câu cần nhớ. Bài học giữ tới khi bạn xóa và được sao lưu khi đăng nhập. '
-          'Thêm câu khi đang học bằng nút có dấu cộng trên đầu trang.',
+        Text(
+          store.isPro
+              ? 'Tự đặt tên, viết ghi chú và gom câu cần nhớ. Gói Pro: bài học giữ tới khi bạn xóa. '
+                  'Thêm câu khi đang học bằng nút có dấu cộng trên đầu trang.'
+              : 'Tự đặt tên, viết ghi chú và gom câu cần nhớ. Bài học mới tự xóa sau 48 giờ; '
+                  'gói Pro giữ tới khi bạn xóa. Thêm câu khi đang học bằng nút dấu cộng trên đầu trang.',
           style: TextStyle(color: GlassColors.neutral, fontSize: 12.5, height: 1.4),
         ),
         const SizedBox(height: 10),

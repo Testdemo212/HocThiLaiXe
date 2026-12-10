@@ -11,6 +11,8 @@ Rules là lớp kiểm tra duy nhất phía máy chủ.
 | `userLessons/{uid}` | "Bài học của tôi": `lessons` (tối đa 50: tên, ghi chú, số câu), `updatedAt` | Chỉ chủ tài khoản; xóa khi xóa tài khoản |
 | `admins/{uid}` | Đánh dấu tài khoản quản trị (tạo tay trên Firebase Console) | Chỉ chính người đó đọc; app không ghi được |
 | `content/current` | Nội dung quản trị xuất bản: `notices` (Quy định mới, ≤ 50), `questions` (câu bổ sung/sửa, ≤ 300), `version` tăng dần | Ai cũng đọc; chỉ quản trị ghi; không xóa |
+| `usage/{uid}` | `used`: số lượt mở phòng miễn phí đã dùng (thi đua một mình + tạo phòng online), tăng từng 1, tối đa 3 | Chỉ chủ tài khoản; không xóa được (không đặt lại lượt) |
+| `premium/{uid}` | Gói Pro: `until`, `plan`, `grantedBy`, `grantedAt` | Chủ tài khoản và quản trị đọc; chỉ quản trị ghi |
 | `roomQuota/{uid}` | Số phòng đã tạo hôm nay (tối đa 5) | Chủ tài khoản, chỉ cùng lúc tạo phòng |
 | `rooms/{roomId}` | Phòng thi: trưởng phòng, hạng, trạng thái, thành viên (≤ 10), tên hiển thị `names` (mỗi người chỉ ghi tên mình, ≤ 30 ký tự), danh sách câu, phút, điểm đạt | Ai đăng nhập cũng mở được theo mã; không liệt kê |
 | `rooms/{roomId}/results/{uid}` | Kết quả: số câu đúng, sai điểm liệt, số giây | Thành viên đọc; mỗi người ghi 1 lần, trước khi hết giờ + 2 phút |
@@ -52,3 +54,9 @@ CI chạy tự động khi đổi `firestore.rules` hoặc cấu hình đề (`.
 2. Firebase Console → Firestore Database → Dữ liệu → **Bắt đầu tập hợp** `admins` → ID tài liệu = uid đó → thêm trường `role` = `admin` → Lưu.
 3. Mở lại tab Cá nhân: nút **Quản trị nội dung** xuất hiện ở mục Tài khoản.
 Gỡ quyền: xóa tài liệu `admins/{uid}`. Mọi câu hỏi và quy định đăng lên phải ghi văn bản căn cứ.
+
+## Quy tắc thương mại (12/2026)
+
+- Thi đua một mình và phòng thi bạn bè cần đăng nhập. Mỗi tài khoản 3 lượt mở phòng miễn phí, tính chung; vào phòng của bạn bè không tốn lượt. Tạo phòng online ghi `usage` trong cùng batch, rules kiểm tra.
+- Câu đã lưu và bài học tự xóa sau 48 giờ (bản miễn phí); gói Pro giữ tới khi xóa. Bài học tạo trước 12/2026 không có hạn.
+- Gói Pro hiện do quản trị kích hoạt (Cá nhân → Quản trị nội dung → Kích hoạt gói Pro). Khi lên Google Play phải chuyển sang Google Play Billing (chính sách thanh toán của Play) và bỏ nút "Liên hệ nâng cấp" trong bản phát hành trên Play.

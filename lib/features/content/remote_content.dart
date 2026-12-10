@@ -125,7 +125,7 @@ class QuestionPatch {
 /// What the admins published in `content/current` (see firestore.rules).
 @immutable
 class RemoteContent {
-  const RemoteContent({this.version = 0, this.notices = const [], this.questions = const []});
+  const RemoteContent({this.version = 0, this.notices = const [], this.questions = const [], this.pricing = ''});
 
   static const maxNotices = 50;
   static const maxQuestions = 300;
@@ -134,12 +134,17 @@ class RemoteContent {
   final List<ContentNotice> notices;
   final List<QuestionPatch> questions;
 
+  /// Price text of the Pro plan shown on "Gói Pro" (set by admins), e.g.
+  /// "49.000 ₫ / 6 tháng". Empty = not shown.
+  final String pricing;
+
   static const empty = RemoteContent();
 
   Map<String, dynamic> toJson() => {
         'version': version,
         'notices': [for (final n in notices) n.toJson()],
         'questions': [for (final q in questions) q.toJson()],
+        'pricing': pricing,
       };
 
   static RemoteContent fromJson(Map<String, dynamic>? data) {
@@ -147,6 +152,7 @@ class RemoteContent {
     final version = data['version'];
     return RemoteContent(
       version: version is int ? version : 0,
+      pricing: data['pricing'] is String ? (data['pricing'] as String).trim() : '',
       notices: [
         for (final raw in (data['notices'] is List ? data['notices'] as List : const []))
           if (ContentNotice.fromJson(raw) case final n?) n,

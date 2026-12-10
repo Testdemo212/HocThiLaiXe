@@ -92,14 +92,41 @@ void main() {
     await tester.pumpWidget(host(store));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.byKey(const ValueKey('open-terms')), 300);
+    await tester.ensureVisible(find.byKey(const ValueKey('open-terms')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('open-terms')));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('5. Miễn phí và gói Pro'), 200,
+        scrollable: find
+            .descendant(
+                of: find.byType(TabBarView),
+                matching: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down))
+            .first);
     expect(find.text('3. Sử dụng đúng mục đích'), findsOneWidget);
+    expect(find.text('5. Miễn phí và gói Pro'), findsOneWidget);
     await tester.tap(find.text('Quyền riêng tư'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.textContaining('91/2025/QH15'), 200,
-        scrollable: find.byType(Scrollable).last);
+        scrollable: find
+            .descendant(
+                of: find.byType(TabBarView),
+                matching: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down))
+            .first);
     expect(find.textContaining('91/2025/QH15'), findsOneWidget);
+  });
+
+  testWidgets('a guest is sent to sign in before "Thi đua một mình"', (tester) async {
+    final store = await freshStore();
+    await tester.pumpWidget(host(store));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Bắt đầu thi'), 200);
+    await tester.ensureVisible(find.text('Bắt đầu thi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bắt đầu thi'));
+    await tester.pumpAndSettle();
+    expect(find.text('Đăng nhập thibanglx'), findsOneWidget);
+    expect(store.history, isEmpty);
+    expect(find.textContaining('Đăng nhập để có 3 lượt'), findsNothing); // covered by the login page
   });
 
   testWidgets('a locked learner cannot open friend rooms', (tester) async {
