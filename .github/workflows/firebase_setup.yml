@@ -1,0 +1,75 @@
+name: Firebase setup (register app pyincc.hocthigplx)
+
+# One-off: registers the Android and iOS apps pyincc.hocthigplx in Firebase
+# the project the service-account key belongs to, adds the release-key fingerprints, downloads
+# google-services.json and GoogleService-Info.plist and commits them to the
+# given branch. Needs the repository secret FIREBASE_SERVICE_ACCOUNT (JSON key
+# of a service account with the "Firebase Admin" role). Safe to run twice:
+# apps that already exist are reused.
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch that receives the config files
+        default: chore/dong-bo-ten-hocthigplx
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    env:
+      PKG: pyincc.hocthigplx
+      SHA1: 3C1882EA9CF83FD585326854C7246D6E773072F7
+      SHA256: B40B642A518816F97A052C89F2AFCF294E18980D92EBFD8BB87E337EF9146CE6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+      - name: Credentials
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then echo "::error::Add the FIREBASE_SERVICE_ACCOUNT secret first."; exit 1; fi
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+          # The project id is read from the key itself, so it is always right.
+          project=$(jq -r '.project_id' "$RUNNER_TEMP/sa.json")
+          echo "Firebase project: $project"
+          echo "PROJECT=$project" >> "$GITHUB_ENV"
+      - run: npm install -g firebase-tools@13
+      - name: Android app
+        run: |
+          set -e
+          id=$(firebase apps:list ANDROID --project "$PROJECT" --json | jq -r --arg p "$PKG" '.result[] | select(.packageName==$p) | .appId' | head -1)
+          if [ -z "$id" ]; then
+            id=$(firebase apps:create ANDROID "pyincc-hocthigplx Android" --package-name "$PKG" --project "$PROJECT" --json | jq -r '.result.appId')
+          fi
+          echo "Android app: $id"
+          have=$(firebase apps:android:sha:list "$id" --project "$PROJECT" --json | jq -r '.result[].shaHash' | tr 'a-f' 'A-F' | tr -d ':')
+          for s in "$SHA1" "$SHA256"; do
+            echo "$have" | grep -qx "$s" || firebase apps:android:sha:create "$id" "$s" --project "$PROJECT"
+          done
+          firebase apps:sdkconfig ANDROID "$id" --project "$PROJECT" -o android/app/google-services.json
+      - name: iOS app
+        run: |
+          set -e
+          id=$(firebase apps:list IOS --project "$PROJECT" --json | jq -r --arg p "$PKG" '.result[] | select(.bundleId==$p) | .appId' | head -1)
+          if [ -z "$id" ]; then
+            id=$(firebase apps:create IOS "pyincc-hocthigplx iOS" --bundle-id "$PKG" --project "$PROJECT" --json | jq -r '.result.appId')
+          fi
+          echo "iOS app: $id"
+          firebase apps:sdkconfig IOS "$id" --project "$PROJECT" -o ios/Runner/GoogleService-Info.plist
+      - name: Commit the config files
+        run: |
+          rm -f "$RUNNER_TEMP/sa.json"
+          grep -q "\"package_name\": \"$PKG\"" android/app/google-services.json
+          grep -q "<string>$PKG</string>" ios/Runner/GoogleService-Info.plist
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android/app/google-services.json ios/Runner/GoogleService-Info.plist
+          git diff --cached --quiet && { echo "No change."; exit 0; }
+          git commit -m "Firebase config for pyincc.hocthigplx (from project $PROJECT)"
+          git push origin "HEAD:${{ inputs.branch }}"
