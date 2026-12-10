@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/brand.dart';
 import 'core/layout.dart';
 import 'core/theme/glass_theme.dart';
+import 'core/security/app_integrity.dart';
 import 'data/offline_bank.dart';
 import 'features/commerce/pro_service.dart';
 import 'features/content/remote_content.dart';
@@ -45,6 +46,7 @@ void main() async {
   // cannot start, the app still opens: lessons and practice work offline and
   // only the account features report that sign-in is not ready.
   try {
+    await AppIntegrity.check();
     await Firebase.initializeApp();
     try {
       // App Check: Firebase only serves genuine copies of this app (Play
@@ -61,6 +63,10 @@ void main() async {
     // testing on a debug build never fills the dashboard.
     final crashlytics = FirebaseCrashlytics.instance;
     await crashlytics.setCrashlyticsCollectionEnabled(const bool.fromEnvironment('dart.vm.product'));
+    // Which copy reports: unofficial (re-signed) copies and the store that
+    // installed the app, to watch for cracked builds.
+    await crashlytics.setCustomKey('official_build', AppIntegrity.isOfficial);
+    await crashlytics.setCustomKey('installer', AppIntegrity.installer ?? 'file');
     FlutterError.onError = crashlytics.recordFlutterFatalError;
     PlatformDispatcher.instance.onError = (error, stack) {
       crashlytics.recordError(error, stack, fatal: true);

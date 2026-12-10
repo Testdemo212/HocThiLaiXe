@@ -5,6 +5,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../core/security/app_integrity.dart';
+
 import '../practice/data/study_store.dart';
 
 /// Where an account's backup lives. Abstract so tests run without Firebase.
@@ -126,6 +128,7 @@ class ProgressSync with WidgetsBindingObserver {
   }
 
   Future<void> _onUid(String? uid) async {
+    if (!AppIntegrity.isOfficial) uid = null;
     _uid = uid;
     _lastPushed = null;
     final restore = Completer<bool>();
@@ -171,6 +174,7 @@ class ProgressSync with WidgetsBindingObserver {
   /// Writes the backup if signed in, something changed and (unless [force])
   /// the last write is at least [minInterval] old.
   Future<void> push({bool force = false}) async {
+    if (!AppIntegrity.isOfficial) return;
     final uid = _uid;
     if (uid == null || _busy) return;
     // Never back up before the account's backup has been merged in.

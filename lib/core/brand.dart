@@ -19,6 +19,10 @@ abstract final class Brand {
   static const publisher = 'PYINCC';
   static const publisherLine = 'Phát triển bởi $publisher';
 
+  /// Copyright line of the app (code, design, name and logo; not the legal
+  /// texts and the official question bank, which nobody owns).
+  static const copyright = '© 2026 $publisher. Bảo lưu mọi quyền.';
+
   /// Logo of the publisher, also the launcher icon.
   static const logoAsset = 'assets/brand/pyincc_logo.png';
 
