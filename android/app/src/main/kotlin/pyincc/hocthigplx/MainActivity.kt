@@ -1,4 +1,4 @@
-package app.thibanglx.gplx
+package pyincc.hocthigplx
 
 import android.content.pm.PackageManager
 import android.os.Build
@@ -12,7 +12,7 @@ import java.security.MessageDigest
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.thibanglx/integrity")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "pyincc.hocthigplx/integrity")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     // SHA-256 of the certificates this installed APK is signed with.

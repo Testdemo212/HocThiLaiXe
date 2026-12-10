@@ -3,7 +3,7 @@
 ## Hiện trạng
 
 - Khóa upload thật đã tạo ngày 05/12/2026 (alias `upload`, RSA 2048, hạn 30 năm). Chủ dự án giữ file `.jks` và mật khẩu.
-- Vân tay đã thêm vào Firebase (app Android `app.thibanglx.gplx`):
+- Vân tay đã thêm vào Firebase (app Android `pyincc.hocthigplx`):
   - SHA-1 `3C:18:82:EA:9C:F8:3F:D5:85:32:68:54:C7:24:6D:6E:77:30:72:F7`
   - SHA-256 `B4:0B:64:2A:51:88:16:F9:7A:05:2C:89:F2:AF:CF:29:4E:18:98:0D:92:EB:FD:8B:B8:7E:33:7E:F9:14:6C:E6`
 - GitHub Secrets: `RELEASE_KEYSTORE_BASE64`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`.

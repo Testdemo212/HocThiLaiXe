@@ -19,7 +19,7 @@ class AppIntegrity {
     'B4:0B:64:2A:51:88:16:F9:7A:05:2C:89:F2:AF:CF:29:4E:18:98:0D:92:EB:FD:8B:B8:7E:33:7E:F9:14:6C:E6',
   };
 
-  static const _channel = MethodChannel('app.thibanglx/integrity');
+  static const _channel = MethodChannel('pyincc.hocthigplx/integrity');
 
   static bool _checked = false;
   static bool _official = true;

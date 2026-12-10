@@ -1,4 +1,4 @@
-# thibanglx — Tab 4 "Tiện ích"
+# Học Thi GPLX — Tab 4 "Tiện ích"
 
 Cập nhật: 2026-12-02. Mã nguồn: `lib/features/utilities/`. Khảo sát nền: [`EXTERNAL_RESEARCH.md`](EXTERNAL_RESEARCH.md).
 
@@ -35,8 +35,8 @@ Mở tab không gọi mạng; chỉ khi người dùng mở mục Tin tức thì
   (Báo Chính phủ, hiểu là giờ Việt Nam). Kiểu lạ thì bài không có giờ và xếp cuối.
 
 ## 3. Góp ý và hỗ trợ
-- App **không tự gửi** gì. Nội dung được dựng thành liên kết `mailto:` (tiêu đề `[thibanglx] <loại>`, thân thư kèm dòng
-  "Ứng dụng: thibanglx") và giao cho ứng dụng thư. Không kèm dữ liệu cá nhân hay kết quả học.
+- App **không tự gửi** gì. Nội dung được dựng thành liên kết `mailto:` (tiêu đề `[Học Thi GPLX] <loại>`, thân thư kèm dòng
+  "Ứng dụng: Học Thi GPLX") và giao cho ứng dụng thư. Không kèm dữ liệu cá nhân hay kết quả học.
 - Hộp thư mặc định là email liên hệ đã công bố trong README (`pyincc@bothelper.vn`). Đổi khi build:
   `--dart-define=SUPPORT_EMAIL=<địa chỉ>`. Truyền giá trị rỗng thì app chuyển sang trang góp ý công khai của repo
   (`https://github.com/Testdemo212/HocThiLaiXe/issues/new?...`, cần tài khoản GitHub).

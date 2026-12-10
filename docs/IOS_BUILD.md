@@ -1,4 +1,4 @@
-# thibanglx — Bản iOS (iPhone)
+# Học Thi GPLX — Bản iOS (iPhone)
 
 Cập nhật: 2026-12-08. Đã gộp vào `main` (PR #52, #53).
 
@@ -6,8 +6,8 @@ Cập nhật: 2026-12-08. Đã gộp vào `main` (PR #52, #53).
 
 | Mục | Giá trị | Ghi chú |
 |---|---|---|
-| Bundle ID | `app.thibanglx.gplx` | Trùng `applicationId` Android, để Firebase và cửa hàng dùng chung một định danh |
-| Tên trên màn hình | `thibanglx` | Giống Android |
+| Bundle ID | `pyincc.hocthigplx` | Trùng `applicationId` Android, để Firebase và cửa hàng dùng chung một định danh |
+| Tên trên màn hình | `Học Thi GPLX` | Giống Android |
 | iOS tối thiểu | 13.0 | Firebase (firebase_core, cloud_firestore, firebase_auth) yêu cầu iOS 13 trở lên |
 | Icon | Chuyển từ icon vector Android | Nền kín màu `#123B5D` vì Apple không nhận icon trong suốt; iOS tự bo góc |
 | Ngôn ngữ | `vi` | Hộp thoại hệ thống hiển thị tiếng Việt |
@@ -24,7 +24,7 @@ Cập nhật: 2026-12-08. Đã gộp vào `main` (PR #52, #53).
 
 ## Việc chủ dự án cần làm
 
-1. ~~Đăng ký app iOS trong Firebase~~ — **đã xong 2026-12-07**: app iOS `app.thibanglx.gplx` đã đăng ký trong project **Pyincc-Thigplx**, file `ios/Runner/GoogleService-Info.plist` đã có trong repo (không phải bí mật, giống `google-services.json`).
+1. ~~Đăng ký app iOS trong Firebase~~ — **đã xong 2026-12-07**: app iOS `pyincc.hocthigplx` đã đăng ký trong project **Pyincc-Thigplx**, file `ios/Runner/GoogleService-Info.plist` đã có trong repo (không phải bí mật, giống `google-services.json`).
 2. **Tài khoản Apple Developer Program (99 USD/năm) — cần quyết định chi phí.** Không có tài khoản thì file `.ipa` chưa ký **không cài được lên iPhone bình thường**, không lên được TestFlight hay App Store. Bản build hiện tại dùng để kiểm chứng code chạy được trên iOS.
 3. **Trước khi nộp App Store: thêm "Đăng nhập bằng Apple".** App có đăng nhập Google, nên theo quy định 4.8 của Apple phải có thêm một cách đăng nhập bảo vệ quyền riêng tư; Sign in with Apple đáp ứng quy định này. Việc này làm sau khi có tài khoản Apple Developer (cần bật capability và cấu hình nhà cung cấp Apple trong Firebase).
 

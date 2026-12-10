@@ -1,15 +1,16 @@
 # Firebase: cấu hình đăng nhập
 
-Dự án Firebase: `pyincc-thigplx` (số dự án 438305859911). Ứng dụng Android: `app.thibanglx.gplx`.
+Dự án Firebase: tên hiển thị `Pyincc-hocthigplx`, mã dự án `pyincc-thigplx` (Firebase không cho đổi mã), số dự án 438305859911.
+Ứng dụng Android và iOS: `pyincc.hocthigplx`. Vân tay chỉ dùng khóa phát hành (SHA-1 `3C:18:82:EA:…:72:F7`, SHA-256 `B4:0B:64:2A:…:6C:E6`); khóa test CI `F7:D8:…` không đăng ký nên bản build thử không đăng nhập Google được.
 File `android/app/google-services.json` nằm trong repo; nó chỉ chứa định danh công khai, không có khóa riêng tư.
 
 ## Việc của chủ dự án trên Firebase Console
 
 1. **Authentication → Sign-in method:** bật **Email/Password** và **Google**.
    - Google: chọn email hỗ trợ dự án, lưu.
-2. **Project Settings → General → Your apps → `app.thibanglx.gplx` → Add fingerprint:** thêm SHA-1 của khóa ký CI (xem mục "SHA-1 và lỗi `invalid-cert-hash`" bên dưới). Đây là bước **bắt buộc** để đăng nhập Google chạy được trên APK do CI dựng, không phải tùy chọn.
+2. **Project Settings → General → Your apps → `pyincc.hocthigplx` → Add fingerprint:** thêm SHA-1 của khóa ký CI (xem mục "SHA-1 và lỗi `invalid-cert-hash`" bên dưới). Đây là bước **bắt buộc** để đăng nhập Google chạy được trên APK do CI dựng, không phải tùy chọn.
 3. **Google Cloud Console → APIs & Services → Credentials:** các khóa API do Firebase tạo đã được giới hạn theo danh sách API (25 API), giữ nguyên.
-   - *Application restrictions* (Android apps) cần **cả tên gói `app.thibanglx.gplx` và SHA-1** của khóa ký phát hành thật (không phải khóa CI test ở trên). Chưa bật giới hạn này vì chưa có khóa ký phát hành cố định — bật sau khi có.
+   - *Application restrictions* (Android apps) cần **cả tên gói `pyincc.hocthigplx` và SHA-1** của khóa ký phát hành thật (không phải khóa CI test ở trên). Chưa bật giới hạn này vì chưa có khóa ký phát hành cố định — bật sau khi có.
 4. **Billing:** đặt cảnh báo ngân sách (chưa cần nâng Blaze cho đăng nhập; cần khi thêm Cloud Functions cho phòng thi online).
 
 ## Cách đăng nhập trong app

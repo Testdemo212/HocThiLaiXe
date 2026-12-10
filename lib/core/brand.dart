@@ -3,7 +3,7 @@
 /// Every screen that prints the app name must use [Brand] so the name cannot
 /// drift between tabs, dialogs and the Android launcher label.
 abstract final class Brand {
-  static const name = 'thibanglx';
+  static const name = 'Học Thi GPLX';
 
   /// Keep this in sync with the `version:` line in pubspec.yaml (the part
   /// before the build number after `+`). Written in Vietnamese like the rest
@@ -22,7 +22,7 @@ abstract final class Brand {
   /// Copyright line of the app (code, design, name and logo; not the legal
   /// texts and the official question bank, which nobody owns).
   /// Public website (privacy, terms, account deletion), on Firebase Hosting.
-  static const siteHost = 'hocthibanglx.bothelper.vn';
+  static const siteHost = 'hocthigplx.bothelper.vn';
   static const siteUrl = 'https://$siteHost';
 
   static const copyright = '© 2026 $publisher. Bảo lưu mọi quyền.';

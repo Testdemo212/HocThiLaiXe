@@ -46,7 +46,7 @@ void main() {
     await pump(tester);
 
     expect(find.text('Tiện ích'), findsOneWidget);
-    expect(find.text('thibanglx (Phiên bản 1.0.0) · Phát triển bởi PYINCC'), findsOneWidget);
+    expect(find.text('Học Thi GPLX (Phiên bản 1.0.0) · Phát triển bởi PYINCC'), findsOneWidget);
     // Headlines and answers are on the page, no extra screen needed.
     expect(find.text('CSGT xử phạt nồng độ cồn dịp cuối năm'), findsOneWidget);
     expect(find.textContaining('Báo thử'), findsWidgets);
@@ -131,7 +131,7 @@ void main() {
     await tester.pump();
 
     expect(opened.single.host, 'github.com');
-    expect(opened.single.queryParameters['title'], '[thibanglx] Báo lỗi câu hỏi');
+    expect(opened.single.queryParameters['title'], '[Học Thi GPLX] Báo lỗi câu hỏi');
     expect(opened.single.queryParameters['body'], contains('Câu 12 sai đáp án'));
   });
 

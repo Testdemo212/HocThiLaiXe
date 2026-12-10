@@ -67,14 +67,14 @@ jobs:
         run: |
           mkdir -p build/ipa/Payload
           cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
-          cd build/ipa && zip -qry thibanglx-unsigned.ipa Payload
-          ls -lh thibanglx-unsigned.ipa
+          cd build/ipa && zip -qry hocthigplx-unsigned.ipa Payload
+          ls -lh hocthigplx-unsigned.ipa
 
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
         with:
           name: iOS-IPA-unsigned
-          path: build/ipa/thibanglx-unsigned.ipa
+          path: build/ipa/hocthigplx-unsigned.ipa
 
       # Needed to read obfuscated Dart stack traces from iOS crash reports.
       - name: Upload Dart symbols (iOS)

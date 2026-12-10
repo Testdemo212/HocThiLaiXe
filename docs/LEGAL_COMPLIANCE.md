@@ -1,4 +1,4 @@
-# thibanglx — Tài liệu tuân thủ pháp lý (Legal Compliance)
+# Học Thi GPLX — Tài liệu tuân thủ pháp lý (Legal Compliance)
 
 Cập nhật 2026-12-05. Đây là tài liệu kỹ thuật ghi lại căn cứ mà app đang dùng, **không phải ý kiến pháp lý**.
 Cần luật sư tư vấn trước khi phát hành thương mại.
