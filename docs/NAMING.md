@@ -2,7 +2,7 @@
 
 | Chỗ dùng | Giá trị |
 |---|---|
-| Tên dự án (Firebase, tài liệu) | **Pyincc-hocthigplx** |
+| Tên dự án (Firebase, tài liệu) | **pyincc-hocthigplx** |
 | Tên gói Android (`applicationId`) và Bundle ID iOS | **pyincc.hocthigplx** |
 | Tên hiện dưới biểu tượng và trong app | **Học Thi GPLX** |
 | Nhà phát triển | **PYINCC** |
