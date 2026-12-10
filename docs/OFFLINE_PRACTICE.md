@@ -1,4 +1,4 @@
-# thibanglx — Ôn luyện offline — quyết định và phạm vi (2026-12-02)
+# Học Thi GPLX — Ôn luyện offline — quyết định và phạm vi (2026-12-02)
 
 ## Quyết định của chủ dự án (2026-12-02)
 - **Chấm điểm tại máy cho Ôn luyện cá nhân**, như các app ôn thi hiện hành: bộ 600 câu **và đáp án** được đóng gói

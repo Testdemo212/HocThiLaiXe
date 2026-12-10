@@ -1,4 +1,4 @@
-# thibanglx — Question Bank Import Specification
+# Học Thi GPLX — Question Bank Import Specification
 
 ## Purpose
 

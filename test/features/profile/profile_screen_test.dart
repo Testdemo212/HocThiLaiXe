@@ -124,7 +124,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Bắt đầu thi'));
     await tester.pumpAndSettle();
-    expect(find.text('Đăng nhập thibanglx'), findsOneWidget);
+    expect(find.text('Đăng nhập Học Thi GPLX'), findsOneWidget);
     expect(store.history, isEmpty);
     expect(find.textContaining('Đăng nhập để có 3 lượt'), findsNothing); // covered by the login page
   });

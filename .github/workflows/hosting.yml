@@ -1,6 +1,6 @@
 name: Publish website (Firebase Hosting)
 
-# site/ -> https://hocthibanglx.bothelper.vn (privacy, terms, account deletion).
+# site/ -> https://hocthigplx.bothelper.vn (privacy, terms, account deletion).
 # Needs the repository secret FIREBASE_SERVICE_ACCOUNT: the JSON key of a
 # service account of project pyincc-thigplx with the "Firebase Hosting Admin" role.
 on:

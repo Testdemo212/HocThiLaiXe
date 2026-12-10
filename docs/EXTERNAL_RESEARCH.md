@@ -1,4 +1,4 @@
-# thibanglx — Khảo sát bên ngoài
+# Học Thi GPLX — Khảo sát bên ngoài
 
 Cập nhật: 2026-12-02. Ghi lại những gì đã tìm, kết luận, và **những gì không tìm được**. Không phải ý kiến pháp lý.
 
@@ -25,12 +25,12 @@ Cập nhật: 2026-12-02. Ghi lại những gì đã tìm, kết luận, và **n
 
 **Điểm chung đáng học:** (1) mọi repo nghiêm túc đều tách *nội dung chính thức* khỏi *nội dung tự biên soạn* và ghi rõ;
 (2) phần lớn lấy đáp án từ gạch chân trong PDF và nói thẳng rằng chưa đối chiếu hết; (3) một số có bước kiểm tra tự động
-dữ liệu; (4) tìm kiếm không dấu và mục tiêu học mỗi ngày là tính năng phổ biến, thibanglx chưa có.
+dữ liệu; (4) tìm kiếm không dấu và mục tiêu học mỗi ngày là tính năng phổ biến, Học Thi GPLX chưa có.
 
 ## 3. Chức năng các ứng dụng ôn thi 600 câu (App Store và repo ở mục 2)
 Tổng hợp từ mô tả của các ứng dụng (nguồn ở mục 5):
 
-| Chức năng | Có ở ứng dụng khác | Trạng thái ở thibanglx |
+| Chức năng | Có ở ứng dụng khác | Trạng thái ở Học Thi GPLX |
 |---|---|---|
 | Học offline, không cần mạng | Có | Có |
 | 600 câu, 60 câu điểm liệt, chia theo chủ đề / chương | Có | Có |

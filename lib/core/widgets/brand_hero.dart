@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../brand.dart';
 import '../theme/glass_theme.dart';
 
-/// The thibanglx hero: the PYINCC logo and the name as a wordmark. Used as the hero at the top of the home screen.
+/// The Học Thi GPLX hero: the PYINCC logo and the name as a wordmark. Used as the hero at the top of the home screen.
 class BrandHero extends StatelessWidget {
   const BrandHero({super.key, this.subtitle, this.size = 58});
 

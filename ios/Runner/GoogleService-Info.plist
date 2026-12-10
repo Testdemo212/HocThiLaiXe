@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>438305859911-srh6stftauf6jhcn7d0b1u673hacuamu.apps.googleusercontent.com</string>
+	<string>438305859911-6satminud7672vefsfptqhsb5h5k9n3h.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.438305859911-srh6stftauf6jhcn7d0b1u673hacuamu</string>
+	<string>com.googleusercontent.apps.438305859911-6satminud7672vefsfptqhsb5h5k9n3h</string>
 	<key>ANDROID_CLIENT_ID</key>
-	<string>438305859911-kf8b0f6p8r4qjpb7h9ss5kl8m2mkjkr6.apps.googleusercontent.com</string>
+	<string>438305859911-6paj08iffa3g4fld508qgeqg2vq5ls6i.apps.googleusercontent.com</string>
 	<key>API_KEY</key>
 	<string>AIzaSyCz8B7v_EBt4HeYzufoctWGvBxQTWnBeIY</string>
 	<key>GCM_SENDER_ID</key>
@@ -15,7 +15,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>app.thibanglx.gplx</string>
+	<string>pyincc.hocthigplx</string>
 	<key>PROJECT_ID</key>
 	<string>pyincc-thigplx</string>
 	<key>STORAGE_BUCKET</key>
@@ -31,6 +31,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:438305859911:ios:db9cad25e7643259568462</string>
+	<string>1:438305859911:ios:dda27c77fd90ff2e568462</string>
 </dict>
 </plist>

@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>thibanglx</string>
+	<string>Học Thi GPLX</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -13,7 +13,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>thibanglx</string>
+	<string>Học Thi GPLX</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -52,7 +52,7 @@
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>GIDClientID</key>
-	<string>438305859911-srh6stftauf6jhcn7d0b1u673hacuamu.apps.googleusercontent.com</string>
+	<string>438305859911-6satminud7672vefsfptqhsb5h5k9n3h.apps.googleusercontent.com</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -60,7 +60,7 @@
 			<string>Editor</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.438305859911-srh6stftauf6jhcn7d0b1u673hacuamu</string>
+				<string>com.googleusercontent.apps.438305859911-6satminud7672vefsfptqhsb5h5k9n3h</string>
 			</array>
 		</dict>
 	</array>

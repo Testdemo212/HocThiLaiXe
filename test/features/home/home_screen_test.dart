@@ -38,7 +38,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('thibanglx'), findsOneWidget);
+    expect(find.text('Học Thi GPLX'), findsOneWidget);
     expect(find.textContaining('Phiên bản 1.0.0'), findsOneWidget);
     // Entries that only duplicated the bottom tabs are gone.
     expect(find.text('Tất cả chế độ ôn luyện'), findsNothing);

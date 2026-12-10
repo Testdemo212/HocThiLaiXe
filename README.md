@@ -1,10 +1,10 @@
-# thibanglx — Ôn thi lý thuyết GPLX ô tô
+# Học Thi GPLX — Ôn thi lý thuyết GPLX ô tô
 
 Ứng dụng Android và iOS (Flutter) ôn luyện lý thuyết Giấy phép lái xe các hạng **B, C1, C, D1, D2, D**, dùng bộ
 **600 câu hỏi sát hạch do Cục Cảnh sát giao thông (Bộ Công an) ban hành năm 2025**
-(Công văn 2262/CSGT-P5 ngày 07/05/2025, áp dụng từ 01/06/2025). Gói ứng dụng: `app.thibanglx.gplx`.
+(Công văn 2262/CSGT-P5 ngày 07/05/2025, áp dụng từ 01/06/2025). Gói ứng dụng: `pyincc.hocthigplx`.
 
-> thibanglx là công cụ học tập độc lập, **không phải ứng dụng chính thức** của Cục Cảnh sát giao thông hay
+> Học Thi GPLX là công cụ học tập độc lập, **không phải ứng dụng chính thức** của Cục Cảnh sát giao thông hay
 > Bộ Công an. Kết quả thi thử chỉ để tham khảo, không thay thế kết quả sát hạch chính thức.
 
 Ứng dụng **không có thi mô phỏng** (bỏ với ô tô từ 01/07/2026 theo Thông tư 108/2026/TT-BCA). Phần học luôn đủ **600 câu**,
