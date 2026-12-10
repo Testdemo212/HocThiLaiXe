@@ -1,6 +1,6 @@
 # Firestore Security Rules
 
-Project `pyincc-thigplx`, database `(default)`, vùng `asia-southeast1`, gói Spark (miễn phí, không Cloud Functions).
+Project `pyincc-tighplx`, database `(default)`, vùng `asia-southeast1`, gói Spark (miễn phí, không Cloud Functions).
 Rules là lớp kiểm tra duy nhất phía máy chủ.
 
 ## Dữ liệu
