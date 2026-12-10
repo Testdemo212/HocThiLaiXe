@@ -11,6 +11,7 @@ import '../../practice/logic/exam_builder.dart';
 import '../../practice/screens/exam_history_screen.dart';
 import '../../practice/screens/exam_launcher.dart';
 import '../../practice/models/practice_exam_config.dart';
+import '../../../core/security/app_integrity.dart';
 import '../../commerce/pro_screen.dart';
 import '../../commerce/pro_service.dart';
 import '../../content/admin_screen.dart';
@@ -182,6 +183,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
+          if (!AppIntegrity.isOfficial)
+            Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: GlassColors.danger.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: GlassColors.danger.withValues(alpha: 0.6)),
+              ),
+              child: const Text(AppIntegrity.blockedMessage, style: TextStyle(height: 1.4)),
+            ),
           _AccountHeader(user: user, opening: _isOpeningLogin, onLogin: _openLogin),
           const SizedBox(height: 16),
           FutureBuilder<(OfflineBank, StudyStore)>(

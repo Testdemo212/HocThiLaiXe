@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../../../core/security/app_integrity.dart';
 import '../../../data/offline_bank.dart';
 import '../../commerce/pro_service.dart';
 import '../../practice/data/study_store.dart';
@@ -183,6 +184,7 @@ class RoomService implements RoomBackend {
     required String license,
     int? setNumber,
   }) async {
+    if (!AppIntegrity.isOfficial) return const RoomOutcome.fail(AppIntegrity.blockedMessage);
     final me = uid;
     if (me == null) return const RoomOutcome.fail('Cần đăng nhập để tạo phòng.');
     if (store.roomLocked) return const RoomOutcome.fail(roomLockedMessage);
@@ -244,6 +246,7 @@ class RoomService implements RoomBackend {
   }
 
   Future<RoomOutcome> join(String rawCode, StudyStore store) async {
+    if (!AppIntegrity.isOfficial) return const RoomOutcome.fail(AppIntegrity.blockedMessage);
     final me = uid;
     if (me == null) return const RoomOutcome.fail('Cần đăng nhập để vào phòng.');
     if (store.roomLocked) return const RoomOutcome.fail(roomLockedMessage);

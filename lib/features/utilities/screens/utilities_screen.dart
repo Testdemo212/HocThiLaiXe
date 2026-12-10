@@ -213,6 +213,10 @@ class _UtilitiesScreenState extends State<UtilitiesScreen> {
             'Cục Cảnh sát giao thông. Tin và trang tra cứu thuộc về bên thứ ba, mở ngay trong ứng dụng.',
             icon: Icons.gpp_maybe_rounded,
           ),
+          const SizedBox(height: 12),
+          const Center(
+            child: Text(Brand.copyright, style: TextStyle(color: GlassColors.neutral, fontSize: 12)),
+          ),
         ],
       ),
     );

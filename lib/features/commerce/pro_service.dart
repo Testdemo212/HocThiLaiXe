@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../core/security/app_integrity.dart';
 import '../practice/data/study_store.dart';
 
 /// Commercial rules (12/2026), checked again by firestore.rules:
@@ -83,6 +84,7 @@ class ProService {
   /// Uses one free opening for "Thi đua một mình" (Pro uses none). Returns
   /// null when the exam may start, otherwise a message for the learner.
   Future<String?> useSoloOpen(StudyStore store) async {
+    if (!AppIntegrity.isOfficial) return AppIntegrity.blockedMessage;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return 'Cần đăng nhập để thi đua một mình.';
     await refresh(store, uid);

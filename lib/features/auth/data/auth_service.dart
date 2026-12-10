@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../../../core/security/app_integrity.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -62,6 +63,7 @@ class AuthService {
   Stream<User?> get userChanges => _auth?.userChanges() ?? const Stream<User?>.empty();
 
   Future<AuthOutcome> signInWithEmail(String email, String password) async {
+    if (!AppIntegrity.isOfficial) return const AuthOutcome.failure(AppIntegrity.blockedMessage);
     final auth = _auth;
     if (auth == null) return const AuthOutcome.failure(_notConfigured);
     try {
@@ -78,6 +80,7 @@ class AuthService {
   /// Creates the account and sends a verification email. The person stays
   /// signed in; features that need a verified address check [User.emailVerified].
   Future<AuthOutcome> signUpWithEmail(String email, String password) async {
+    if (!AppIntegrity.isOfficial) return const AuthOutcome.failure(AppIntegrity.blockedMessage);
     final auth = _auth;
     if (auth == null) return const AuthOutcome.failure(_notConfigured);
     try {
@@ -101,6 +104,7 @@ class AuthService {
   /// Google sign-in through Firebase's own browser flow. It needs no signing
   /// fingerprint on the device, so it also works for CI-built test APKs.
   Future<AuthOutcome> signInWithGoogle() async {
+    if (!AppIntegrity.isOfficial) return const AuthOutcome.failure(AppIntegrity.blockedMessage);
     final auth = _auth;
     if (auth == null) return const AuthOutcome.failure(_notConfigured);
     try {
