@@ -1,7 +1,7 @@
 name: Firebase setup (register app pyincc.hocthigplx)
 
 # One-off: registers the Android and iOS apps pyincc.hocthigplx in Firebase
-# project pyincc-tighplx, adds the release-key fingerprints, downloads
+# the project the service-account key belongs to, adds the release-key fingerprints, downloads
 # google-services.json and GoogleService-Info.plist and commits them to the
 # given branch. Needs the repository secret FIREBASE_SERVICE_ACCOUNT (JSON key
 # of a service account with the "Firebase Admin" role). Safe to run twice:
@@ -21,7 +21,6 @@ jobs:
   setup:
     runs-on: ubuntu-latest
     env:
-      PROJECT: pyincc-tighplx
       PKG: pyincc.hocthigplx
       SHA1: 3C1882EA9CF83FD585326854C7246D6E773072F7
       SHA256: B40B642A518816F97A052C89F2AFCF294E18980D92EBFD8BB87E337EF9146CE6
@@ -36,6 +35,10 @@ jobs:
           if [ -z "$SA" ]; then echo "::error::Add the FIREBASE_SERVICE_ACCOUNT secret first."; exit 1; fi
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+          # The project id is read from the key itself, so it is always right.
+          project=$(jq -r '.project_id' "$RUNNER_TEMP/sa.json")
+          echo "Firebase project: $project"
+          echo "PROJECT=$project" >> "$GITHUB_ENV"
       - run: npm install -g firebase-tools@13
       - name: Android app
         run: |
