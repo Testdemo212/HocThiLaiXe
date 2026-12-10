@@ -98,7 +98,7 @@ void main() {
       expect(ids, hasLength(1));
       final plist = read('ios/Runner/GoogleService-Info.plist');
       expect(plist, contains('<string>${ids.single}</string>'));
-      expect(plist, contains('<string>pyincc-tighplx</string>'));
+      expect(plist, contains('<string>pyincc-thigplx</string>'));
     });
   });
 }

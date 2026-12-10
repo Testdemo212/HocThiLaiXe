@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Security Rules for HocThiLaiXe (project pyincc-tighplx, database (default)).
+// Security Rules for HocThiLaiXe (project pyincc-thigplx, database (default)).
 // The app runs on the free Spark plan with no Cloud Functions, so these rules
 // are the only server-side guard. Exam numbers follow the verified legal table:
 //   until 28/02/2027  TT 12/2025/TT-BCA, Phụ lục IV mục A

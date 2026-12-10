@@ -55,7 +55,7 @@ cho tới khi có. Đây là cấu hình của app (`PracticeExamConfig.forLicen
 ## Công nghệ
 
 - Flutter 3.29.0 / Dart 3.7 (CI cố định phiên bản)
-- Firebase (project `pyincc-tighplx`, gói Spark miễn phí): Authentication, Cloud Firestore, Crashlytics.
+- Firebase (project `pyincc-thigplx`, gói Spark miễn phí): Authentication, Cloud Firestore, Crashlytics.
   Luật bảo mật: [`firestore.rules`](firestore.rules), kiểm thử bằng emulator ([`docs/FIRESTORE_RULES.md`](docs/FIRESTORE_RULES.md)).
 - Dữ liệu offline: `assets/questions/` (`bank.json`, `critical.json`, `index.json`, ảnh WebP)
 - Mạng (tab Tiện ích): `http` + `xml` (RSS), `url_launcher` (Custom Tab)

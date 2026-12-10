@@ -1,6 +1,6 @@
 # Firebase: cấu hình đăng nhập
 
-Dự án Firebase: tên hiển thị `pyincc-hocthigplx`, mã dự án `pyincc-tighplx` (Firebase không cho đổi mã), số dự án 438305859911.
+Dự án Firebase: tên hiển thị `pyincc-hocthigplx`, mã dự án `pyincc-thigplx` (Firebase không cho đổi mã), số dự án 438305859911.
 Ứng dụng Android và iOS: `pyincc.hocthigplx`. Vân tay chỉ dùng khóa phát hành (SHA-1 `3C:18:82:EA:…:72:F7`, SHA-256 `B4:0B:64:2A:…:6C:E6`); khóa test CI `F7:D8:…` không đăng ký nên bản build thử không đăng nhập Google được.
 File `android/app/google-services.json` nằm trong repo; nó chỉ chứa định danh công khai, không có khóa riêng tư.
 
