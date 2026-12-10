@@ -70,14 +70,14 @@ class ProScreen extends StatelessWidget {
                     subtitle: Text(body),
                   ),
                 const SizedBox(height: 8),
-                if (pricing.isNotEmpty) ...[
+                if (pricing.isNotEmpty && ProService.salesOpen) ...[
                   Text(pricing, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                   const SizedBox(height: 10),
                 ],
                 if (!s.isPro) ...[
                   const Text(
-                    'Thanh toán trong ứng dụng sẽ mở khi ứng dụng phát hành trên Google Play và App Store. '
-                    'Trong thời gian này, gói Pro được kích hoạt cho tài khoản của bạn sau khi liên hệ.',
+                    'Ứng dụng đang trong giai đoạn thử nghiệm và chưa bán gói Pro, không thu bất kỳ khoản phí nào. '
+                    'Nếu bạn cần thêm lượt mở phòng để thử, hãy liên hệ: gói Pro được mở miễn phí cho tài khoản của bạn.',
                     style: TextStyle(height: 1.45),
                   ),
                   const SizedBox(height: 12),
@@ -89,18 +89,18 @@ class ProScreen extends StatelessWidget {
                               scheme: 'mailto',
                               path: Brand.supportEmail,
                               queryParameters: {
-                                'subject': 'Nâng cấp gói Pro ${Brand.name}',
+                                'subject': 'Xin thêm lượt mở phòng ${Brand.name}',
                                 'body': 'Mã tài khoản: $uid\n',
                               },
                             )),
                     style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
                     icon: const Icon(Icons.mail_outline),
-                    label: const Text('Liên hệ nâng cấp'),
+                    label: const Text('Liên hệ xin thêm lượt'),
                   ),
                   if (uid == null)
                     const Padding(
                       padding: EdgeInsets.only(top: 6),
-                      child: Text('Cần đăng nhập trước khi nâng cấp.', style: TextStyle(color: GlassColors.warning)),
+                      child: Text('Cần đăng nhập trước khi liên hệ.', style: TextStyle(color: GlassColors.warning)),
                     ),
                 ],
                 const SizedBox(height: 16),

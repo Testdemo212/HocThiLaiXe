@@ -1,0 +1,37 @@
+name: Publish website (Firebase Hosting)
+
+# site/ -> https://hocthibanglx.bothelper.vn (privacy, terms, account deletion).
+# Needs the repository secret FIREBASE_SERVICE_ACCOUNT: the JSON key of a
+# service account of project pyincc-thigplx with the "Firebase Hosting Admin" role.
+on:
+  push:
+    branches: ["main"]
+    paths: ["site/**", "firebase.json", ".github/workflows/hosting.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hosting
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the secret is set
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then
+            echo "::error::Add the FIREBASE_SERVICE_ACCOUNT secret (see docs/WEBSITE_HOSTING.md)."
+            exit 1
+          fi
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: pyincc-thigplx
+          channelId: live
