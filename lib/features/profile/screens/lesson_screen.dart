@@ -219,9 +219,11 @@ class _CreateLessonDialogState extends State<_CreateLessonDialog> {
                   onChanged: (v) => setState(() => _source = v ?? 'empty'),
                   title: Text(label),
                 ),
-              const Text(
-                'Bài học giữ tới khi bạn xóa, không mất sau 48 giờ như Câu đã lưu.',
-                style: TextStyle(color: GlassColors.neutral, fontSize: 12.5),
+              Text(
+                widget.store.isPro
+                    ? 'Gói Pro: bài học giữ tới khi bạn xóa.'
+                    : 'Bản miễn phí: bài học tự xóa sau 48 giờ. Gói Pro giữ tới khi bạn xóa.',
+                style: const TextStyle(color: GlassColors.neutral, fontSize: 12.5),
               ),
             ],
           ],
@@ -366,6 +368,12 @@ class LessonScreen extends StatelessWidget {
     }
   }
 
+  static String _when(int ms) {
+    final t = DateTime.fromMillisecondsSinceEpoch(ms);
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${two(t.hour)}:${two(t.minute)} ngày ${two(t.day)}/${two(t.month)}';
+  }
+
   Future<void> _delete(BuildContext context, Lesson lesson) async {
     final ok = await showDialog<bool>(
       context: context,
@@ -422,6 +430,20 @@ class LessonScreen extends StatelessWidget {
             body: ListView(
               padding: withBottomInset(context, const EdgeInsets.all(16)),
               children: [
+                if (lesson.keepUntil != null)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: GlassColors.warning.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: GlassColors.warning.withValues(alpha: 0.5)),
+                    ),
+                    child: Text(
+                      'Bài này tự xóa lúc ${_when(lesson.keepUntil!)}. Gói Pro giữ bài học tới khi bạn xóa.',
+                      style: const TextStyle(color: GlassColors.warning, fontSize: 13),
+                    ),
+                  ),
                 GlassCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

@@ -57,31 +57,13 @@ class _LoginScreenState extends State<LoginScreen> {
     Navigator.of(context).pop(true);
   }
 
-  /// Shows [message] as a plain snackbar. When [detail] is given (an
-  /// unrecognised error), the snackbar also carries a small "Chi tiết" action
-  /// that opens the raw technical text in a dialog — kept out of the main
-  /// message so an ordinary failure never looks like a crash dump.
+  /// Shows [message] as a plain snackbar. An unrecognised error adds only a
+  /// short code (for support), never the raw technical text, which can hold
+  /// server addresses.
   void _showMessage(String message, {String? detail}) {
+    final code = detail == null ? '' : safeErrorCode(detail);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        action: detail == null
-            ? null
-            : SnackBarAction(label: 'Chi tiết', onPressed: () => _showDetail(detail)),
-      ),
-    );
-  }
-
-  void _showDetail(String detail) {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Thông tin kỹ thuật'),
-        content: SelectableText(detail),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Đóng')),
-        ],
-      ),
+      SnackBar(content: Text(code.isEmpty ? message : '$message (mã lỗi: $code)')),
     );
   }
 
@@ -136,9 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       controller: _passwordController,
                       obscureText: _obscurePassword,
                       textInputAction: TextInputAction.done,
-                      autofillHints: _isSignUp
-                          ? const [AutofillHints.newPassword]
-                          : const [AutofillHints.password],
+                      autofillHints: _isSignUp ? const [AutofillHints.newPassword] : const [AutofillHints.password],
                       onFieldSubmitted: (_) => _isLoading ? null : _handleAuth(),
                       decoration: InputDecoration(
                         labelText: 'Mật khẩu',
@@ -180,13 +160,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 10),
                     TextButton(
                       onPressed: _isLoading ? null : () => setState(() => _isSignUp = !_isSignUp),
-                      child: Text(_isSignUp
-                          ? 'Đã có tài khoản? Đăng nhập'
-                          : 'Chưa có tài khoản? Đăng ký'),
+                      child: Text(_isSignUp ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký'),
                     ),
                     const SizedBox(height: 4),
                     const Text(
-                      'Học, thi thử và thi đua một mình không cần tài khoản. Đăng nhập để sao lưu tiến độ và vào phòng thi cùng bạn bè.',
+                      'Học và thi thử không cần tài khoản. Đăng nhập để sao lưu tiến độ, thi đua một mình và vào phòng thi cùng bạn bè.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: GlassColors.neutral, fontSize: 12, height: 1.4),
                     ),

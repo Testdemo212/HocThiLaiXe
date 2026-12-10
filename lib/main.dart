@@ -15,6 +15,7 @@ import 'core/brand.dart';
 import 'core/layout.dart';
 import 'core/theme/glass_theme.dart';
 import 'data/offline_bank.dart';
+import 'features/commerce/pro_service.dart';
 import 'features/content/remote_content.dart';
 import 'features/home/screens/home_screen.dart';
 import 'features/practice/data/study_store.dart';
@@ -76,6 +77,7 @@ void main() async {
   unawaited(ContentService.instance.refresh());
 
   final store = await StudyStore.open();
+  ProService.instance.start(store);
   // Backs progress up to the learner's account once they sign in.
   ProgressSync.start(store);
 

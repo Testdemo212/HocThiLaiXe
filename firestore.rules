@@ -39,6 +39,41 @@ service cloud.firestore {
       return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
+    // ---- Commercial rules (12/2026) ----
+    // Pro plan: written only by admins (later: by the Google Play purchase check).
+    function isPro() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/premium/$(request.auth.uid))
+        && get(/databases/$(database)/documents/premium/$(request.auth.uid)).data.until > request.time;
+    }
+    // Free room openings used by the account (solo and online together).
+    function usedBefore() {
+      return exists(/databases/$(database)/documents/usage/$(request.auth.uid))
+        ? get(/databases/$(database)/documents/usage/$(request.auth.uid)).data.used : 0;
+    }
+
+    match /premium/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['until', 'plan', 'grantedBy', 'grantedAt'])
+        && request.resource.data.until is timestamp
+        && request.resource.data.plan == 'pro'
+        && request.resource.data.grantedBy == request.auth.uid
+        && request.resource.data.grantedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // One step at a time, at most 3, never reset by the app.
+    match /usage/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['used', 'updatedAt'])
+        && request.resource.data.used == (resource == null ? 0 : resource.data.used) + 1
+        && request.resource.data.used <= 3
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
     // ---- Admins: created by hand in the Firebase console, never by the app. ----
     match /admins/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
@@ -51,7 +86,9 @@ service cloud.firestore {
     match /content/{docId} {
       allow read: if true;
       allow create, update: if isAdmin() && docId == 'current'
-        && request.resource.data.keys().hasOnly(['version', 'notices', 'questions', 'updatedAt', 'updatedBy'])
+        && request.resource.data.keys().hasOnly(['version', 'notices', 'questions', 'pricing', 'updatedAt', 'updatedBy'])
+        && (!('pricing' in request.resource.data) || (request.resource.data.pricing is string
+            && request.resource.data.pricing.size() <= 200))
         && request.resource.data.version is int
         && request.resource.data.version == (resource == null ? 1 : resource.data.version + 1)
         && request.resource.data.notices is list
@@ -141,7 +178,10 @@ service cloud.firestore {
         && next().pass == spec(next().license)[2]
         && next().createdAt == request.time
         && !('startedAt' in next())
-        && getAfter(/databases/$(database)/documents/roomQuota/$(request.auth.uid)).data.lastRoom == roomId;
+        && getAfter(/databases/$(database)/documents/roomQuota/$(request.auth.uid)).data.lastRoom == roomId
+        // Pro, or one free opening used in the same batch.
+        && (isPro()
+            || getAfter(/databases/$(database)/documents/usage/$(request.auth.uid)).data.used == usedBefore() + 1);
 
       allow update: if signedIn() && (
         // Join: add yourself while waiting, same licence, at most 10 people.

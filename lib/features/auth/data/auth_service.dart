@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/services.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import 'auth_messages.dart';
 
@@ -14,7 +17,11 @@ class AuthOutcome {
   const AuthOutcome.failure(this.message, {this.debugDetail})
       : note = null,
         cancelled = false;
-  const AuthOutcome.cancelled() : note = null, message = null, cancelled = true, debugDetail = null;
+  const AuthOutcome.cancelled()
+      : note = null,
+        message = null,
+        cancelled = true,
+        debugDetail = null;
 
   /// Extra information to show after a success (for example "check your email").
   final String? note;
@@ -62,8 +69,9 @@ class AuthService {
       return const AuthOutcome.success();
     } on FirebaseAuthException catch (error) {
       return AuthOutcome.failure(authErrorMessage(error.code), debugDetail: error.code);
-    } catch (error) {
-      return AuthOutcome.failure(authErrorMessage(''), debugDetail: '$error');
+    } catch (error, stack) {
+      _report(error, stack);
+      return AuthOutcome.failure(authErrorMessage(''), debugDetail: safeErrorCode(error.runtimeType.toString()));
     }
   }
 
@@ -84,8 +92,9 @@ class AuthService {
       return AuthOutcome.success(note: note);
     } on FirebaseAuthException catch (error) {
       return AuthOutcome.failure(authErrorMessage(error.code), debugDetail: error.code);
-    } catch (error) {
-      return AuthOutcome.failure(authErrorMessage(''), debugDetail: '$error');
+    } catch (error, stack) {
+      _report(error, stack);
+      return AuthOutcome.failure(authErrorMessage(''), debugDetail: safeErrorCode(error.runtimeType.toString()));
     }
   }
 
@@ -95,13 +104,31 @@ class AuthService {
     final auth = _auth;
     if (auth == null) return const AuthOutcome.failure(_notConfigured);
     try {
-      await auth.signInWithProvider(GoogleAuthProvider());
+      // The phone's own Google account picker: no browser page, so the
+      // Firebase project address is never shown to the learner.
+      final google = GoogleSignIn();
+      final account = await google.signIn();
+      if (account == null) return const AuthOutcome.cancelled();
+      final tokens = await account.authentication;
+      await auth.signInWithCredential(
+        GoogleAuthProvider.credential(idToken: tokens.idToken, accessToken: tokens.accessToken),
+      );
       return const AuthOutcome.success();
     } on FirebaseAuthException catch (error) {
       if (isAuthCancelled(error.code)) return const AuthOutcome.cancelled();
       return AuthOutcome.failure(authErrorMessage(error.code), debugDetail: error.code);
-    } catch (error) {
-      return AuthOutcome.failure(authErrorMessage(''), debugDetail: '$error');
+    } on PlatformException catch (error, stack) {
+      if (error.code == GoogleSignIn.kSignInCanceledError) return const AuthOutcome.cancelled();
+      _report(error, stack);
+      return AuthOutcome.failure(
+        error.code == GoogleSignIn.kNetworkError
+            ? 'Không có kết nối mạng. Kiểm tra mạng rồi thử lại.'
+            : authErrorMessage(''),
+        debugDetail: safeErrorCode(error.code),
+      );
+    } catch (error, stack) {
+      _report(error, stack);
+      return AuthOutcome.failure(authErrorMessage(''), debugDetail: safeErrorCode(error.runtimeType.toString()));
     }
   }
 
@@ -110,6 +137,10 @@ class AuthService {
     if (auth == null) return const AuthOutcome.success();
     try {
       await auth.signOut();
+      try {
+        // Next sign-in shows the account picker again.
+        await GoogleSignIn().signOut();
+      } catch (_) {}
       return const AuthOutcome.success();
     } catch (_) {
       return const AuthOutcome.failure('Không thể đăng xuất. Vui lòng thử lại.');
@@ -156,9 +187,25 @@ class AuthService {
     } on TimeoutException {
       return const AuthOutcome.failure('Cần có mạng để xóa tài khoản. Kiểm tra kết nối rồi thử lại.');
     } catch (error) {
-      return AuthOutcome.failure('Chưa xóa được tài khoản. Vui lòng thử lại.', debugDetail: '$error');
+      _report(error, StackTrace.current);
+      return AuthOutcome.failure('Chưa xóa được tài khoản. Vui lòng thử lại.',
+          debugDetail: safeErrorCode(error.runtimeType.toString()));
     }
   }
 
   static const _notConfigured = 'Đăng nhập chưa sẵn sàng trên bản này. Vui lòng cài bản mới nhất.';
+}
+
+/// Only a short error code may reach the screen: raw error texts can hold
+/// server addresses and other technical details.
+String safeErrorCode(String raw) {
+  final clean = raw.replaceAll(RegExp(r'[^A-Za-z0-9_\-]'), '');
+  return clean.length <= 40 ? clean : clean.substring(0, 40);
+}
+
+/// Full details go to the private crash reports, never to the screen.
+void _report(Object error, StackTrace stack) {
+  try {
+    FirebaseCrashlytics.instance.recordError(error, stack, reason: 'auth');
+  } catch (_) {}
 }
