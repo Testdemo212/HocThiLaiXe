@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "438305859911-pk62ielvtulunkt7ro38v088ehmia51m.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.thibanglx.gplx",
+            "certificate_hash": "3c1882ea9cf83fd585326854c7246d6e773072f7"
+          }
+        },
+        {
           "client_id": "438305859911-fpkim8rue7d9qb93mbjhmfehu4cdasvo.apps.googleusercontent.com",
           "client_type": 3
         }
@@ -37,6 +45,57 @@
             {
               "client_id": "438305859911-fpkim8rue7d9qb93mbjhmfehu4cdasvo.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "438305859911-srh6stftauf6jhcn7d0b1u673hacuamu.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "app.thibanglx.gplx"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:438305859911:android:c635e0d992deb28b568462",
+        "android_client_info": {
+          "package_name": "pyincc.hocthigplx"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "438305859911-6paj08iffa3g4fld508qgeqg2vq5ls6i.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "pyincc.hocthigplx",
+            "certificate_hash": "3c1882ea9cf83fd585326854c7246d6e773072f7"
+          }
+        },
+        {
+          "client_id": "438305859911-fpkim8rue7d9qb93mbjhmfehu4cdasvo.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD_ll7h0O32MuMmOM3Q13dZREzpn9MsUuw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "438305859911-fpkim8rue7d9qb93mbjhmfehu4cdasvo.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "438305859911-srh6stftauf6jhcn7d0b1u673hacuamu.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "app.thibanglx.gplx"
+              }
             }
           ]
         }
