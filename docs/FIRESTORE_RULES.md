@@ -57,6 +57,6 @@ Gỡ quyền: xóa tài liệu `admins/{uid}`. Mọi câu hỏi và quy định 
 
 ## Quy tắc thương mại (12/2026)
 
-- Thi đua một mình và phòng thi bạn bè cần đăng nhập. Mỗi tài khoản 3 lượt mở phòng miễn phí, tính chung; vào phòng của bạn bè không tốn lượt. Tạo phòng online ghi `usage` trong cùng batch, rules kiểm tra.
+- Thi đua một mình và phòng thi bạn bè cần đăng nhập. Mỗi tài khoản 2 lượt mở phòng miễn phí, tính chung; vào phòng của bạn bè không tốn lượt. Tạo phòng online ghi `usage` trong cùng batch, rules kiểm tra.
 - Câu đã lưu và bài học tự xóa sau 48 giờ (bản miễn phí); gói Pro giữ tới khi xóa. Bài học tạo trước 12/2026 không có hạn.
 - Gói Pro hiện do quản trị kích hoạt (Cá nhân → Quản trị nội dung → Kích hoạt gói Pro). Khi lên Google Play phải chuyển sang Google Play Billing (chính sách thanh toán của Play) và bỏ nút "Liên hệ nâng cấp" trong bản phát hành trên Play.

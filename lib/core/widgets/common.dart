@@ -56,7 +56,8 @@ class DisclaimerNote extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(color: GlassColors.warning, fontSize: 13, fontWeight: FontWeight.w600, height: 1.4),
+              style:
+                  const TextStyle(color: GlassColors.warning, fontSize: 13, fontWeight: FontWeight.w600, height: 1.4),
             ),
           ),
         ],
@@ -105,8 +106,7 @@ class GlassTile extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (trailing != null)
-            Text(trailing!, style: const TextStyle(color: GlassColors.neutral, fontSize: 13)),
+          if (trailing != null) Text(trailing!, style: const TextStyle(color: GlassColors.neutral, fontSize: 13)),
           Icon(opensExternally ? Icons.open_in_new_rounded : Icons.chevron_right, color: Colors.white54, size: 20),
         ],
       ),

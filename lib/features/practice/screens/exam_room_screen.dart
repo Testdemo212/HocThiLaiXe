@@ -12,7 +12,8 @@ import '../widgets/question_panel.dart';
 import 'study_session_screen.dart';
 import '../../../core/layout.dart';
 
-const examDisclaimer = 'Kết quả thi thử không có giá trị thay thế kỳ sát hạch chính thức.';
+const examDisclaimer =
+    'Kết quả thi thử chỉ để tự luyện tập, không thay thế kết quả sát hạch hay kết quả của bất kỳ cơ sở nào.';
 
 /// Timed mock exam graded on the device. Answers stay hidden until the exam is
 /// submitted or the time runs out.

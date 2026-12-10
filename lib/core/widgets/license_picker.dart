@@ -14,58 +14,59 @@ Future<String?> showLicenseSheet(BuildContext context, {required String selected
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
     builder: (context) => SafeArea(
       child: SingleChildScrollView(
-       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
+                ),
               ),
-            ),
-            const SizedBox(height: 14),
-            const Text('Chọn hạng bằng đang ôn', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 4),
-            const Text(
-              'Số câu, thời gian và điểm đạt theo quy định hiện hành của từng hạng.',
-              style: TextStyle(color: GlassColors.neutral, fontSize: 12.5),
-            ),
-            const SizedBox(height: 14),
-            GridView(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              // Fixed tile height so the sheet stays short on any screen width.
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 10,
-                mainAxisExtent: 92,
+              const SizedBox(height: 14),
+              const Text('Chọn hạng bằng đang ôn', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 4),
+              const Text(
+                'Số câu, thời gian và điểm đạt theo quy định hiện hành của từng hạng.',
+                style: TextStyle(color: GlassColors.neutral, fontSize: 12.5),
               ),
-              children: [
-                for (final code in PracticeExamConfig.licenseCodes)
-                  _LicenseTile(
-                    key: ValueKey('license-$code'),
-                    code: code,
-                    config: PracticeExamConfig.forLicenseOn(code, now)!,
-                    selected: code == selected,
-                    onTap: () => Navigator.pop(context, code),
-                  ),
-              ],
-            ),
-          ],
+              const SizedBox(height: 14),
+              GridView(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                // Fixed tile height so the sheet stays short on any screen width.
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  mainAxisExtent: 92,
+                ),
+                children: [
+                  for (final code in PracticeExamConfig.licenseCodes)
+                    _LicenseTile(
+                      key: ValueKey('license-$code'),
+                      code: code,
+                      config: PracticeExamConfig.forLicenseOn(code, now)!,
+                      selected: code == selected,
+                      onTap: () => Navigator.pop(context, code),
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
-       ),
       ),
     ),
   );
 }
 
 class _LicenseTile extends StatelessWidget {
-  const _LicenseTile({super.key, required this.code, required this.config, required this.selected, required this.onTap});
+  const _LicenseTile(
+      {super.key, required this.code, required this.config, required this.selected, required this.onTap});
   final String code;
   final PracticeExamConfig config;
   final bool selected;
@@ -130,7 +131,8 @@ class LicensePickerButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
-            gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0.16), Colors.white.withValues(alpha: 0.06)]),
+            gradient:
+                LinearGradient(colors: [Colors.white.withValues(alpha: 0.16), Colors.white.withValues(alpha: 0.06)]),
             border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
           ),
           child: Row(

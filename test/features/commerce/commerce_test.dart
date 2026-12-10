@@ -58,9 +58,9 @@ void main() {
   });
 
   test('plan status: free openings and Pro', () {
-    expect(const ProStatus(signedIn: true, used: 1, known: true).freeLeft, 2);
-    expect(const ProStatus(signedIn: true, used: 3, known: true).canOpen, isFalse);
-    expect(ProStatus(signedIn: true, used: 3, proUntil: DateTime.now().add(const Duration(days: 1))).canOpen, isTrue);
+    expect(const ProStatus(signedIn: true, used: 1, known: true).freeLeft, 1);
+    expect(const ProStatus(signedIn: true, used: 2, known: true).canOpen, isFalse);
+    expect(ProStatus(signedIn: true, used: 2, proUntil: DateTime.now().add(const Duration(days: 1))).canOpen, isTrue);
     expect(ProStatus(signedIn: true, proUntil: DateTime.now().subtract(const Duration(days: 1))).isPro, isFalse);
   });
 

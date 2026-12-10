@@ -39,7 +39,11 @@ class ProService {
   ProService._();
   static final instance = ProService._();
 
-  static const freeOpens = 3;
+  static const freeOpens = 2;
+
+  /// False during the trial on Galaxy Store: nothing is sold, prices are not
+  /// shown, and Pro is only granted for free by an admin.
+  static const salesOpen = false;
   static const _timeout = Duration(seconds: 15);
 
   final ValueNotifier<ProStatus> status = ValueNotifier(const ProStatus());
@@ -132,7 +136,7 @@ class ProService {
 }
 
 const paywallMessage = 'Bạn đã dùng hết ${ProService.freeOpens} lượt mở phòng miễn phí. '
-    'Nâng cấp gói Pro để mở phòng không giới hạn.';
+    'Ứng dụng đang thử nghiệm, chưa bán gói Pro: liên hệ trong mục Gói Pro nếu bạn cần thêm lượt.';
 
 class _NoFreeLeft implements Exception {
   const _NoFreeLeft();

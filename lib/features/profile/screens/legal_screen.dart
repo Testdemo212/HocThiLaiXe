@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/brand.dart';
+import '../../commerce/pro_service.dart';
 import '../../../core/layout.dart';
 import '../../../core/theme/glass_theme.dart';
 
@@ -16,7 +17,9 @@ const termsSections = <(String, String)>[
         'Đây không phải ứng dụng chính thức của Cục Cảnh sát giao thông hay Bộ Công an và không thay thế kỳ sát hạch. '
         'Mọi điểm số, kết quả và thứ tự trong ứng dụng (kể cả phòng thi bạn bè) chỉ để tự luyện tập, '
         'không được ghi nhận ở bất kỳ đâu và không có giá trị như kết quả sát hạch. '
-        'Câu hỏi lấy từ bộ câu hỏi do cơ quan nhà nước công bố; cấu trúc đề theo văn bản ghi trong mục FAQ & Trách nhiệm.',
+        'Ứng dụng không thay thế kết quả của bất kỳ cơ sở đào tạo, trung tâm sát hạch hay cơ quan nào. '
+        'Câu hỏi lấy từ bộ câu hỏi do cơ quan nhà nước công bố; ứng dụng không sửa câu hỏi, đáp án, '
+        'luật hay thể lệ sát hạch. Cấu trúc đề theo văn bản ghi trong mục FAQ & Trách nhiệm, kèm điều khoản và đường dẫn.',
   ),
   (
     '2. Tài khoản',
@@ -38,10 +41,11 @@ const termsSections = <(String, String)>[
   (
     '5. Miễn phí và gói Pro',
     'Học, thi thử và tra cứu miễn phí, không cần tài khoản. Thi đua một mình và phòng thi bạn bè cần đăng nhập; '
-        'mỗi tài khoản được mở phòng miễn phí 3 lần (tính chung cả hai), vào phòng của bạn bè không tốn lượt. '
+        'mỗi tài khoản được mở phòng miễn phí ${ProService.freeOpens} lần (tính chung cả hai), vào phòng của bạn bè không tốn lượt. '
         'Câu đã lưu và bài học tự xóa sau 48 giờ. Gói Pro mở phòng không giới hạn và giữ câu đã lưu, bài học tới khi bạn xóa. '
-        'Giá và thời hạn gói được công bố trước khi mua. Khi ứng dụng phát hành trên Google Play và App Store, '
-        'thanh toán qua cửa hàng đó và hoàn tiền theo chính sách của cửa hàng.',
+        'Hiện ứng dụng đang thử nghiệm và không thu phí: gói Pro chỉ được mở miễn phí khi bạn liên hệ. '
+        'Nếu sau này bán gói Pro, giá và thời hạn được công bố trước khi mua và điều khoản này được cập nhật. '
+        'Ứng dụng không thu phí đối với văn bản pháp luật hay bộ câu hỏi của cơ quan nhà nước.',
   ),
   (
     '6. Giới hạn trách nhiệm',

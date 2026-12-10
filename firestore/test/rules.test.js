@@ -318,27 +318,26 @@ describe('admin content', () => {
   });
 });
 
-describe('commercial rules: 3 free openings, Pro, admin grants', () => {
-  test('a free account opens 3 rooms, then needs Pro; it cannot skip or reset the count', async () => {
+describe('commercial rules: 2 free openings, Pro, admin grants', () => {
+  test('a free account opens 2 rooms, then needs Pro; it cannot skip or reset the count', async () => {
     await assertFails(createRoomWithQuota('ana', 'r1', 'C1', {}, 1, null)); // no free opening used
     await assertFails(createRoomWithQuota('ana', 'r1', 'C1', {}, 1, 2)); // jumps by 2
-    for (let i = 1; i <= 3; i++) {
+    for (let i = 1; i <= 2; i++) {
       await assertSucceeds(createRoomWithQuota('ana', `r${i}`, 'C1', {}, i, i));
     }
-    await assertFails(createRoomWithQuota('ana', 'r4', 'C1', {}, 4, 4));
+    await assertFails(createRoomWithQuota('ana', 'r3', 'C1', {}, 3, 3));
     await assertFails(deleteDoc(doc(db('ana'), 'usage', 'ana')));
     await assertFails(setDoc(doc(db('ana'), 'usage', 'ana'), { used: 0, updatedAt: serverTimestamp() }));
     await makePro('ana');
-    await assertSucceeds(createRoomWithQuota('ana', 'r4', 'C1', {}, 4, null));
+    await assertSucceeds(createRoomWithQuota('ana', 'r3', 'C1', {}, 3, null));
   });
-  test('solo openings: one at a time, at most 3, only your own counter', async () => {
+  test('solo openings: one at a time, at most 2, only your own counter', async () => {
     const use = (uid, used, target = uid) =>
       setDoc(doc(db(uid), 'usage', target), { used, updatedAt: serverTimestamp() });
     await assertSucceeds(use('binh', 1));
     await assertFails(use('binh', 3));
     await assertSucceeds(use('binh', 2));
-    await assertSucceeds(use('binh', 3));
-    await assertFails(use('binh', 4));
+    await assertFails(use('binh', 3));
     await assertFails(use('ana', 1, 'binh'));
     await assertFails(getDoc(doc(db('ana'), 'usage', 'binh')));
   });

@@ -21,6 +21,10 @@ abstract final class Brand {
 
   /// Copyright line of the app (code, design, name and logo; not the legal
   /// texts and the official question bank, which nobody owns).
+  /// Public website (privacy, terms, account deletion), on Firebase Hosting.
+  static const siteHost = 'hocthibanglx.bothelper.vn';
+  static const siteUrl = 'https://$siteHost';
+
   static const copyright = '© 2026 $publisher. Bảo lưu mọi quyền.';
 
   /// Logo of the publisher, also the launcher icon.
@@ -29,8 +33,7 @@ abstract final class Brand {
   /// Support mailbox: the project contact published in the README. Override at
   /// build time with `--dart-define=SUPPORT_EMAIL=...`; pass an empty value to
   /// fall back to the public issue tracker.
-  static const supportEmail =
-      String.fromEnvironment('SUPPORT_EMAIL', defaultValue: 'pyincc@bothelper.vn');
+  static const supportEmail = String.fromEnvironment('SUPPORT_EMAIL', defaultValue: 'pyincc@bothelper.vn');
 
   static const issuesUrl = 'https://github.com/Testdemo212/HocThiLaiXe/issues';
 }
