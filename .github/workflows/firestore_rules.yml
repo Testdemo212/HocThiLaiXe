@@ -34,3 +34,27 @@ jobs:
       - name: Run Security Rules tests on the Firestore emulator
         working-directory: firestore
         run: npx firebase emulators:exec --only firestore --project demo-hocthilaixe --config ../firebase.json "npm test"
+
+  # After the tests pass on main, publish the rules to the real project, so
+  # nobody has to paste them into the console by hand.
+  deploy:
+    needs: rules-tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: firestore-rules-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Credentials
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          project=$(python3 .github/scripts/write_service_account.py "$RUNNER_TEMP/sa.json")
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+          echo "PROJECT=$project" >> "$GITHUB_ENV"
+      - run: npm install -g firebase-tools@13
+      - name: Publish Firestore rules
+        run: firebase deploy --only firestore:rules --project "$PROJECT" --non-interactive
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
