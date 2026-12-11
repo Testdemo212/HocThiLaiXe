@@ -1,0 +1,78 @@
+name: Firebase Test Lab (Robo)
+
+# Runs the latest release APK from main on real phones in Firebase Test Lab.
+# Robo explores the app by itself (no test script) and reports crashes, with
+# screenshots and a video per device. Spark plan: 5 physical-device tests per
+# day, so this only runs when started by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      devices:
+        description: Number of physical phones (1-5; Spark gives 5 per day)
+        default: "5"
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  robo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Latest release APK built on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(gh run list -R "$GITHUB_REPOSITORY" --workflow build_apk.yml --branch main --status success \
+                  --event push --limit 1 --json databaseId,number -q '.[0] | "\(.databaseId) \(.number)"')
+          set -- $run
+          echo "Testing APK from build #$2 (run $1)"
+          gh run download "$1" -R "$GITHUB_REPOSITORY" -n Release-APK-release -D dist
+          ls -la dist
+          echo "BUILD=$2" >> "$GITHUB_ENV"
+      - name: Credentials
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          project=$(python3 .github/scripts/write_service_account.py "$RUNNER_TEMP/sa.json")
+          echo "PROJECT=$project" >> "$GITHUB_ENV"
+          gcloud auth activate-service-account --key-file="$RUNNER_TEMP/sa.json" --quiet
+          gcloud config set project "$project" --quiet
+      - name: Pick phones (Samsung first, different Android versions)
+        env:
+          WANT: ${{ inputs.devices }}
+        run: |
+          gcloud firebase test android models list --filter="form=PHYSICAL" --format=json > models.json
+          python3 - <<'PY' > devices.txt
+          import json, os
+          want = max(1, min(5, int(os.environ.get('WANT', '5'))))
+          models = json.load(open('models.json'))
+          def versions(m):
+              return sorted((int(v) for v in m.get('supportedVersionIds', []) if v.isdigit()), reverse=True)
+          picked, used_versions = [], set()
+          # Samsung first, then the rest; each phone on its newest Android,
+          # preferring Android versions not covered yet.
+          order = sorted(models, key=lambda m: (m.get('brand', '').lower() != 'samsung', -max(versions(m) or [0])))
+          for m in order:
+              vs = [v for v in versions(m) if v >= 23]
+              if not vs:
+                  continue
+              v = next((v for v in vs if v not in used_versions), vs[0])
+              picked.append(f"model={m['id']},version={v},locale=vi,orientation=portrait")
+              used_versions.add(v)
+              if len(picked) == want:
+                  break
+          print('\n'.join(picked))
+          PY
+          cat devices.txt
+      - name: Run Robo test
+        run: |
+          args=()
+          while read -r d; do [ -n "$d" ] && args+=(--device "$d"); done < devices.txt
+          gcloud firebase test android run --type robo --app dist/app-release.apk \
+            "${args[@]}" --timeout 5m --client-details matrixLabel="Build $BUILD" --quiet
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
