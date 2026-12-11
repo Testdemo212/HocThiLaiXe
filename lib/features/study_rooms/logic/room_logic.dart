@@ -135,10 +135,13 @@ class RoomResult {
   bool passed(int passScore) => correct >= passScore && !failedCritical;
 }
 
-/// Ranking of a room: more correct answers first, then the faster one.
-/// Equal score and time share a place. Returns (place, result) pairs.
-List<(int, RoomResult)> rankResults(Iterable<RoomResult> results) {
+/// Ranking of a room: those who passed (enough correct answers and no failed
+/// critical question) first, then more correct answers, then the faster one.
+/// Equal standing, score and time share a place. Returns (place, result) pairs.
+List<(int, RoomResult)> rankResults(Iterable<RoomResult> results, {required int passScore}) {
   final sorted = [...results]..sort((a, b) {
+      final byPass = (b.passed(passScore) ? 1 : 0).compareTo(a.passed(passScore) ? 1 : 0);
+      if (byPass != 0) return byPass;
       final byScore = b.correct.compareTo(a.correct);
       if (byScore != 0) return byScore;
       final byTime = a.seconds.compareTo(b.seconds);
@@ -147,7 +150,11 @@ List<(int, RoomResult)> rankResults(Iterable<RoomResult> results) {
   final ranked = <(int, RoomResult)>[];
   for (var i = 0; i < sorted.length; i++) {
     final r = sorted[i];
-    final sameAsPrevious = i > 0 && sorted[i - 1].correct == r.correct && sorted[i - 1].seconds == r.seconds;
+    final prev = i > 0 ? sorted[i - 1] : null;
+    final sameAsPrevious = prev != null &&
+        prev.passed(passScore) == r.passed(passScore) &&
+        prev.correct == r.correct &&
+        prev.seconds == r.seconds;
     ranked.add((sameAsPrevious ? ranked[i - 1].$1 : i + 1, r));
   }
   return ranked;

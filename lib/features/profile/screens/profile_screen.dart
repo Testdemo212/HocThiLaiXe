@@ -17,6 +17,7 @@ import '../../commerce/pro_service.dart';
 import '../../content/admin_screen.dart';
 import '../../content/remote_content.dart';
 import '../../study_rooms/data/room_service.dart';
+import '../../study_rooms/screens/room_rules.dart';
 import '../../sync/progress_sync.dart';
 import '../../study_rooms/logic/room_logic.dart';
 import '../../study_rooms/screens/room_lobby_screen.dart';
@@ -639,7 +640,9 @@ class _FriendsRoomCardState extends State<_FriendsRoomCard> {
     final uid = AuthService.instance.currentUser?.uid;
     final sync = ProgressSync.current;
     if (widget.store.roomName == null && mounted) {
-      // First room: choose the name others will see (never the e-mail).
+      // First room: show the rules, then choose the name others will see
+      // (never the e-mail).
+      if (!await showRoomRules(context) || !mounted) return null;
       final name = await showTextPrompt(
         context,
         title: 'Tên hiển thị trong phòng thi',
@@ -748,6 +751,15 @@ class _FriendsRoomCardState extends State<_FriendsRoomCard> {
           Text(
             'Đúng dưới 50% ở phòng bạn bè: phòng tạm khóa với bạn cho tới khi bạn đạt một bài thi thử.',
             style: const TextStyle(color: GlassColors.warning, fontSize: 12.5, height: 1.4),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const ValueKey('room-rules-open'),
+              onPressed: () => showRoomRules(context),
+              icon: const Icon(Icons.rule_rounded, size: 18),
+              label: const Text('Xem luật phòng thi'),
+            ),
           ),
           if (locked) ...[
             const SizedBox(height: 8),

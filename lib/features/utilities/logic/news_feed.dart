@@ -83,22 +83,48 @@ const _vehicleWords = <String>[
   'phương tiện',
 ];
 
+/// Words that make a story about licences, exams or driver training on their own.
 const _trainingKeywords = <String>[
-  'giấy phép lái',
-  'bằng lái',
   'thi bằng',
-  'lái xe ô tô',
   'trung tâm sát hạch',
-  'gplx',
   'sát hạch',
   'đào tạo lái xe',
   'thi lái xe',
   'học lái xe',
+  'cấp giấy phép lái',
+  'đổi giấy phép lái',
+  'đổi bằng lái',
+  'bộ câu hỏi',
+  // Driving lessons and tips for new drivers.
+  'kỹ năng lái',
+  'kinh nghiệm lái',
+  'mẹo lái',
+  'tài xế mới',
+  'người mới lái',
+  'mới học lái',
+  'lái xe an toàn',
+];
+
+/// Licence words that also appear in foreign or crime stories ("bằng lái giả",
+/// "tài xế tại Anh bị trừ điểm GPLX"): they count only next to a word about
+/// Vietnamese rules.
+const _trainingWeakKeywords = <String>['giấy phép lái', 'bằng lái', 'gplx'];
+const _ruleWords = <String>[
+  'thông tư',
+  'nghị định',
+  'bộ công an',
+  'csgt',
+  'cảnh sát giao thông',
+  'quy định mới',
+  'dự thảo'
 ];
 
 bool matchesTopic(NewsTopic topic, String text) {
   final haystack = text.toLowerCase();
-  if (topic == NewsTopic.training) return _trainingKeywords.any(haystack.contains);
+  if (topic == NewsTopic.training) {
+    return _trainingKeywords.any(haystack.contains) ||
+        (_trainingWeakKeywords.any(haystack.contains) && _ruleWords.any(haystack.contains));
+  }
   if (_trafficKeywords.any(haystack.contains)) return true;
   return _trafficWeakKeywords.any(haystack.contains) && _vehicleWords.any(haystack.contains);
 }
@@ -111,6 +137,11 @@ String plainText(String raw) {
       .replaceAll('&amp;', '&')
       .replaceAll('&quot;', '"')
       .replaceAll('&#39;', "'")
+      .replaceAll('&apos;', "'")
+      .replaceAllMapped(RegExp(r'&#(x?)([0-9a-fA-F]+);'), (m) {
+        final code = int.tryParse(m.group(2)!, radix: m.group(1)!.isEmpty ? 10 : 16);
+        return code == null ? m.group(0)! : String.fromCharCode(code);
+      })
       .replaceAll('&lt;', '<')
       .replaceAll('&gt;', '>')
       .replaceAll(RegExp(r'\s+'), ' ')

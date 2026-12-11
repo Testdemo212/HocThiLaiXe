@@ -98,7 +98,8 @@ class FaqAndTermsScreen extends StatelessWidget {
     ),
     (
       question: 'Phòng thi bạn bè hoạt động thế nào?',
-      answer: 'Bạn bè cùng ôn một đề online, từ 2 đến 10 người cùng hạng; kết quả xếp theo số câu đúng rồi thời gian, '
+      answer: 'Bạn bè cùng ôn một đề online, từ 2 đến 10 người cùng hạng; làm xong có thể nộp sớm, hết giờ bài tự nộp; '
+          'người đạt xếp trước, rồi theo số câu đúng và thời gian, '
           'chỉ để cùng luyện tập. Cần đăng nhập; tạo phòng dùng 1 lượt mở phòng (vào phòng bạn bè không tốn lượt), '
           'tối đa 5 phòng mỗi ngày, và nếu đúng dưới 50% '
           'số câu thì phòng tạm khóa với bạn cho đến khi bạn đạt một bài thi thử.',
