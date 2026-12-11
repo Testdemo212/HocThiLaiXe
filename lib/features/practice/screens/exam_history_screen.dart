@@ -112,7 +112,9 @@ class ExamHistoryScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  PracticeExamConfig.licenseCodes.contains(r.license) ? '${r.label} · Hạng ${r.license}' : r.label,
+                                  PracticeExamConfig.licenseCodes.contains(r.license)
+                                      ? '${r.label} · Hạng ${r.license}'
+                                      : r.label,
                                   style: const TextStyle(fontWeight: FontWeight.w700),
                                 ),
                                 Text(
@@ -130,9 +132,7 @@ class ExamHistoryScreen extends StatelessWidget {
                                 style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
                               ),
                               Text(
-                                r.passed
-                                    ? 'Đạt'
-                                    : (r.failedCritical ? 'Rớt điểm liệt' : 'Chưa đạt'),
+                                r.passed ? 'Đạt' : (r.failedCritical ? 'Rớt điểm liệt' : 'Chưa đạt'),
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: r.passed ? GlassColors.success : GlassColors.danger,
@@ -144,6 +144,8 @@ class ExamHistoryScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                const SizedBox(height: 8),
+                const LegalBasisNote(),
                 const SizedBox(height: 8),
                 const DisclaimerNote(examDisclaimer),
               ],

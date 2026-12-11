@@ -401,6 +401,8 @@ class _ExamRoomScreenState extends State<ExamRoomScreen> {
             child: const Text('Đóng'),
           ),
           const SizedBox(height: 16),
+          const LegalBasisNote(),
+          const SizedBox(height: 8),
           const DisclaimerNote(examDisclaimer),
         ],
       ),

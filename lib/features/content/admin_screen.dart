@@ -33,7 +33,6 @@ class AdminScreen extends StatefulWidget {
 
 class _AdminScreenState extends State<AdminScreen> {
   late List<ContentNotice> _notices = [...widget.initial.notices];
-  late List<QuestionPatch> _questions = [...widget.initial.questions];
   late final _pricing = TextEditingController(text: widget.initial.pricing);
   final _proUid = TextEditingController();
   int _proMonths = 6;
@@ -77,29 +76,13 @@ class _AdminScreenState extends State<AdminScreen> {
     });
   }
 
-  Future<void> _editQuestion([QuestionPatch? old]) async {
-    final q = await showDialog<QuestionPatch>(
-      context: context,
-      builder: (_) => _QuestionDialog(old: old, bank: widget.bank),
-    );
-    if (q == null) return;
-    setState(() {
-      _questions = [
-        for (final x in _questions)
-          if (x.number != q.number) x,
-        q
-      ]..sort((a, b) => a.number.compareTo(b.number));
-      _dirty = true;
-    });
-  }
-
   Future<void> _publish() async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Xuất bản?'),
         content: Text(
-          '${_notices.length} quy định và ${_questions.length} câu hỏi sẽ gửi tới mọi người dùng. '
+          '${_notices.length} quy định sẽ gửi tới mọi người dùng. '
           'Thông báo hiện ngay; câu hỏi áp dụng từ lần mở ứng dụng sau. '
           'Chỉ xuất bản nội dung đã đối chiếu văn bản chính thức.',
         ),
@@ -111,8 +94,7 @@ class _AdminScreenState extends State<AdminScreen> {
     );
     if (ok != true) return;
     setState(() => _busy = true);
-    final error =
-        await widget.publish(RemoteContent(notices: _notices, questions: _questions, pricing: _pricing.text.trim()));
+    final error = await widget.publish(RemoteContent(notices: _notices, pricing: _pricing.text.trim()));
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -166,42 +148,11 @@ class _AdminScreenState extends State<AdminScreen> {
                 ),
               ),
             const SizedBox(height: 14),
-            Row(
-              children: [
-                const Expanded(child: SectionTitle('Câu hỏi bổ sung / sửa', icon: Icons.quiz_rounded)),
-                TextButton.icon(
-                  key: const ValueKey('admin-add-question'),
-                  onPressed: _editQuestion,
-                  icon: const Icon(Icons.add),
-                  label: const Text('Thêm'),
-                ),
-              ],
+            const DisclaimerNote(
+              'Bộ câu hỏi, đáp án, câu điểm liệt, số câu, thời gian và điểm đạt bị khóa theo văn bản chính thức '
+              'và chỉ thay đổi khi phát hành bản app mới theo văn bản nhà nước. Màn quản trị không sửa được.',
+              icon: Icons.lock_rounded,
             ),
-            if (_questions.isEmpty) const Text('Chưa có.', style: TextStyle(color: GlassColors.neutral)),
-            for (final q in _questions)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: CircleAvatar(radius: 18, child: Text('${q.number}', style: const TextStyle(fontSize: 11))),
-                title: Text(q.prompt, maxLines: 2, overflow: TextOverflow.ellipsis),
-                subtitle: Text(
-                  '${widget.bank.byNumber(q.number) == null ? 'Câu mới' : 'Sửa câu có sẵn'}'
-                  '${q.critical ? ' · điểm liệt' : ''} · ${q.source}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                onTap: () => _editQuestion(q),
-                trailing: IconButton(
-                  tooltip: 'Xóa',
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () => setState(() {
-                    _questions = [
-                      for (final x in _questions)
-                        if (x.number != q.number) x
-                    ];
-                    _dirty = true;
-                  }),
-                ),
-              ),
             const SizedBox(height: 14),
             const SectionTitle('Giá gói Pro', icon: Icons.sell_rounded),
             TextField(
@@ -337,153 +288,6 @@ class _NoticeDialogState extends State<_NoticeDialog> {
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Hủy')),
         FilledButton(key: const ValueKey('notice-save'), onPressed: _save, child: const Text('Lưu')),
-      ],
-    );
-  }
-}
-
-class _QuestionDialog extends StatefulWidget {
-  const _QuestionDialog({this.old, required this.bank});
-  final QuestionPatch? old;
-  final OfflineBank bank;
-
-  @override
-  State<_QuestionDialog> createState() => _QuestionDialogState();
-}
-
-class _QuestionDialogState extends State<_QuestionDialog> {
-  late final _number = TextEditingController(text: widget.old?.number.toString());
-  late final _prompt = TextEditingController(text: widget.old?.prompt);
-  late final _source = TextEditingController(text: widget.old?.source);
-  late final List<TextEditingController> _options = [
-    for (var i = 0; i < 4; i++)
-      TextEditingController(text: (widget.old?.options.length ?? 0) > i ? widget.old!.options[i] : ''),
-  ];
-  late int _chapter = widget.old?.chapter ?? 1;
-  late int _answer = widget.old?.answer ?? 0;
-  late bool _critical = widget.old?.critical ?? false;
-  String? _error;
-
-  @override
-  void dispose() {
-    for (final c in [_number, _prompt, _source, ..._options]) {
-      c.dispose();
-    }
-    super.dispose();
-  }
-
-  /// Fills the form from the question the app ships with that number.
-  void _loadExisting() {
-    final n = int.tryParse(_number.text.trim());
-    final q = n == null ? null : widget.bank.byNumber(n);
-    if (q == null) return setState(() => _error = 'Chưa có câu số này: đây sẽ là câu mới.');
-    setState(() {
-      _error = null;
-      _prompt.text = q.prompt;
-      _chapter = q.chapter;
-      _answer = q.answer;
-      _critical = widget.bank.isCritical(q.number);
-      for (var i = 0; i < 4; i++) {
-        _options[i].text = i < q.options.length ? q.options[i] : '';
-      }
-    });
-  }
-
-  void _save() {
-    // Keep the gaps between filled options (only trailing blanks are dropped),
-    // so "A, C filled" is refused instead of shifting the answer.
-    final raw = [for (final c in _options) c.text.trim()];
-    while (raw.isNotEmpty && raw.last.isEmpty) {
-      raw.removeLast();
-    }
-    final options = raw;
-    final patch = QuestionPatch.fromJson({
-      'n': int.tryParse(_number.text.trim()),
-      'c': _chapter,
-      'p': _prompt.text,
-      'o': options,
-      'a': _answer,
-      'k': _critical,
-      's': _source.text,
-    });
-    if (patch == null) {
-      return setState(() => _error =
-          'Kiểm tra lại: số câu, nội dung, 2–4 phương án liền nhau, đáp án nằm trong các phương án, văn bản căn cứ.');
-    }
-    Navigator.pop(context, patch);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.old == null ? 'Thêm / sửa câu hỏi' : 'Sửa câu ${widget.old!.number}'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    key: const ValueKey('q-number'),
-                    controller: _number,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Số câu'),
-                  ),
-                ),
-                TextButton(onPressed: _loadExisting, child: const Text('Lấy câu có sẵn')),
-              ],
-            ),
-            DropdownButton<int>(
-              isExpanded: true,
-              value: _chapter,
-              items: [
-                for (final e in OfflineBank.chapterShortNames.entries)
-                  DropdownMenuItem(
-                      value: e.key, child: Text('Chương ${e.key}: ${e.value}', overflow: TextOverflow.ellipsis)),
-              ],
-              onChanged: (v) => setState(() => _chapter = v ?? 1),
-            ),
-            TextField(
-                key: const ValueKey('q-prompt'),
-                controller: _prompt,
-                minLines: 2,
-                maxLines: 6,
-                decoration: const InputDecoration(labelText: 'Nội dung câu hỏi')),
-            for (var i = 0; i < 4; i++)
-              Row(
-                children: [
-                  Radio<int>(value: i, groupValue: _answer, onChanged: (v) => setState(() => _answer = v ?? 0)),
-                  Expanded(
-                    child: TextField(
-                      key: ValueKey('q-option-$i'),
-                      controller: _options[i],
-                      decoration:
-                          InputDecoration(labelText: 'Phương án ${BankQuestion.labels[i]}${i >= 2 ? ' (nếu có)' : ''}'),
-                    ),
-                  ),
-                ],
-              ),
-            const Text('Chọn nút tròn ở phương án đúng.', style: TextStyle(color: GlassColors.neutral, fontSize: 12)),
-            CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _critical,
-              onChanged: (v) => setState(() => _critical = v ?? false),
-              title: const Text('Câu điểm liệt'),
-            ),
-            TextField(
-                key: const ValueKey('q-source'),
-                controller: _source,
-                maxLength: 200,
-                decoration: const InputDecoration(labelText: 'Văn bản căn cứ (bắt buộc)')),
-            if (_error != null) Text(_error!, style: const TextStyle(color: GlassColors.danger)),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Hủy')),
-        FilledButton(key: const ValueKey('q-save'), onPressed: _save, child: const Text('Lưu')),
       ],
     );
   }

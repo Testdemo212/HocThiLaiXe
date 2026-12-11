@@ -45,3 +45,15 @@ const legalSources = <LegalSource>[
     url: 'https://www.csgt.vn',
   ),
 ];
+
+/// The legal basis of the exam numbers (questions, minutes, pass score) and of
+/// the question bank and critical questions in force on [now]. Shown next to
+/// every exam so the learner always sees which text the app applies.
+String examLegalBasis(DateTime now) {
+  const bank = 'Bộ 600 câu hỏi và 60 câu điểm liệt: Công văn 2262/CSGT-P5.';
+  if (now.isBefore(DateTime(2027, 3, 1))) {
+    return 'Căn cứ: số câu, thời gian, điểm đạt theo Thông tư 12/2025/TT-BCA, Phụ lục IV mục A '
+        '(giữ hiệu lực đến hết 28/02/2027 theo Thông tư 108/2026/TT-BCA). $bank';
+  }
+  return 'Căn cứ: số câu, thời gian, điểm đạt theo Thông tư 108/2026/TT-BCA, Phụ lục III mục A. $bank';
+}

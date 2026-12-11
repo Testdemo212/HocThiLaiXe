@@ -311,6 +311,7 @@ describe('admin content', () => {
     await assertFails(content('ana', 1));
     await assertFails(content('ana', 2, { updatedBy: 'binh' }));
     await assertFails(content('ana', 2, { extra: true }));
+    await assertFails(content('ana', 2, { questions: [{ n: 1 }] }), 'questions are locked');
     await assertSucceeds(content('ana', 2));
     await assertSucceeds(getDoc(doc(env.unauthenticatedContext().firestore(), 'content', 'current')));
     await assertFails(deleteDoc(doc(db('ana'), 'content', 'current')));

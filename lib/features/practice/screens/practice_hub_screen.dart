@@ -75,9 +75,7 @@ class _HubBody extends StatelessWidget {
   final StudyStore store;
   final DateTime? now;
 
-
-  PracticeExamConfig get _config =>
-      PracticeExamConfig.forLicenseOn(store.license, now ?? DateTime.now())!;
+  PracticeExamConfig get _config => PracticeExamConfig.forLicenseOn(store.license, now ?? DateTime.now())!;
 
   void _openSession(
     BuildContext context,
@@ -372,8 +370,7 @@ class _ProgressCard extends StatelessWidget {
                           Expanded(flex: summary.correct, child: Container(color: GlassColors.success)),
                         if (summary.wrong > 0)
                           Expanded(flex: summary.wrong, child: Container(color: GlassColors.danger)),
-                        if (summary.unseen > 0)
-                          Expanded(flex: summary.unseen, child: Container(color: Colors.white12)),
+                        if (summary.unseen > 0) Expanded(flex: summary.unseen, child: Container(color: Colors.white12)),
                       ],
                     ),
                   ),
@@ -512,6 +509,8 @@ class ExamNote extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 10),
+        LegalBasisNote(now: now),
+        const SizedBox(height: 8),
         const DisclaimerNote(examDisclaimer),
       ],
     );

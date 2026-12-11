@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../legal_sources.dart';
 import '../theme/glass_theme.dart';
 
 /// Section heading shared by every tab, with an optional round icon.
@@ -111,6 +112,30 @@ class GlassTile extends StatelessWidget {
         ],
       ),
       onTap: onTap,
+    );
+  }
+}
+
+/// One line with the legal text the exam numbers come from (see
+/// [examLegalBasis]). Shown next to every exam.
+class LegalBasisNote extends StatelessWidget {
+  const LegalBasisNote({super.key, this.now});
+  final DateTime? now;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(Icons.gavel_rounded, size: 16, color: GlassColors.neutral),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            examLegalBasis(now ?? DateTime.now()),
+            style: const TextStyle(color: GlassColors.neutral, fontSize: 12, height: 1.4),
+          ),
+        ),
+      ],
     );
   }
 }

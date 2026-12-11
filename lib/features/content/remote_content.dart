@@ -6,8 +6,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../data/offline_bank.dart';
-
 /// A rule or notice published by the app's administrators ("Quy định mới"),
 /// always with the legal document it comes from.
 @immutable
@@ -60,79 +58,15 @@ class ContentNotice {
   }
 }
 
-/// A question added to, or corrected in, the bundled bank by an admin
-/// (for example when the authority publishes a new or revised question).
-@immutable
-class QuestionPatch {
-  const QuestionPatch({
-    required this.number,
-    required this.chapter,
-    required this.prompt,
-    required this.options,
-    required this.answer,
-    required this.critical,
-    required this.source,
-  });
-
-  final int number;
-  final int chapter;
-  final String prompt;
-  final List<String> options;
-  final int answer;
-  final bool critical;
-
-  /// Legal source of the question text and answer. Required.
-  final String source;
-
-  BankQuestion toQuestion() =>
-      BankQuestion(number: number, chapter: chapter, prompt: prompt, options: options, answer: answer);
-
-  Map<String, dynamic> toJson() => {
-        'n': number,
-        'c': chapter,
-        'p': prompt,
-        'o': options,
-        'a': answer,
-        'k': critical,
-        's': source,
-      };
-
-  /// Null for anything malformed: a broken patch is skipped, never shown.
-  static QuestionPatch? fromJson(Object? raw) {
-    if (raw is! Map) return null;
-    final n = raw['n'], c = raw['c'], p = raw['p'], o = raw['o'], a = raw['a'], s = raw['s'];
-    if (n is! int || c is! int || p is! String || o is! List || a is! int || s is! String) return null;
-    final options = [
-      for (final x in o)
-        if (x is String && x.trim().isNotEmpty) x.trim()
-    ];
-    if (n < 1 || n > 9999 || !OfflineBank.chapterNames.containsKey(c)) return null;
-    if (p.trim().isEmpty || s.trim().isEmpty) return null;
-    if (options.length != o.length || options.length < 2 || options.length > BankQuestion.labels.length) return null;
-    if (a < 0 || a >= options.length) return null;
-    return QuestionPatch(
-      number: n,
-      chapter: c,
-      prompt: p.trim(),
-      options: List.unmodifiable(options),
-      answer: a,
-      critical: raw['k'] == true,
-      source: s.trim(),
-    );
-  }
-}
-
 /// What the admins published in `content/current` (see firestore.rules).
 @immutable
 class RemoteContent {
-  const RemoteContent({this.version = 0, this.notices = const [], this.questions = const [], this.pricing = ''});
+  const RemoteContent({this.version = 0, this.notices = const [], this.pricing = ''});
 
   static const maxNotices = 50;
-  static const maxQuestions = 300;
 
   final int version;
   final List<ContentNotice> notices;
-  final List<QuestionPatch> questions;
 
   /// Price text of the Pro plan shown on "Gói Pro" (set by admins), e.g.
   /// "49.000 ₫ / 6 tháng". Empty = not shown.
@@ -143,7 +77,9 @@ class RemoteContent {
   Map<String, dynamic> toJson() => {
         'version': version,
         'notices': [for (final n in notices) n.toJson()],
-        'questions': [for (final q in questions) q.toJson()],
+        // The question bank is locked to the official set bundled in the app:
+        // admins cannot add or change questions, answers or critical flags.
+        'questions': const <Object>[],
         'pricing': pricing,
       };
 
@@ -157,36 +93,12 @@ class RemoteContent {
         for (final raw in (data['notices'] is List ? data['notices'] as List : const []))
           if (ContentNotice.fromJson(raw) case final n?) n,
       ],
-      questions: [
-        for (final raw in (data['questions'] is List ? data['questions'] as List : const []))
-          if (QuestionPatch.fromJson(raw) case final q?) q,
-      ],
     );
   }
 }
 
-/// The bank with the admins' patches applied: a patch replaces the question
-/// with the same number (its picture, if any, stays) or adds a new one, and
-/// sets whether it is a critical question.
-OfflineBank applyPatches(OfflineBank bank, List<QuestionPatch> patches) {
-  if (patches.isEmpty) return bank;
-  final byNumber = {for (final q in bank.questions) q.number: q};
-  final critical = {...bank.critical};
-  for (final p in patches) {
-    byNumber[p.number] = p.toQuestion();
-    if (p.critical) {
-      critical.add(p.number);
-    } else {
-      critical.remove(p.number);
-    }
-  }
-  final list = byNumber.values.toList()..sort((a, b) => a.number.compareTo(b.number));
-  return OfflineBank(list, critical: critical);
-}
-
 /// Reads `content/current` once per app start and keeps the last copy on the
-/// phone. Question patches take effect from the next start, so an exam never
-/// changes under the learner's feet; notices show at once.
+/// phone. Notices show at once.
 class ContentService {
   ContentService._();
   static final instance = ContentService._();

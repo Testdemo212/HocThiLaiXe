@@ -68,22 +68,7 @@ void main() {
       expect(c.version, 3);
       expect(c.notices.single.id, 'n1');
       expect(c.notices.single.url, isEmpty, reason: 'only https links are kept');
-      expect(c.questions.single.number, 3);
-    });
-
-    test('patches replace or add questions and set the critical flag', () {
-      final patched = applyPatches(bank(), const [
-        QuestionPatch(
-            number: 2, chapter: 1, prompt: 'Câu 2 mới', options: ['P', 'Q'], answer: 1, critical: false, source: 'CV'),
-        QuestionPatch(
-            number: 601, chapter: 5, prompt: 'Câu thêm', options: ['P', 'Q'], answer: 0, critical: true, source: 'CV'),
-      ]);
-      expect(patched.questions, hasLength(6));
-      expect(patched.byNumber(2)!.prompt, 'Câu 2 mới');
-      expect(patched.isCritical(2), isFalse);
-      expect(patched.isCritical(601), isTrue);
-      expect(patched.inChapter(5).single.number, 601);
-      expect(applyPatches(bank(), const []).questions, hasLength(5));
+      expect(c.toJson()['questions'], isEmpty, reason: 'questions from the server are ignored: the bank is locked');
     });
   });
 
@@ -105,7 +90,7 @@ void main() {
     expect(find.text('Căn cứ: TT 108/2026, PL III'), findsOneWidget);
   });
 
-  testWidgets('admin adds a question with a source and publishes it', (tester) async {
+  testWidgets('admin cannot touch questions; publishing sends no questions', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.5;
     addTearDown(tester.view.reset);
@@ -120,27 +105,16 @@ void main() {
         },
       ),
     ));
-    await tester.tap(find.byKey(const ValueKey('admin-add-question')));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const ValueKey('q-number')), '601');
-    await tester.enterText(find.byKey(const ValueKey('q-prompt')), 'Câu hỏi mới theo văn bản');
-    await tester.enterText(find.byKey(const ValueKey('q-option-0')), 'Đúng');
-    await tester.enterText(find.byKey(const ValueKey('q-option-1')), 'Sai');
-    // Without a legal source it is refused.
-    await tester.tap(find.byKey(const ValueKey('q-save')));
+    expect(find.textContaining('Bộ câu hỏi, đáp án, câu điểm liệt'), findsOneWidget);
+    expect(find.byKey(const ValueKey('admin-add-question')), findsNothing);
+    await tester.enterText(find.widgetWithText(TextField, '').last, '49.000 ₫ / 6 tháng');
     await tester.pump();
-    expect(find.textContaining('văn bản căn cứ'), findsWidgets);
-    await tester.enterText(find.byKey(const ValueKey('q-source')), 'Bộ câu hỏi mới, câu 601');
-    await tester.tap(find.byKey(const ValueKey('q-save')));
-    await tester.pumpAndSettle();
-    expect(find.text('Câu hỏi mới theo văn bản'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('admin-publish')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Xuất bản').last);
     await tester.pumpAndSettle();
-    expect(published!.questions.single.number, 601);
-    expect(published!.questions.single.source, 'Bộ câu hỏi mới, câu 601');
+    expect(published!.toJson()['questions'], isEmpty);
     expect(find.text('Đã xuất bản.'), findsOneWidget);
   });
 }

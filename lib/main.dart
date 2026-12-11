@@ -15,7 +15,6 @@ import 'core/brand.dart';
 import 'core/layout.dart';
 import 'core/theme/glass_theme.dart';
 import 'core/security/app_integrity.dart';
-import 'data/offline_bank.dart';
 import 'features/commerce/pro_service.dart';
 import 'features/content/remote_content.dart';
 import 'features/home/screens/home_screen.dart';
@@ -78,7 +77,6 @@ void main() async {
 
   // Admin updates: questions apply from the cached copy at bank load, the
   // newest copy is fetched in the background for the next start.
-  OfflineBank.postLoad = (bank) async => applyPatches(bank, (await ContentService.cached()).questions);
   await ContentService.instance.loadCached();
   unawaited(ContentService.instance.refresh());
 

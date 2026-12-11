@@ -412,6 +412,8 @@ class _CodeCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(color: GlassColors.neutral, fontSize: 12.5, height: 1.4),
           ),
+          const SizedBox(height: 8),
+          const LegalBasisNote(),
         ],
       ),
     );

@@ -80,7 +80,8 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // ---- Content the admins publish ("Quy định mới", added/corrected questions). ----
+    // ---- Content the admins publish ("Quy định mới" notices, Pro price text). ----
+    // The question bank is locked to the official set in the app: no questions here.
     // Everyone (even without an account) reads it; only admins write, one
     // version at a time, never deleted.
     match /content/{docId} {
@@ -94,7 +95,7 @@ service cloud.firestore {
         && request.resource.data.notices is list
         && request.resource.data.notices.size() <= 50
         && request.resource.data.questions is list
-        && request.resource.data.questions.size() <= 300
+        && request.resource.data.questions.size() == 0
         && request.resource.data.updatedAt == request.time
         && request.resource.data.updatedBy == request.auth.uid;
       allow delete: if false;
