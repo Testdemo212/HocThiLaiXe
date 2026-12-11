@@ -11,6 +11,7 @@ import '../../practice/data/study_store.dart';
 import '../../practice/screens/exam_room_screen.dart';
 import '../data/room_service.dart';
 import '../logic/room_logic.dart';
+import 'room_rules.dart';
 
 /// Waiting room, exam and ranking of one online friend room.
 class RoomLobbyScreen extends StatefulWidget {
@@ -197,7 +198,17 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
     return Container(
       decoration: const BoxDecoration(gradient: GlassColors.bgGradient),
       child: Scaffold(
-        appBar: AppBar(title: Text('Phòng ${widget.code}')),
+        appBar: AppBar(
+          title: Text('Phòng ${widget.code}'),
+          actions: [
+            IconButton(
+              key: const ValueKey('room-rules'),
+              tooltip: 'Luật phòng thi',
+              icon: const Icon(Icons.rule_rounded),
+              onPressed: () => showRoomRules(context),
+            ),
+          ],
+        ),
         body: _body(),
       ),
     );
@@ -397,10 +408,12 @@ class _CodeCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           const Text(
-            'Cùng một đề cho cả phòng. Xếp hạng theo số câu đúng, bằng nhau thì ai nhanh hơn xếp trên.',
+            'Cùng một đề cho cả phòng. Người đạt xếp trước, rồi theo số câu đúng, bằng nhau thì ai nhanh hơn xếp trên.',
             textAlign: TextAlign.center,
             style: TextStyle(color: GlassColors.neutral, fontSize: 12.5, height: 1.4),
           ),
+          const SizedBox(height: 8),
+          const LegalBasisNote(),
         ],
       ),
     );
@@ -459,7 +472,7 @@ class _Leaderboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ranked = rankResults(results);
+    final ranked = rankResults(results, passScore: room.pass);
     final waiting = [
       for (final uid in room.members)
         if (!results.any((r) => r.uid == uid)) uid,

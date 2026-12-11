@@ -180,4 +180,16 @@ void main() {
     expect(timeAgo(now.subtract(const Duration(days: 2)), now), '2 ngày trước');
     expect(timeAgo(DateTime.utc(2026, 11, 1, 3), now), '01/11/2026');
   });
+
+  test('decodes &apos; and numeric entities in headlines', () {
+    expect(plainText('Tránh &apos;bẫy&apos; xe sau &#8211; &#x27;mẹo&#x27;'), "Tránh 'bẫy' xe sau – 'mẹo'");
+  });
+
+  test('training topic skips foreign and crime stories that only mention a licence', () {
+    expect(matchesTopic(NewsTopic.training, 'Tạo bằng lái giả bằng AI để vay mua ô tô'), isFalse);
+    expect(matchesTopic(NewsTopic.training, 'Lái xe tại Anh bị trừ điểm trên GPLX'), isFalse);
+    expect(matchesTopic(NewsTopic.training, 'Bộ Công an dự thảo đổi mẫu giấy phép lái xe'), isTrue);
+    expect(matchesTopic(NewsTopic.training, 'Trung tâm sát hạch tăng ca thi lý thuyết'), isTrue);
+    expect(matchesTopic(NewsTopic.training, 'Mẹo lái xe xuống dốc hầm an toàn'), isTrue);
+  });
 }

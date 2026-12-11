@@ -53,14 +53,14 @@ OnlineRoom room({List<String> members = const ['ana'], String status = 'waiting'
 
 void main() {
   group('ranking and codes', () {
-    test('more correct first, then faster; ties share a place', () {
-      final ranked = rankResults(const [
+    test('passed first, then more correct, then faster; ties share a place', () {
+      final ranked = rankResults(passScore: 30, const [
         RoomResult(uid: 'a', correct: 30, failedCritical: false, seconds: 600),
         RoomResult(uid: 'b', correct: 33, failedCritical: true, seconds: 900),
         RoomResult(uid: 'c', correct: 30, failedCritical: false, seconds: 500),
         RoomResult(uid: 'd', correct: 30, failedCritical: false, seconds: 500),
       ]);
-      expect([for (final (p, r) in ranked) '$p${r.uid}'], ['1b', '2c', '2d', '4a']);
+      expect([for (final (p, r) in ranked) '$p${r.uid}'], ['1c', '1d', '3a', '4b']);
     });
 
     test('room codes avoid look-alike characters and normalise input', () {
@@ -91,8 +91,18 @@ void main() {
       reopened.mergeCloud({
         'stats': {},
         'lessons': [
-          {'id': l.id, 't': 'Cũ hơn', 'q': [1], 'u': 0},
-          {'id': 'other', 't': 'Từ máy khác', 'q': [5], 'u': 1},
+          {
+            'id': l.id,
+            't': 'Cũ hơn',
+            'q': [1],
+            'u': 0
+          },
+          {
+            'id': 'other',
+            't': 'Từ máy khác',
+            'q': [5],
+            'u': 1
+          },
         ],
       });
       expect(reopened.lessonById(l.id)!.title, 'Biển cấm');

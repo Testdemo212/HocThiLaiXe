@@ -37,6 +37,8 @@ Future<void> launchExam(
           const Text('Sai câu điểm liệt là không đạt. Câu bỏ trống tính là sai. '
               'Hết giờ, bài tự nộp với các câu đã làm. Đáp án chỉ hiện sau khi nộp bài.'),
           const SizedBox(height: 8),
+          const LegalBasisNote(),
+          const SizedBox(height: 8),
           const DisclaimerNote(examDisclaimer),
         ],
       ),
