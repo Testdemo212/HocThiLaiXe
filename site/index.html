@@ -65,11 +65,6 @@ h2{font-size:clamp(1.5rem,3vw,2rem);margin:0 0 8px}
 .card p{margin:0;color:var(--muted);font-size:.95rem}
 
 
-.gallery{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
-@media(max-width:700px){.gallery{grid-template-columns:1fr}}
-figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px}
-figure img{display:block;width:100%;height:auto;border-radius:14px}
-figcaption{color:var(--muted);font-size:.92rem;padding:12px 6px 4px}
 .table-wrap{overflow-x:auto;border-radius:18px;border:1px solid var(--line);background:var(--card)}
 table{width:100%;border-collapse:collapse}
 @media(max-width:560px){th,td{padding:10px 10px;font-size:.88rem}}
@@ -104,7 +99,7 @@ footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--muted);f
   <div class="wrap bar">
     <a class="brand" href="./"><img src="img/logo-bird.png" alt="" width="34" height="34"><span>Học Thi GPLX<small>by PYINCC</small></span></a>
     <nav>
-      <a href="#anh-that" class="hide-sm">Ảnh thật</a>
+      <a href="#tinh-nang" class="hide-sm">Tính năng</a>
       <a href="#cau-truc">Cấu trúc đề</a>
       <a href="#lien-he">Liên hệ</a>
     </nav>
@@ -145,17 +140,6 @@ footer{border-top:1px solid var(--line);padding:32px 0 48px;color:var(--muted);f
         <div class="card"><div class="ic c4">❌</div><h3>Danh sách câu sai</h3><p>Câu làm sai được gom lại một chỗ để ôn đến khi làm đúng.</p></div>
         <div class="card"><div class="ic c1">🚸</div><h3>Đề thi biển báo</h3><p>Luyện riêng phần biển báo đường bộ, phần nhiều câu nhất trong đề.</p></div>
         <div class="card"><div class="ic c2">👥</div><h3>Phòng thi bạn bè</h3><p>Rủ bạn cùng làm một đề, so kết quả luyện tập. Cần đăng nhập.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="anh-that">
-    <div class="wrap">
-      <h2>Ảnh thật trong ứng dụng</h2>
-      <p class="sub">Chụp trực tiếp từ ứng dụng đang chạy trên điện thoại.</p>
-      <div class="gallery">
-        <figure><img src="img/app-home.jpg" alt="Màn hình chính: tiến độ ôn tập hạng C1" loading="lazy" width="720" height="953"><figcaption>Màn hình chính: tiến độ ôn theo hạng, số câu đúng, sai, chưa làm và lối vào câu điểm liệt.</figcaption></figure>
-        <figure><img src="img/app-bien-bao.jpg" alt="Câu 304 về biển báo cấm, đáp án đúng được tô xanh" loading="lazy" width="720" height="635"><figcaption>Học biển báo, câu 304: “Biển nào báo hiệu cấm xe mô tô ba bánh chở hàng đi qua?” Đáp án đúng tô xanh, câu chọn sai tô đỏ.</figcaption></figure>
       </div>
     </div>
   </section>
