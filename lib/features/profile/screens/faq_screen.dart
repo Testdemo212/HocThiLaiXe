@@ -102,7 +102,9 @@ class FaqAndTermsScreen extends StatelessWidget {
           'người đạt xếp trước, rồi theo số câu đúng và thời gian, '
           'chỉ để cùng luyện tập. Cần đăng nhập; tạo phòng dùng 1 lượt mở phòng (vào phòng bạn bè không tốn lượt), '
           'tối đa 5 phòng mỗi ngày, và nếu đúng dưới 50% '
-          'số câu thì phòng tạm khóa với bạn cho đến khi bạn đạt một bài thi thử.',
+          'số câu thì phòng tạm khóa với bạn cho đến khi bạn đạt một bài thi thử. Chấm điểm giống thi thật '
+          '(sai câu điểm liệt là không đạt); các luật còn lại chỉ là luật riêng của phòng trong app, '
+          'không áp dụng cho kỳ sát hạch thật.',
     ),
   ];
 
