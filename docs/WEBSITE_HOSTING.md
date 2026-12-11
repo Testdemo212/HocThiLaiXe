@@ -9,3 +9,11 @@ Thư mục `site/` (Điều khoản, Quyền riêng tư, Xóa tài khoản) đư
 4. Chờ Firebase cấp chứng chỉ HTTPS (thường vài phút đến vài giờ).
 
 Trước khi tên miền chạy, trang vẫn mở được ở `https://pyincc-thigplx.web.app`.
+
+## Khóa FIREBASE_SERVICE_ACCOUNT dùng cho những gì
+Tài khoản dịch vụ `github-deploy@pyincc-thigplx.iam.gserviceaccount.com`, vai trò **Firebase Admin**. GitHub dùng khóa này để:
+- đăng trang web khi `site/` đổi (hosting.yml);
+- đăng luật Firestore sau khi kiểm thử luật đạt trên main (firestore_rules.yml);
+- gửi file giải mã lỗi Dart lên Crashlytics và gửi APK lên App Distribution sau mỗi bản build phát hành trên main (build_apk.yml). Nhóm người thử: đặt biến repo `APP_DISTRIBUTION_GROUPS` (ví dụ `testers`).
+
+Khóa dán từ điện thoại bị xuống dòng hay đổi dấu ngoặc vẫn được sửa tự động (`.github/scripts/write_service_account.py`), nội dung khóa không bao giờ in ra log.

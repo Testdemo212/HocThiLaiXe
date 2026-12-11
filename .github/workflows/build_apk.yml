@@ -143,3 +143,55 @@ jobs:
           name: Dart-symbols-${{ github.run_number }}
           path: build/symbols
           retention-days: 90
+
+  # Release builds on main only: send the Dart symbols to Crashlytics (readable
+  # crash reports despite --obfuscate) and the APK to Firebase App
+  # Distribution (testers get an e-mail link). Both are no-cost on Spark.
+  publish:
+    needs: validate-and-build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_APP_ID: "1:438305859911:android:c635e0d992deb28b568462"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        id: apk
+        continue-on-error: true
+        with:
+          name: Release-APK-release
+          path: dist
+      - name: Skip unless this was a release-signed build
+        id: gate
+        run: |
+          if [ -f dist/app-release.apk ]; then echo "go=true" >> "$GITHUB_OUTPUT"; else echo "Not release-signed: nothing to publish."; fi
+      - uses: actions/download-artifact@v4
+        if: steps.gate.outputs.go == 'true'
+        with:
+          name: Dart-symbols-${{ github.run_number }}
+          path: symbols
+      - name: Credentials
+        if: steps.gate.outputs.go == 'true'
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          project=$(python3 .github/scripts/write_service_account.py "$RUNNER_TEMP/sa.json")
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+          echo "PROJECT=$project" >> "$GITHUB_ENV"
+      - if: steps.gate.outputs.go == 'true'
+        run: npm install -g firebase-tools@13
+      - name: Upload Dart symbols to Crashlytics
+        if: steps.gate.outputs.go == 'true'
+        run: firebase crashlytics:symbols:upload --app="$ANDROID_APP_ID" --project "$PROJECT" symbols
+      - name: Send the APK to App Distribution
+        if: steps.gate.outputs.go == 'true'
+        env:
+          # Optional repository variable: comma-separated tester group aliases.
+          GROUPS: ${{ vars.APP_DISTRIBUTION_GROUPS }}
+        run: |
+          notes="Bản build #${{ github.run_number }}: ${{ github.event.head_commit.message }}"
+          args=(--app "$ANDROID_APP_ID" --project "$PROJECT" --release-notes "${notes:0:900}")
+          if [ -n "$GROUPS" ]; then args+=(--groups "$GROUPS"); fi
+          firebase appdistribution:distribute dist/app-release.apk "${args[@]}"
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
