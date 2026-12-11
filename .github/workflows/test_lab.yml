@@ -7,9 +7,9 @@ name: Firebase Test Lab (Robo)
 on:
   workflow_dispatch:
     inputs:
-      devices:
-        description: Number of physical phones (1-5; Spark gives 5 per day)
-        default: "5"
+      versions:
+        description: "Android API levels, one phone each (max 5; Spark gives 5 per day). 37=Android 17, 33=13, 29=10"
+        default: "37,33,31,30,29"
         required: true
 
 permissions:
@@ -41,33 +41,31 @@ jobs:
           echo "PROJECT=$project" >> "$GITHUB_ENV"
           gcloud auth activate-service-account --key-file="$RUNNER_TEMP/sa.json" --quiet
           gcloud config set project "$project" --quiet
-      - name: Pick phones (Samsung first, different Android versions)
+      - name: Pick one phone per Android version (Samsung first)
         env:
-          WANT: ${{ inputs.devices }}
+          VERSIONS: ${{ inputs.versions }}
         run: |
           gcloud firebase test android models list --filter="form=PHYSICAL" --format=json > models.json
           python3 - <<'PY' > devices.txt
-          import json, os
-          want = max(1, min(5, int(os.environ.get('WANT', '5'))))
+          import json, os, sys
+          wanted = [int(v) for v in os.environ.get('VERSIONS', '').replace(' ', '').split(',') if v.isdigit()][:5]
           models = json.load(open('models.json'))
-          def versions(m):
-              return sorted((int(v) for v in m.get('supportedVersionIds', []) if v.isdigit()), reverse=True)
-          picked, used_versions = [], set()
-          # Samsung first, then the rest; each phone on its newest Android,
-          # preferring Android versions not covered yet.
-          order = sorted(models, key=lambda m: (m.get('brand', '').lower() != 'samsung', -max(versions(m) or [0])))
-          for m in order:
-              vs = [v for v in versions(m) if v >= 23]
-              if not vs:
+          used = set()
+          for v in wanted:
+              fits = [m for m in models if str(v) in m.get('supportedVersionIds', []) and m['id'] not in used]
+              if not fits:
+                  print(f'No physical phone with Android API {v} in Test Lab; skipped.', file=sys.stderr)
                   continue
-              v = next((v for v in vs if v not in used_versions), vs[0])
-              picked.append(f"model={m['id']},version={v},locale=vi,orientation=portrait")
-              used_versions.add(v)
-              if len(picked) == want:
-                  break
-          print('\n'.join(picked))
+              # Samsung first; among those, the cheapest-looking (lowest memory/older) is not
+              # listed, so keep the catalogue order.
+              fits.sort(key=lambda m: m.get('brand', '').lower() != 'samsung')
+              m = fits[0]
+              used.add(m['id'])
+              print(f"model={m['id']},version={v},locale=vi,orientation=portrait")
+              print(f"API {v}: {m.get('brand')} {m.get('name')} ({m['id']})", file=sys.stderr)
           PY
           cat devices.txt
+          test -s devices.txt || { echo "::error::No phone matched the requested Android versions."; exit 1; }
       - name: Run Robo test
         run: |
           args=()
